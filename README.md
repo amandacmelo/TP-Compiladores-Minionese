@@ -2,9 +2,11 @@
 
 ## [NOTION](https://www.notion.so/7e5cce0df3ec41aab16e3cf49f874d86)
 
-## [Docs Tarefas](https://docs.google.com/document/d/13uBYlhPFoOFWP7t7ws8CP8uwH4A5CaZab-7hcA__poA/edit?usp=sharing)
-
-## [Tradutor](https://lingojam.com/MinionTranslator)
+## Documentações TP
+### [Parte 1](https://docs.google.com/document/d/1QGpPCiUE7SsXSnOBVoS3RNAlQLnfLOjc6EpHqM0Z0Gg/edit?usp=sharing)
+### [Parte 2]()
+### [Parte 3]()
+### [Parte 4]()
 
 ## Guia Instalação Extensão
 1. Baixe o arquivo .vsix ou clone este repositório.
