@@ -1,50 +1,49 @@
 #ifndef TOKENS_H
 #define TOKENS_H
 
-// tokens.h — Definição de tokens para o analisador léxico (Flex)
-// Linguagem: Minionese
+/* tokens.h — Definição de tokens para o analisador léxico (Flex)
+ * Linguagem: Minionese
+ *
+ * Os nomes de token (KW_DECL, TYPE_INT, …) são os que o .l original já emite.
+ * O campo `categoria` só é preenchido quando o token representa um tipo da
+ * linguagem (stuart, kevin, gelato, …).
+ */
 
 #include "tipo.h"
-#include "string.h"
+#include <string.h>
 
-// ======================================= TIPOS DE TOKEN =======================================
-
+/* ── Classificação genérica do token ─────────────────────────────────── */
 typedef enum {
-    TOKEN_PALAVRA,        // Palavras-chave: "para tu", "muack", "underwear", ":(", ":)"
-    TOKEN_IDENTIFICADOR,  // [a-zA-Z_][a-zA-Z0-9_]*
-    TOKEN_NUMERO,         // [0-9]+ ou [0-9]+\.[0-9]+
-    TOKEN_STRING,         // "..."
+    TOKEN_PALAVRA,        /* palavras-chave, operadores, delimitadores    */
+    TOKEN_IDENTIFICADOR,  /* [a-zA-Z_][a-zA-Z0-9_]*  (emitido como "ID") */
+    TOKEN_NUMERO,         /* LIT_INT ou LIT_FLOAT                         */
+    TOKEN_STRING,         /* LIT_STRING                                   */
     TOKEN_EOF,
     TOKEN_INVALIDO
 } TipoToken;
 
-// ======================================= ESTRUTURA DE TOKEN =======================================
-// O Flex preencherá: tipo e lexema
-// categoria só é preenchida quando o lexema for um nome de tipo (stuart, kevin, etc)
-
+/* ── Estrutura de token preenchida pelo scanner ───────────────────────── */
 typedef struct {
-    TipoToken        tipo;       // Classificação do token
-    char            *lexema;     // Conteúdo bruto (ex: "x", "42", "stuart", "muack")
-    CategoriaSimbolo categoria;  // Preenchido pelo Flex quando for um tipo primitivo
-    int              linha;      // Linha no código-fonte
-    int              coluna;     // Coluna no código-fonte
+    TipoToken        tipo;      /* classificação genérica acima           */
+    char            *lexema;    /* texto original (cópia, sempre liberável)*/
+    CategoriaSimbolo categoria; /* preenchido p/ tipos primitivos e struct */
+    int              linha;
+    int              coluna;
 } Token;
 
-// ======================================= CONVERSÃO PALAVRA → TIPO =======================================
-// Recebe o lexema de um token e retorna a CategoriaSimbolo correspondente
-// Retorna TIPO_INVALIDO se o lexema não for um tipo da linguagem
+/* ── Helpers ─────────────────────────────────────────────────────────── */
 
-static inline CategoriaSimbolo palavra_para_tipo(const char *palavra) {
-    if (!palavra) return TIPO_INVALIDO;
-
-    if (strcmp(palavra, "stuart")    == 0) return TIPO_STUART;
-    if (strcmp(palavra, "kevin")     == 0) return TIPO_KEVIN;
-    if (strcmp(palavra, "bob")       == 0) return TIPO_BOB;
-    if (strcmp(palavra, "wii")       == 0) return TIPO_WII;
-    if (strcmp(palavra, "wiiii")     == 0) return TIPO_WIIII;
-    if (strcmp(palavra, "moodi")     == 0) return TIPO_MOODI;
-    if (strcmp(palavra, "blablabla") == 0) return TIPO_BLABLABLA;
-
+/* Recebe o LEXEMA (palavra da linguagem) e retorna a CategoriaSimbolo.
+ * Usado em processar_tokens() para interpretar o token de tipo. */
+static inline CategoriaSimbolo palavra_para_tipo(const char *lexema) {
+    if (!lexema) return TIPO_INVALIDO;
+    if (strcmp(lexema, "stuart")    == 0) return TIPO_STUART;
+    if (strcmp(lexema, "kevin")     == 0) return TIPO_KEVIN;
+    if (strcmp(lexema, "bob")       == 0) return TIPO_BOB;
+    if (strcmp(lexema, "wii")       == 0) return TIPO_WII;
+    if (strcmp(lexema, "wiiii")     == 0) return TIPO_WIIII;
+    if (strcmp(lexema, "moodi")     == 0) return TIPO_MOODI;
+    if (strcmp(lexema, "blablabla") == 0) return TIPO_BLABLABLA;
     return TIPO_INVALIDO;
 }
 

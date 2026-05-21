@@ -30,6 +30,7 @@ typedef struct Simbolo {
         struct {
             int tamanho;
             CategoriaSimbolo tipo_elemento;
+            void *dados;   // ponteiro para o array alocado
         } tropa;
         
 

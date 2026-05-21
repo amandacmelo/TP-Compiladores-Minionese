@@ -1,28 +1,115 @@
 %{
 /*
- *
- * Compilar:
- *   flex minionese.l
- *   cc lex.yy.c -o minionese -lfl
- *
- * Usar:
- *   ./minionese < programa.gru
+ * LexMinionese.l — Analisador Léxico da Linguagem Minionese
+ * Integrado com a Tabela de Símbolos.
+ * Regras 100% intocadas; só este bloco %{ %} foi alterado.
  */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "tokens.h"
 
-int linha = 1;
+/* yylex() é gerado pelo Flex no mesmo lex.yy.c */
+extern int yylex(void);
+
+int linha  = 1;
 int coluna = 1;
 
+/* ── Buffer dinâmico de tokens ───────────────────────────────────── */
+static Token *_buf      = NULL;
+static int    _buf_tam  = 0;
+static int    _buf_used = 0;
+static int    _modo_buffer = 0;  /* 0 = imprime (stand-alone), 1 = acumula */
+
+static void push_token(TipoToken tipo, const char *lexema, CategoriaSimbolo cat) {
+    if (_buf_used >= _buf_tam) {
+        _buf_tam = _buf_tam ? _buf_tam * 2 : 64;
+        _buf = realloc(_buf, _buf_tam * sizeof(Token));
+        if (!_buf) { fprintf(stderr, "[FATAL] sem memória\n"); exit(1); }
+    }
+    Token *t    = &_buf[_buf_used++];
+    t->tipo      = tipo;
+    t->lexema    = strdup(lexema);
+    t->categoria = cat;
+    t->linha     = linha;
+    t->coluna    = coluna;
+}
+
+/*
+ * imprime_token() — chamada por todas as regras do .l.
+ * Modo buffer: converte o nome do token para TipoToken/CategoriaSimbolo
+ * e acumula no buffer. Modo normal: imprime como antes.
+ */
 void imprime_token(const char *token, const char *lexema) {
-    printf("%-20s | %s\n", token, lexema);
+    if (!_modo_buffer) {
+        printf("%-20s | %s\n", token, lexema);
+        return;
+    }
+
+    TipoToken        tipo;
+    CategoriaSimbolo cat = TIPO_INVALIDO;
+
+    if      (strcmp(token, "ID")             == 0) tipo = TOKEN_IDENTIFICADOR;
+    else if (strcmp(token, "LIT_INT")        == 0) tipo = TOKEN_NUMERO;
+    else if (strcmp(token, "LIT_FLOAT")      == 0) tipo = TOKEN_NUMERO;
+    else if (strcmp(token, "LIT_STRING")     == 0) tipo = TOKEN_STRING;
+    else {
+        tipo = TOKEN_PALAVRA;
+        if      (strcmp(token, "TYPE_INT")     == 0) cat = TIPO_STUART;
+        else if (strcmp(token, "TYPE_LONG")    == 0) cat = TIPO_KEVIN;
+        else if (strcmp(token, "TYPE_SHORT")   == 0) cat = TIPO_BOB;
+        else if (strcmp(token, "TYPE_FLOAT")   == 0) cat = TIPO_WII;
+        else if (strcmp(token, "TYPE_DOUBLE")  == 0) cat = TIPO_WIIII;
+        else if (strcmp(token, "TYPE_BOOL")    == 0) cat = TIPO_MOODI;
+        else if (strcmp(token, "TYPE_STRING")  == 0) cat = TIPO_BLABLABLA;
+        else if (strcmp(token, "KW_ARRAY")     == 0) cat = TIPO_TROPA;
+        else if (strcmp(token, "KW_STRUCT")    == 0) cat = TIPO_GELATO;
+        else if (strcmp(token, "KW_FUNC_DECL") == 0) cat = TIPO_FUNCAO;
+        else if (strcmp(token, "KW_ENUM")      == 0) cat = TIPO_ENUM;
+        else if (strcmp(token, "KW_TYPEDEF")   == 0) cat = TIPO_TYPEDEF;
+        else if (strcmp(token, "KW_CONST")     == 0) cat = TIPO_CONSTANTE;
+    }
+
+    push_token(tipo, lexema, cat);
 }
 
 void erro_lexico(const char *lexema) {
     fprintf(stderr, "[ERRO LÉXICO] Linha %d, Coluna %d: símbolo não reconhecido '%s'\n",
             linha, coluna, lexema);
+}
+
+/* ── API pública chamada pelo main.c ──────────────────────────────── */
+
+Token *scanner_tokenizar(const char *caminho, int *n_out) {
+    _modo_buffer = 1;
+    _buf_used    = 0;
+
+    if (caminho) {
+        FILE *f = fopen(caminho, "r");
+        if (!f) {
+            fprintf(stderr, "[ERRO] Não foi possível abrir '%s'\n", caminho);
+            *n_out = 0;
+            return NULL;
+        }
+        yyin = f;
+    }
+
+    yylex();
+
+    push_token(TOKEN_EOF, "", TIPO_INVALIDO);
+
+    if (caminho) fclose(yyin);
+
+    _modo_buffer = 0;
+    *n_out = _buf_used;
+    return _buf;
+}
+
+void scanner_liberar(Token *tokens, int n) {
+    for (int i = 0; i < n; i++) free(tokens[i].lexema);
+    free(tokens);
+    _buf = NULL; _buf_tam = 0; _buf_used = 0;
 }
 %}
 
@@ -210,22 +297,4 @@ PIPE        \|
 
 %%
 
-int main(int argc, char **argv) {
-    if (argc > 1) {
-        FILE *f = fopen(argv[1], "r");
-        if (!f) {
-            fprintf(stderr, "Erro: não foi possível abrir o arquivo '%s'\n", argv[1]);
-            return 1;
-        }
-        yyin = f;
-    }
 
-    printf("%-20s | %s\n", "TOKEN", "LEXEMA");
-    printf("%.20s-+-%s\n",
-           "--------------------", "------------------------------");
-
-    yylex();
-
-    if (argc > 1) fclose(yyin);
-    return 0;
-}

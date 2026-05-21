@@ -136,9 +136,16 @@ void free_simbolo_contents(Simbolo *s) {
     }
 
     // libera elementos do vetor se existirem
-    if (s->categoria == TIPO_TROPA && s->dados.valor != NULL) {
-        free(s->dados.valor);
-        s->dados.valor = NULL;
+    if (s->categoria == TIPO_TROPA && s->dados.tropa.dados != NULL) {
+        // Para BLABLABLA: liberar cada string individualmente
+        if (s->dados.tropa.tipo_elemento == TIPO_BLABLABLA) {
+            for (int i = 0; i < s->dados.tropa.tamanho; i++) {
+                char **arr = (char **)s->dados.tropa.dados;
+                if (arr[i] != NULL) free(arr[i]);
+            }
+        }
+        free(s->dados.tropa.dados);
+        s->dados.tropa.dados = NULL;
     }
 }
 
@@ -200,6 +207,7 @@ int tabela_declarar(TabelaHash *t,
     } else if (novo->categoria == TIPO_TROPA) {
         novo->dados.tropa.tamanho = 0;
         novo->dados.tropa.tipo_elemento = TIPO_INVALIDO;
+        novo->dados.tropa.dados = NULL;
 
     } else if (novo->categoria == TIPO_ENUM) {
         novo->dados.enum_data.n_valores = 0;
@@ -567,14 +575,14 @@ int tabela_inicializar_vetor(TabelaHash       *t,
 
     // Para strings (BLABLABLA), aloca array de ponteiros
     if (tipo_elemento == TIPO_BLABLABLA) {
-        vetor->dados.valor = malloc(tamanho * sizeof(char *));
+        vetor->dados.tropa.dados = malloc(tamanho * sizeof(char *));
         for (int i = 0; i < tamanho; i++) {
-            ((char **)vetor->dados.valor)[i] = NULL;
+            ((char **)vetor->dados.tropa.dados)[i] = NULL;
         }
     } else {
         // Para tipos primitivos, aloca array contíguo
-        vetor->dados.valor = malloc(tamanho * tam_elemento);
-        memset(vetor->dados.valor, 0, tamanho * tam_elemento);
+        vetor->dados.tropa.dados = malloc(tamanho * tam_elemento);
+        memset(vetor->dados.tropa.dados, 0, tamanho * tam_elemento);
     }
 
     vetor->dados.tropa.tamanho = tamanho;
@@ -632,7 +640,7 @@ int tabela_atribuir_elemento_vetor(TabelaHash *t,
 
     // Para strings
     if (vetor->dados.tropa.tipo_elemento == TIPO_BLABLABLA) {
-        char **arr = (char **)vetor->dados.valor;
+        char **arr = (char **)vetor->dados.tropa.dados;
         if (arr[indice] != NULL) {
             free(arr[indice]);
         }
@@ -640,7 +648,7 @@ int tabela_atribuir_elemento_vetor(TabelaHash *t,
         strcpy(arr[indice], (const char *)valor);
     } else {
         // Para tipos primitivos
-        void *endereco = (char *)vetor->dados.valor + (indice * tam_elemento);
+        void *endereco = (char *)vetor->dados.tropa.dados + (indice * tam_elemento);
         memcpy(endereco, valor, tam_elemento);
     }
 
@@ -686,11 +694,11 @@ void *tabela_acessar_elemento_vetor(TabelaHash *t,
 
     // Para strings, retorna diretamente o ponteiro
     if (vetor->dados.tropa.tipo_elemento == TIPO_BLABLABLA) {
-        return ((char **)vetor->dados.valor)[indice];
+        return ((char **)vetor->dados.tropa.dados)[indice];
     }
 
     // Para tipos primitivos, calcula o endereço
-    return (char *)vetor->dados.valor + (indice * tam_elemento);
+    return (char *)vetor->dados.tropa.dados + (indice * tam_elemento);
 }
 
 
