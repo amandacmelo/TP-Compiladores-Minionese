@@ -6,3 +6,8 @@
 
 ## [Tradutor](https://lingojam.com/MinionTranslator)
 
+## Guia Instalação Extensão
+1. Baixe o arquivo .vsix ou clone este repositório.
+2. No VS Code, abra a paleta de comandos (Ctrl+Shift+P).
+3. Digite "Extensions: Install from VSIX..." e selecione o arquivo.
+4. Recarregue o VS Code((Ctrl+Shift+P) e digite "Developer: Reload Window").
