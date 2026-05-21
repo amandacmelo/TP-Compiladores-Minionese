@@ -29,8 +29,6 @@ void erro_lexico(const char *lexema) {
 %option noyywrap
 %option yylineno
 
-/* Estados exclusivos para comentário */
-%x COMENTARIO
 
 /* Definições (macros) */
 
@@ -50,20 +48,30 @@ PIPE        \|
 \n              { linha++; coluna = 1; }
 {WS}            { coluna += yyleng; }
 
-    /* Comentários: plano secreto |texto| */
+    /* Comentários */
 
-"plano secreto"[[:space:]]*{PIPE} {
+"plano secreto "{PIPE} {
     coluna += yyleng;
-    BEGIN(COMENTARIO);
+    {
+        int c;
+        while ((c = input()) != 0 && c != EOF && c != '|') {
+            if (c == '\n') {
+                linha++;
+                coluna = 1;
+            } else {
+                coluna++;
+            }
+        }
+
+        if (c == '|') {
+            coluna++;
+        } else {
+            fprintf(stderr, "[ERRO LÉXICO] Linha %d, Coluna %d: comentário não fechado\n", linha, coluna);
+        }
+    }
 }
 
-<COMENTARIO>{PIPE} {
-    coluna += yyleng;
-    BEGIN(INITIAL);
-}
 
-<COMENTARIO>{NEWLINE}  { linha++; coluna = 1; }
-<COMENTARIO>.          { coluna++; /* conteúdo do comentário ignorado */ }
 
     /* Devem vir ANTES das regras de identificador */
 "para tu"           { coluna += yyleng; imprime_token("KW_DECL",    yytext); }
