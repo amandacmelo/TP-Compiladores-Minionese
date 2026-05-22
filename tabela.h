@@ -29,7 +29,7 @@ typedef struct Simbolo {
         // Para Tropa (vetor)
         struct {
             int tamanho;
-            CategoriaSimbolo tipo_elemento;
+            CategoriaSimbolo tipo_elemento; // tipo dos elementos 
             void *dados;   // ponteiro para o array alocado
         } tropa;
         
@@ -76,7 +76,6 @@ void criar_novo_escopo(void);
 void finalizar_escopo(void);
 
 // =================================================================================
-
 // Funções de manipulação da tabela
 
 // Inicializa a tabela (zera todos os ponteiros)              

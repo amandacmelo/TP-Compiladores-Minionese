@@ -1,6 +1,64 @@
-para tu stuart x
-x muack 42
+
+para tu stuart idade
+idade muack 21
+
+para tu kevin populacao
+populacao muack 8100000000
+
+para tu bob nivel
+nivel muack 3
+
+para tu wii temperatura
+temperatura muack 36.5
+
+para tu wiiii pi
+pi muack 3.14159
+
+para tu moodi ativo
+ativo muack bananana
 
 para tu blablabla nome
-nome muack "Banana"
+nome muack "Stuart Minion",
 
+
+tropa blablabla frutas [3] muack | "maçã" & "banana" & "laranja"|,
+
+tropa stuart notas [4] muack | 95 & 87 & 92 & 88|,
+
+tropa wii alturas [3] muack | 1.23 & 1.45 & 1.12|,
+
+madama wii Nota,
+madama stuart Idade,
+
+madama gelato :)
+para tu stuart id,
+para tu blablabla nome_minion,
+para tu wii altura,
+:( Minion,
+
+HanaDulSae Mes :)
+JANEIRO muack 1 &
+FEVEREIRO muack 2 &
+MARCO muack 3,
+:(,
+
+HanaDulSae Dia :)
+SEGUNDA muack 1 &
+TERCA muack 2,
+:(,
+
+:(
+para tu stuart x
+x muack 10
+
+para tu blablabla mensagem
+mensagem muack "Eu estou em escopo filho",
+
+:(
+para tu stuart y
+y muack 99
+
+para tu moodi flag
+flag muack bananonina
+:)
+:)

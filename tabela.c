@@ -1,5 +1,31 @@
 #include "tabela.h"
 
+
+#define R  "\033[0m"
+#define N  "\033[1m"
+#define CY "\033[1;36m"   // ciano   — números               
+#define GR "\033[1;32m"   // verde   — strings               
+#define YL "\033[1;33m"   // amarelo — tropa / enum          
+#define MG "\033[1;35m"   // magenta — moodi / funcao        
+#define BL "\033[1;34m"   // azul    — gelato / blocos       
+#define RD "\033[1;31m"   // vermelho — constantes           
+#define GY "\033[0;37m"   // cinza   — indefinidos / typedef  
+
+
+// Larguras visíveis de cada coluna
+#define _W_NOME 22
+#define _W_TIPO 12
+#define _W_VAL  44
+
+/* Strings de borda */
+#define _TB_TOPO "╔══════════════════════╦════════════╦════════════════════════════════════════════╗\n"
+#define _TB_SEP  "╠══════════════════════╬════════════╬════════════════════════════════════════════╣\n"
+#define _TB_MID  "╟──────────────────────╫────────────╫────────────────────────────────────────────╢\n"
+#define _TB_BOT  "╚══════════════════════╩════════════╩════════════════════════════════════════════╝\n"
+#define _COL     "║"
+ 
+
+
 // Variável global que aponta para o topo da pilha de tabelas
 TabelaHash *escopo_atual = NULL;
 
@@ -58,7 +84,7 @@ const char *enum_para_tipo(CategoriaSimbolo tipo) {
 size_t tamanho_tipo(CategoriaSimbolo tipo) {
     switch (tipo) {
         case TIPO_STUART: return sizeof(int);
-        case TIPO_KEVIN:  return sizeof(long int);
+        case TIPO_KEVIN:  return sizeof(long long);
         case TIPO_BOB:    return sizeof(short int);
         case TIPO_WII:    return sizeof(float);
         case TIPO_WIIII:  return sizeof(double);
@@ -206,7 +232,7 @@ int tabela_declarar(TabelaHash *t,
 
     } else if (novo->categoria == TIPO_TROPA) {
         novo->dados.tropa.tamanho = 0;
-        novo->dados.tropa.tipo_elemento = TIPO_INVALIDO;
+        novo->dados.tropa.tipo_elemento = TIPO_INVALIDO; // tipo indefinido até inicializar o vetor
         novo->dados.tropa.dados = NULL;
 
     } else if (novo->categoria == TIPO_ENUM) {
@@ -316,6 +342,235 @@ Simbolo *tabela_buscar_hierarquica(TabelaHash *t, const char *nome) {
     return NULL; // Percorreu tudo até a raiz e não encontrou
 }
 
+static void _tb_linha(const char *nome, const char *cor_t, const char *tipo,
+                      const char *cor_v, const char *val) {
+    printf(_COL " " N "%-*s" R _COL " %s%-*s" R _COL " %s%-*s" R _COL "\n",
+           _W_NOME - 1, nome,
+           cor_t, _W_TIPO - 1, tipo,
+           cor_v, _W_VAL  - 1, val);
+}
+ 
+/* Linha de continuação — nome e tipo em branco, só valor */
+static void _tb_cont(const char *cor_v, const char *val) {
+    printf(_COL " %-*s" _COL " %-*s" _COL " %s%-*s" R _COL "\n",
+           _W_NOME - 1, "",
+           _W_TIPO - 1, "",
+           cor_v, _W_VAL - 1, val);
+}
+ 
+/* Cor por categoria */
+static const char *_cor(CategoriaSimbolo c) {
+    switch (c) {
+        case TIPO_STUART: case TIPO_KEVIN: case TIPO_BOB:
+        case TIPO_WII:    case TIPO_WIIII:              return CY;
+        case TIPO_MOODI:                                return MG;
+        case TIPO_BLABLABLA:                            return GR;
+        case TIPO_TROPA:                                return YL;
+        case TIPO_GELATO:                               return BL;
+        case TIPO_FUNCAO:                               return MG;
+        case TIPO_ENUM:                                 return YL;
+        case TIPO_TYPEDEF:                              return GY;
+        case TIPO_CONSTANTE:                            return RD;
+        default:                                        return R;
+    }
+}
+ 
+/* ── A função em si ───────────────────────────────────────────────────── */
+ 
+void tabela_imprimir(TabelaHash *t) {
+    printf(BL "\n" _TB_TOPO R);
+ 
+    /* cabeçalho das colunas */
+    printf(_COL " " N "%-*s" R _COL " " N "%-*s" R _COL " " N "%-*s" R _COL "\n",
+           _W_NOME - 1, "Nome",
+           _W_TIPO - 1, "Tipo",
+           _W_VAL  - 1, "Valor / Detalhes");
+ 
+    int total = 0;
+    char vbuf[256];
+ 
+    for (int i = 0; i < TAM_HASH; i++) {
+        Simbolo *atual = t->entradas[i];
+        while (atual != NULL) {
+ 
+            /* separador: linha grossa após cabeçalho, fina entre símbolos */
+            printf(BL "%s" R, total == 0 ? _TB_SEP : _TB_MID);
+ 
+            const char *cor  = _cor(atual->categoria);
+            const char *tipo = enum_para_tipo(atual->categoria);
+ 
+            /* prefixo [C] para constantes */
+            char nome_buf[32];
+            if (atual->constante)
+                snprintf(nome_buf, sizeof(nome_buf), "[C] %s", atual->nome);
+            else
+                snprintf(nome_buf, sizeof(nome_buf), "%s", atual->nome);
+ 
+            /* estados especiais */
+            if (!atual->inicializado) {
+                _tb_linha(nome_buf, cor, tipo, GY, "(nao inicializado)");
+                total++; atual = atual->proximo; continue;
+            }
+            if (atual->nulo) {
+                _tb_linha(nome_buf, cor, tipo, GY, "noo");
+                total++; atual = atual->proximo; continue;
+            }
+ 
+            switch (atual->categoria) {
+ 
+                /* ── Tipos primitivos ───────────────────────────────── */
+                case TIPO_STUART:
+                    snprintf(vbuf, sizeof(vbuf), "%d", *(int *)atual->dados.valor);
+                    _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
+                case TIPO_KEVIN:
+                    snprintf(vbuf, sizeof(vbuf), "%ld", *(long int *)atual->dados.valor);
+                    _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
+                case TIPO_BOB:
+                    snprintf(vbuf, sizeof(vbuf), "%d", *(short int *)atual->dados.valor);
+                    _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
+                case TIPO_WII:
+                    snprintf(vbuf, sizeof(vbuf), "%.4f", *(float *)atual->dados.valor);
+                    _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
+                case TIPO_WIIII:
+                    snprintf(vbuf, sizeof(vbuf), "%.6lf", *(double *)atual->dados.valor);
+                    _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
+                case TIPO_MOODI:
+                    _tb_linha(nome_buf, cor, tipo, MG,
+                        *(char *)atual->dados.valor ? "bananana (true)" : "bananonina (false)");
+                    break;
+                case TIPO_BLABLABLA:
+                    snprintf(vbuf, sizeof(vbuf), "\"%s\"", (char *)atual->dados.valor);
+                    _tb_linha(nome_buf, cor, tipo, GR, vbuf); break;
+ 
+                case TIPO_CONSTANTE:
+                    _tb_linha(nome_buf, RD, tipo, RD, "(declare com tipo real)"); break;
+ 
+                case TIPO_TYPEDEF:
+                    if (atual->dados.td.simbolo_alvo)
+                        snprintf(vbuf, sizeof(vbuf), "-> %s  (%s)",
+                                 enum_para_tipo(atual->dados.td.tipo_alvo),
+                                 atual->dados.td.simbolo_alvo->nome);
+                    else
+                        snprintf(vbuf, sizeof(vbuf), "-> %s",
+                                 enum_para_tipo(atual->dados.td.tipo_alvo));
+                    _tb_linha(nome_buf, cor, tipo, GY, vbuf); break;
+ 
+                /* ── Tropa (vetor) ──────────────────────────────────── */
+                case TIPO_TROPA: {
+                    int tam = atual->dados.tropa.tamanho;
+                    CategoriaSimbolo te = atual->dados.tropa.tipo_elemento;
+                    snprintf(vbuf, sizeof(vbuf), "tropa[%d] de %s", tam, enum_para_tipo(te));
+                    _tb_linha(nome_buf, cor, tipo, YL, vbuf);
+                    if (atual->dados.tropa.dados && tam > 0) {
+                        char elem[256]; int pos = 0;
+                        pos += snprintf(elem, sizeof(elem), "[ ");
+                        for (int j = 0; j < tam; j++) {
+                            char ev[24];
+                            if (te == TIPO_BLABLABLA) {
+                                snprintf(ev, sizeof(ev), "\"%s\"",
+                                         ((char **)atual->dados.tropa.dados)[j]);
+                            } else {
+                                void *e = (char *)atual->dados.tropa.dados + j * tamanho_tipo(te);
+                                switch (te) {
+                                    case TIPO_STUART: snprintf(ev,sizeof(ev),"%d",    *(int    *)e); break;
+                                    case TIPO_KEVIN:  snprintf(ev,sizeof(ev),"%ld",   *(long   *)e); break;
+                                    case TIPO_BOB:    snprintf(ev,sizeof(ev),"%d",    *(short  *)e); break;
+                                    case TIPO_WII:    snprintf(ev,sizeof(ev),"%.2f",  *(float  *)e); break;
+                                    case TIPO_WIIII:  snprintf(ev,sizeof(ev),"%.2lf", *(double *)e); break;
+                                    default:          snprintf(ev,sizeof(ev),"?");                   break;
+                                }
+                            }
+                            pos += snprintf(elem+pos, sizeof(elem)-pos,
+                                            "%s%s", ev, j < tam-1 ? ", " : "");
+                        }
+                        snprintf(elem+pos, sizeof(elem)-pos, " ]");
+                        _tb_cont(CY, elem);
+                    }
+                    break;
+                }
+ 
+                /* ── Gelato (struct) ────────────────────────────────── */
+                case TIPO_GELATO: {
+                    Simbolo *campo = atual->dados.campos;
+                    if (!campo) { _tb_linha(nome_buf, cor, tipo, BL, "{ vazio }"); break; }
+                    _tb_linha(nome_buf, cor, tipo, BL, "{");
+                    while (campo) {
+                        snprintf(vbuf, sizeof(vbuf), "  %-14s %s",
+                                 campo->nome, enum_para_tipo(campo->categoria));
+                        _tb_cont(CY, vbuf);
+                        campo = campo->proximo;
+                    }
+                    _tb_cont(BL, "}");
+                    break;
+                }
+ 
+                /* ── Funcao ─────────────────────────────────────────── */
+                case TIPO_FUNCAO: {
+                    const char *ret = atual->dados.func.tipo_retorno
+                                      ? enum_para_tipo(*atual->dados.func.tipo_retorno) : "?";
+                    snprintf(vbuf, sizeof(vbuf), "-> %s", ret);
+                    _tb_linha(nome_buf, cor, tipo, MG, vbuf);
+                    Simbolo *p = atual->dados.func.params;
+                    if (!p) { _tb_cont(GY, "  (sem parametros)"); break; }
+                    while (p) {
+                        snprintf(vbuf, sizeof(vbuf), "  %s: %s",
+                                 p->nome, enum_para_tipo(p->categoria));
+                        _tb_cont(CY, vbuf);
+                        p = p->proximo;
+                    }
+                    break;
+                }
+ 
+                /* ── Enum ───────────────────────────────────────────── */
+                case TIPO_ENUM: {
+                    Simbolo *v = atual->dados.enum_data.valores;
+                    if (!v) { _tb_linha(nome_buf, cor, tipo, YL, "{ vazio }"); break; }
+                    _tb_linha(nome_buf, cor, tipo, YL, "{");
+                    while (v) {
+                        int idx = v->dados.valor ? *(int *)v->dados.valor : -1;
+                        snprintf(vbuf, sizeof(vbuf), "  %-14s = %d", v->nome, idx);
+                        _tb_cont(YL, vbuf);
+                        v = v->proximo;
+                    }
+                    _tb_cont(YL, "}");
+                    break;
+                }
+ 
+                default:
+                    _tb_linha(nome_buf, cor, tipo, GY, "?"); break;
+            }
+ 
+            total++;
+            atual = atual->proximo;
+        }
+    }
+ 
+    if (total == 0) {
+        printf(BL _TB_SEP R);
+        _tb_cont(GY, "(tabela vazia)");
+    }
+ 
+    printf(BL _TB_BOT R);
+    printf(GY "  %d simbolo(s)\n" R, total);
+}
+ 
+
+// Libera toda a memória alocada na tabela hash
+void tabela_liberar(TabelaHash *t) {
+    for (int i = 0; i < TAM_HASH; i++) {
+        Simbolo *atual = t->entradas[i];
+        while (atual != NULL) {
+            Simbolo *prox = atual->proximo;
+            free_simbolo_contents(atual);
+            free(atual);
+            atual = prox;
+        }
+        t->entradas[i] = NULL;
+    }
+}
+
+// =============================Funções para manipular typedefs=====================================================
+
 // Declara um novo tipo (typedef) na tabela
 int tabela_declarar_typedef(TabelaHash      *t,
                             const char      *nome,
@@ -373,159 +628,6 @@ Simbolo *tabela_resolver_gelato(TabelaHash *t, const char *nome_tipo) {
         
     return tipo_definido->dados.td.simbolo_alvo;
 }
-
-// Imprime todos os símbolos da tabela com seus tipos e valores
-void tabela_imprimir(TabelaHash *t) {
-    printf("\n===== TABELA DE SIMBOLOS =====\n");
-    printf("%-20s %-12s %s\n", "NOME", "TIPO", "VALOR");
-    printf("--------------------------------------------\n");
-
-    for (int i = 0; i < TAM_HASH; i++) {
-        Simbolo *atual = t->entradas[i];
-        while (atual != NULL) {
-            printf("%-20s %-12s ", atual->nome, enum_para_tipo(atual->categoria));
-
-            // imprime valor / estado de acordo com a categoria
-            if (!atual->inicializado) {
-                printf("(nao inicializado)");
-            } else if (atual->nulo) {
-                printf("(nulo)");
-            } else {
-                switch (atual->categoria) {
-                    case TIPO_STUART:
-                        printf("%d", *(int *)atual->dados.valor);
-                        break;
-                    case TIPO_KEVIN:
-                        printf("%ld", *(long int *)atual->dados.valor);
-                        break;
-                    case TIPO_BOB:
-                        printf("%d", *(short int *)atual->dados.valor);
-                        break;
-                    case TIPO_WII:
-                        printf("%f", *(float *)atual->dados.valor);
-                        break;
-                    case TIPO_WIIII:
-                        printf("%lf", *(double *)atual->dados.valor);
-                        break;
-                    case TIPO_MOODI:
-                        printf("%d", *(char *)atual->dados.valor);
-                        break;
-                    case TIPO_BLABLABLA:
-                        printf("\"%s\"", (char *)atual->dados.valor);
-                        break;
-                    case TIPO_TROPA:
-                        printf("[tamanho: %d, tipo: %s]", atual->dados.tropa.tamanho, enum_para_tipo(atual->dados.tropa.tipo_elemento));
-                        break;
-                    case TIPO_GELATO: {
-                        Simbolo *campo = atual->dados.campos;
-                        if (campo == NULL) {
-                            printf("{ (sem campos) }");
-                        } else {
-                            printf("{\n");
-                            while (campo != NULL) {
-                                printf("    %-20s %s\n", campo->nome, enum_para_tipo(campo->categoria));
-                                campo = campo->proximo;
-                            }
-                            printf("%-20s %-12s }", "", "");
-                        }
-                        break;
-                    }
-                    case TIPO_FUNCAO: {
-                        // Tipo de retorno
-                        const char *ret = (atual->dados.func.tipo_retorno != NULL)
-                            ? enum_para_tipo(*atual->dados.func.tipo_retorno)
-                            : "?";
-                        printf("-> %s (", ret);
-                        // Parâmetros
-                        Simbolo *p = atual->dados.func.params;
-                        while (p != NULL) {
-                            printf("%s: %s", p->nome, enum_para_tipo(p->categoria));
-                            if (p->proximo != NULL) printf(", ");
-                            p = p->proximo;
-                        }
-                        if (atual->dados.func.n_params == 0) printf("sem parametros");
-                        printf(")");
-                        break;
-                    }
-                    case TIPO_ENUM: {
-                        Simbolo *v = atual->dados.enum_data.valores;
-                        if (v == NULL) {
-                            printf("{ (sem valores) }");
-                        } else {
-                            printf("{\n");
-                            while (v != NULL) {
-                                int idx = (v->dados.valor != NULL) ? *(int *)v->dados.valor : -1;
-                                printf("    %-20s = %d\n", v->nome, idx);
-                                v = v->proximo;
-                            }
-                            printf("%-20s %-12s }", "", "");
-                        }
-                        break;
-                    }
-                    case TIPO_TYPEDEF:
-                        printf("[tipo_definido de %s]", enum_para_tipo(atual->dados.td.tipo_alvo));
-                        break;
-                    default:
-                        printf("?");
-                        break;
-                }
-            }
-
-            printf("\n");
-            atual = atual->proximo;
-        }
-    }
-    printf("============================\n");
-}
-
-// Libera toda a memória alocada na tabela hash
-void tabela_liberar(TabelaHash *t) {
-    for (int i = 0; i < TAM_HASH; i++) {
-        Simbolo *atual = t->entradas[i];
-        while (atual != NULL) {
-            Simbolo *prox = atual->proximo;
-            free_simbolo_contents(atual);
-            free(atual);
-            atual = prox;
-        }
-        t->entradas[i] = NULL;
-    }
-}
-
-// Adiciona um parâmetro a uma função já declarada
-int tabela_adicionar_param(TabelaHash      *t,
-                           const char      *nome_funcao,
-                           const char      *nome_param,
-                           CategoriaSimbolo tipo_param,
-                           int              linha) {
-    Simbolo *func = tabela_buscar_hierarquica(t, nome_funcao);
-    if (func == NULL || func->categoria != TIPO_FUNCAO) return -1;
-
-    Simbolo *param = malloc(sizeof(Simbolo));
-    param->nome          = malloc(strlen(nome_param) + 1);
-    strcpy(param->nome, nome_param);
-    param->categoria     = tipo_param;
-    param->linha         = linha;
-    param->inicializado  = 1;
-    param->constante     = 0;
-    param->nulo          = 0;
-    param->dados.valor   = NULL;
-    param->proximo       = NULL;
-
-    // Anexa no fim da lista para preservar a ordem dos parâmetros
-    if (func->dados.func.params == NULL) {
-        func->dados.func.params = param;
-    } else {
-        Simbolo *ultimo = func->dados.func.params;
-        while (ultimo->proximo != NULL)
-            ultimo = ultimo->proximo;
-        ultimo->proximo = param;
-    }
-
-    func->dados.func.n_params++;
-    return 0;
-}
-
 
 // ========================================== FUNÇÕES PARA VETORES (TIPO_TROPA) ==========================================
 
@@ -939,4 +1041,39 @@ CategoriaSimbolo tabela_obter_tipo_retorno(TabelaHash *t,
     }
 
     return *func->dados.func.tipo_retorno;
+}
+
+
+// Adiciona um parâmetro a uma função já declarada
+int tabela_adicionar_param(TabelaHash      *t,
+                           const char      *nome_funcao,
+                           const char      *nome_param,
+                           CategoriaSimbolo tipo_param,
+                           int              linha) {
+    Simbolo *func = tabela_buscar_hierarquica(t, nome_funcao);
+    if (func == NULL || func->categoria != TIPO_FUNCAO) return -1;
+
+    Simbolo *param = malloc(sizeof(Simbolo));
+    param->nome          = malloc(strlen(nome_param) + 1);
+    strcpy(param->nome, nome_param);
+    param->categoria     = tipo_param;
+    param->linha         = linha;
+    param->inicializado  = 1;
+    param->constante     = 0;
+    param->nulo          = 0;
+    param->dados.valor   = NULL;
+    param->proximo       = NULL;
+
+    // Anexa no fim da lista para preservar a ordem dos parâmetros
+    if (func->dados.func.params == NULL) {
+        func->dados.func.params = param;
+    } else {
+        Simbolo *ultimo = func->dados.func.params;
+        while (ultimo->proximo != NULL)
+            ultimo = ultimo->proximo;
+        ultimo->proximo = param;
+    }
+
+    func->dados.func.n_params++;
+    return 0;
 }
