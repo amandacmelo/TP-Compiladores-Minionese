@@ -39,7 +39,7 @@ void iniciar_escopo_global() {
     escopo_atual->pai = NULL; // É a base de tudo
 }
 
-// Criar novo escopo ao encontrar ":("
+// Criar novo escopo ao encontrar ":)"
 void criar_novo_escopo() {
     TabelaHash *novo_escopo = malloc(sizeof(TabelaHash));
     tabela_inicializar(novo_escopo);
@@ -47,12 +47,13 @@ void criar_novo_escopo() {
     escopo_atual = novo_escopo;      // Atualiza o topo
 }
 
-// Destruir escopo ao encontrar ":)"
+// Destruir escopo ao encontrar ":("
 void finalizar_escopo() {
     if (escopo_atual->pai != NULL) {
         TabelaHash *temp = escopo_atual;
         escopo_atual = escopo_atual->pai; // Volta para o pai
-        tabela_liberar(temp);            // Libera a memória do escopo fechado
+        tabela_imprimir(temp);          // Imprime tabela do escopo que será fechado
+        tabela_liberar(temp);           // Libera a memória do escopo fechado
         free(temp);
     }
 }

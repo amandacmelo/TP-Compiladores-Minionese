@@ -192,16 +192,16 @@ void processar_tokens(Token *tokens, int num_tokens) {
 
         /* ── Declaração de ENUM (HanaDulSae) ────────────────── */
         } else if (strcmp(atual.lexema, "HanaDulSae") == 0 && i + 2 < num_tokens &&
-                   strcmp(tokens[i + 2].lexema, ":)") == 0) {
+               strcmp(tokens[i + 2].lexema, ":(") == 0) {
             Token nome_enum = tokens[i + 1];
             
             if (tabela_declarar(escopo_atual, nome_enum.lexema, TIPO_ENUM, atual.linha) == 0) {
                 printf(GR "  + Enum declarado: " N "%s" R "\n" R, nome_enum.lexema);
                 
-                int j = i + 3; // Pula 'HanaDulSae Nome :)'
+                int j = i + 3; // Pula 'HanaDulSae Nome :('
                 
                 while (j < num_tokens) {
-                    if (strcmp(tokens[j].lexema, ":(") == 0) {
+                    if (strcmp(tokens[j].lexema, ":)") == 0) {
                         // Fim do enum
                         j++;
                         if (j < num_tokens && strcmp(tokens[j].lexema, ",") == 0) {
@@ -242,15 +242,15 @@ void processar_tokens(Token *tokens, int num_tokens) {
 
         /* ── Declaração de STRUCT (madama gelato) ────────────── */
         } else if (strcmp(atual.lexema, "madama") == 0 && i + 2 < num_tokens &&
-                   strcmp(tokens[i + 1].lexema, "gelato") == 0 &&
-                   strcmp(tokens[i + 2].lexema, ":)") == 0) {
+               strcmp(tokens[i + 1].lexema, "gelato") == 0 &&
+               strcmp(tokens[i + 2].lexema, ":(") == 0) {
             int j = i + 3;
             int campos_count = 0;
             
-            // Encontra o nome do struct (no final, antes de :()
+            // Encontra o nome do struct (no final, antes de :))
             const char *nome_struct = NULL;
             int struct_end = j;
-            while (struct_end < num_tokens && strcmp(tokens[struct_end].lexema, ":(") != 0) {
+            while (struct_end < num_tokens && strcmp(tokens[struct_end].lexema, ":)") != 0) {
                 struct_end++;
             }
             
@@ -330,11 +330,11 @@ void processar_tokens(Token *tokens, int num_tokens) {
                 i++;
             }
 
-        } else if (strcmp(atual.lexema, ":(") == 0) {
+        } else if (strcmp(atual.lexema, ":)") == 0) {
             criar_novo_escopo();
             printf(BL "  { abre escopo\n" R);
             i++;
-        } else if (strcmp(atual.lexema, ":)") == 0) {
+        } else if (strcmp(atual.lexema, ":(") == 0) {
             finalizar_escopo();
             printf(BL "  } fecha escopo\n" R);
             i++;
