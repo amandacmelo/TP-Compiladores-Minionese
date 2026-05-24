@@ -1,5 +1,124 @@
-para tu stuart contador muack 0,
-pwede na contador agnes 5 :)
-  speyda<contador>,
-  contador muack contador mas 1,
+plano secreto |========== CONSTANTES ==========|
+underwear stuart CONST_INT muack 42,
+underwear wii CONST_FLOAT muack 3,
+underwear blablabla CONST_STR muack "banana",
+
+plano secreto |========== ENUM ==========|
+HanaDulSae Cores :)
+    AMARELO & AZUL & VERDE
+:( ,
+
+plano secreto |========== STRUCT ==========|
+madama gelato :)
+    para tu stuart idade,
+    para tu wii altura,
+    para tu blablabla nome,
+:( Minion
+
+plano secreto |========== TYPEDEF ==========|
+madama stuart Inteiro
+
+plano secreto |========== DECLARACAO DE FUNCAO ==========|
+plano stuart somaInteiros BORA :) stuart a & stuart b :( :)
+    para tu stuart resultado muack 0,
+    TOMA resultado,
+:(
+
+plano secreto |========== MAIN ==========|
+missao :)
+
+    plano secreto |--- Tipos primitivos e declaracoes com atribuicao ---|
+    para tu stuart    num_int     muack 10,
+    para tu kevin     num_long    muack 100,
+    para tu bob       num_short   muack 5,
+    para tu wii       num_float   muack 3,
+    para tu wiiii     num_double  muack 6,
+    para tu moodi     flag_bool   muack bananana,
+    para tu moodi     flag_false  muack bananonina,
+    para tu blablabla texto       muack "kelp",
+
+    plano secreto |--- Declaracoes sem atribuicao ---|
+    para tu stuart    num_vazio,
+    para tu blablabla str_vazia,
+
+    plano secreto |--- Valor nulo ---|
+    para tu stuart    sem_valor   muack noo,
+
+    plano secreto |--- Operadores aritmeticos ---|
+    para tu stuart x muack 10,
+    para tu stuart y muack 5,
+    para tu stuart res_soma     muack x mas y,
+    para tu stuart res_sub      muack x minus y,
+    para tu stuart res_mult     muack x moltiplicare y,
+    para tu stuart res_div      muack x paghahati y,
+    para tu stuart res_pot      muack x potensering y,
+    para tu stuart res_mod      muack x resto y,
+
+    plano secreto |--- Operadores relacionais ---|
+    para tu moodi r_maior    muack x vector y,
+    para tu moodi r_menor    muack x agnes y,
+    para tu moodi r_igual    muack x margo y,
+    para tu moodi r_dif      muack x edith y,
+    para tu moodi r_maiorig  muack x el macho y,
+    para tu moodi r_menorig  muack x fluffy y,
+
+    plano secreto |--- Operadores logicos ---|
+    para tu moodi l_e    muack bananana et bananana,
+    para tu moodi l_ou   muack bananana silas bananonina,
+    para tu moodi l_neg  muack tatata bananana,
+
+    plano secreto |--- Operadores unarios ---|
+    x masmas,
+    y minusminus,
+
+    plano secreto |--- Vetor (tropa) ---|
+    tropa stuart numeros[5] muack |1 & 2 & 3 & 4 & 5|,
+    tropa blablabla palavras[3],
+
+    plano secreto |--- Entrada e saida ---|
+    para tu stuart entrada muack me want banana <>,
+    speyda < texto >,
+
+    plano secreto |--- Condicional: potato? / papaya? / bapple ---|
+    potato? flag_bool :)
+        speyda < "verdadeiro" >,
+    :(
+    papaya? flag_false :)
+        speyda < "tambem falso" >,
+    :(
+    bapple :)
+        speyda < "bananonina pra tudo" >,
+    :(
+
+    plano secreto |--- Repeticao com contagem: kampai ---|
+    kampai i em 0-4-1 :)
+        speyda < i >,
+    :(
+
+    plano secreto |--- Repeticao condicional: pwede na ---|
+    para tu stuart contador muack 0,
+    pwede na contador agnes 3 :)
+        contador masmas,
+    :(
+
+    plano secreto |--- Repeticao para cada elemento: whaaat ---|
+    whaaat item em numeros :)
+        speyda < item >,
+    :(
+
+    plano secreto |--- Chamada de funcao ---|
+    para tu stuart resultado muack !VAMOS! somaInteiros BORA :) x & y :),
+
+    plano secreto |--- Break ---|
+    kampai j em 0-10-1 :)
+        potato? j margo 3 :)
+            stopa,
+        :(
+    :(
+
+    plano secreto |--- Operador de pertencimento (em) ---|
+    whaaat n em numeros :)
+        speyda < n >,
+    :(
+
 :(
