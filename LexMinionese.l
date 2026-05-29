@@ -2,7 +2,7 @@
 /*
  * LexMinionese.l — Analisador Léxico da Linguagem Minionese
  * Integrado com a Tabela de Símbolos.
- * Regras 100% intocadas; só este bloco %{ %} foi alterado.
+ * Regras 100% intocadas; só este bloco % % foi alterado.
  */
 
 #include <stdio.h>
