@@ -404,31 +404,9 @@ type
 /* ══════════════════════════════════════════════════════════════════
    FUNÇÕES
    ══════════════════════════════════════════════════════════════════ */
-
 func_decl
     : TOK_KW_FUNC_DECL TOK_ID
         {
-            /* Declara a função antes de processar params/corpo */
-            if (tabela_declarar(escopo_atual, $2, TIPO_FUNCAO, yylineno) == 0) {
-                func_corrente = $2;
-                fprintf(stderr, "\033[1;36m Função declarada: %s\033[0m\n", $2);
-            } else {
-                registrar_erro(yylineno, "função '%s' já declarada", $2);
-                func_corrente = NULL;
-            }
-            /* Abre escopo para os parâmetros e corpo */
-            criar_novo_escopo();
-        }
-      TOK_KW_PARAM params
-      TOK_BLOCK_OPEN stmts TOK_KW_RETURN expr TOK_STMT_END TOK_BLOCK_CLOSE
-        {
-            fprintf(stderr, "\033[1;36m Função '%s' com retorno processada\033[0m\n",
-                    func_corrente ? func_corrente : "?");
-            finalizar_escopo();
-            func_corrente = NULL;
-        }
-    | TOK_KW_FUNC_DECL TOK_ID
-        {
             if (tabela_declarar(escopo_atual, $2, TIPO_FUNCAO, yylineno) == 0) {
                 func_corrente = $2;
                 fprintf(stderr, "\033[1;36m Função declarada: %s\033[0m\n", $2);
@@ -439,15 +417,20 @@ func_decl
             criar_novo_escopo();
         }
       TOK_KW_PARAM params
-      TOK_BLOCK_OPEN stmts TOK_KW_RETURN TOK_BLOCK_CLOSE
+      TOK_BLOCK_OPEN stmts return_opt TOK_BLOCK_CLOSE
         {
-            fprintf(stderr, "\033[1;36m Função '%s' sem retorno processada\033[0m\n",
-                    func_corrente ? func_corrente : "?");
+            fprintf(stderr,
+                "\033[1;36m Função '%s' processada\033[0m\n",
+                func_corrente ? func_corrente : "?");
             finalizar_escopo();
             func_corrente = NULL;
         }
     ;
 
+return_opt
+    : TOK_KW_RETURN expr TOK_STMT_END
+    | TOK_KW_RETURN TOK_STMT_END
+    ;
 params
     : /* vazio */
     | param_list
