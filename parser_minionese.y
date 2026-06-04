@@ -471,7 +471,7 @@ while_stmt
 /*     '-' é TOK_OP_SUB — o parser distingue pelo contexto gramatical.  */
 for_stmt
     : TOK_KW_FOR TOK_ID TOK_OP_IN
-        TOK_LIT_INT TOK_OP_SUB TOK_LIT_INT TOK_OP_SUB TOK_LIT_INT
+        TOK_LIT_INT TOK_SEP TOK_LIT_INT TOK_SEP TOK_LIT_INT
         TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
         {
             fprintf(stderr, "\033[1;30m[FOR] Loop for com range: %s (%s até %s)\033[0m\n", $2, $4, $6);
