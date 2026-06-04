@@ -127,13 +127,14 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 46 "parser_minionese.y"
+#line 65 "parser_minionese.y"
 
-    char  *str;
-    int    ival;
-    double dval;
+    char            *str;
+    int              ival;
+    double           dval;
+    CategoriaSimbolo cat;   
 
-#line 137 "parser_minionese.tab.h"
+#line 138 "parser_minionese.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

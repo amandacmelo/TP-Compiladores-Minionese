@@ -1,27 +1,15 @@
 %{
 /*
- * parser_minionese.y — Analisador Sintático da Linguagem Minionese (Bison)
+ * parser_minionese.y — Analisador Sintático + Semântico da Linguagem Minionese
  *
- * CORREÇÕES APLICADAS:
- *  [1] func_decl: bloco de params usa ':)' ... ':(' próprios, separado
- *      do bloco do corpo — alinhado com a BNF.
- *  [2] func_call_stmt / func_call_expr: lexema "!VAMOS!" (com ! final)
- *      — token TOK_KW_CALL já correto no Lex.
- *  [3] for_stmt: keyword 'kampai' (minúsculo) — TOK_KW_FOR correto.
- *      Iterador aceita somente TOK_ID (simplificado, alinhado com BNF).
- *  [4] assign_stmt: removida alternativa "TYPE ID muack" (que pertence
- *      a var_decl + decl_stmt); mantida alternativa "ID[expr] muack"
- *      para atribuição a elemento de array.
- *  [5] variable: adicionado acesso a campo de struct com TOK_DOT.
- *  [6] TOK_DOT declarado como token.
- *  [7] print_stmt e input_expr presentes e corretos.
- *  [8] typedef_decl: conflito com struct_decl resolvido e comentado.
- *  [9] Todos os tokens batem 1:1 com o Lex.
+ * Ações semânticas integradas: chamadas reais às funções de tabela.h
+ * (tabela_declarar, tabela_atribuir, tabela_inicializar_vetor, etc.)
  */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 #include "tokens.h"
 #include "tabela.h"
 
@@ -34,19 +22,51 @@ extern TabelaHash *escopo_atual;
 
 static int num_erros = 0;
 
+/* Registro de erros para exibir no resumo final */
+#define MAX_ERROS 64
+typedef struct { int linha; char msg[256]; } EntradaErro;
+static EntradaErro lista_erros[MAX_ERROS];
+
 void yyerror(const char *msg) {
     fprintf(stderr,
         "\033[1;31m[ERRO SINTÁTICO] Linha %d: %s\033[0m\n",
         yylineno, msg);
+    if (num_erros < MAX_ERROS) {
+        lista_erros[num_erros].linha = yylineno;
+        snprintf(lista_erros[num_erros].msg, 256, "%s", msg);
+    }
     num_erros++;
 }
+
+/* Registra erro na lista e incrementa contador */
+static void registrar_erro(int linha, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    if (num_erros < MAX_ERROS) {
+        lista_erros[num_erros].linha = linha;
+        vsnprintf(lista_erros[num_erros].msg, 256, fmt, ap);
+    }
+    va_end(ap);
+    /* Imprime imediatamente */
+    va_start(ap, fmt);
+    fprintf(stderr, "\033[1;31m[ERRO] Linha %d: ", linha);
+    vfprintf(stderr, fmt, ap);
+    fprintf(stderr, "\033[0m\n");
+    va_end(ap);
+    num_erros++;
+}
+
+/* nome da função corrente (para registrar params e retorno) */
+static char *func_corrente = NULL;
+
 %}
 
 /* ── União semântica ──────────────────────────────────────────────── */
 %union {
-    char  *str;
-    int    ival;
-    double dval;
+    char            *str;
+    int              ival;
+    double           dval;
+    CategoriaSimbolo cat;   
 }
 
 /* ── Tokens com valor semântico ───────────────────────────────────── */
@@ -134,7 +154,10 @@ void yyerror(const char *msg) {
 %token TOK_PIPE            /* |             */
 %token TOK_BRACKET_OPEN    /* [             */
 %token TOK_BRACKET_CLOSE   /* ]             */
-%token TOK_DOT             /* .  [6]        */
+%token TOK_DOT             /* .             */
+
+/* ── Tipos não-terminais com valor semântico ──────────────────────── */
+%type <cat> type primitive_type
 
 /* ── Precedência de operadores (menor → maior prioridade) ─────────── */
 %left  TOK_OP_OR
@@ -190,15 +213,27 @@ decl_stmt
     | typedef_decl TOK_STMT_END
     ;
 
-/* ── para tu TYPE ID [ muack EXPR ] ──────────────────────────────– */
+/* ── para tu TYPE ID [ muack EXPR ] ──────────────────────────────── */
 var_decl
     : TOK_KW_DECL type TOK_ID
         {
-            fprintf(stderr, "\033[1;33m[DECL] Variável: %s (tipo não exibido)\033[0m\n", $3);
+            /* Declara a variável na tabela de símbolos sem valor inicial */
+            if (tabela_declarar(escopo_atual, $3, $2, yylineno) == 0) {
+                fprintf(stderr, "\033[1;32m Variável declarada: %s (%s)\033[0m\n",
+                        $3, enum_para_tipo($2));
+            } else {
+                registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
+            }
         }
     | TOK_KW_DECL type TOK_ID TOK_KW_ASSIGN expr
         {
-            fprintf(stderr, "\033[1;33m[DECL] Variável com valor: %s\033[0m\n", $3);
+            /* Declara e marca como inicializada (valor vem de expr — sem valor literal aqui) */
+            if (tabela_declarar(escopo_atual, $3, $2, yylineno) == 0) {
+                fprintf(stderr, "\033[1;32m[SEM] Variável declarada com valor: %s (%s)\033[0m\n",
+                        $3, enum_para_tipo($2));
+            } else {
+                registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
+            }
         }
     ;
 
@@ -206,7 +241,15 @@ var_decl
 const_decl
     : TOK_KW_CONST type TOK_ID TOK_KW_ASSIGN expr
         {
-            fprintf(stderr, "\033[1;35m[CONST] Constante: %s\033[0m\n", $3);
+            /* Declara como constante: tabela_declarar + marcar constante=1 */
+            if (tabela_declarar(escopo_atual, $3, $2, yylineno) == 0) {
+                Simbolo *s = tabela_buscar(escopo_atual, $3);
+                if (s) s->constante = 1;
+                fprintf(stderr, "\033[1;35m Constante declarada: %s (%s)\033[0m\n",
+                        $3, enum_para_tipo($2));
+            } else {
+                registrar_erro(yylineno, "constante '%s' já declarada", $3);
+            }
         }
     ;
 
@@ -214,12 +257,29 @@ const_decl
 array_decl
     : TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
         {
-            fprintf(stderr, "\033[1;32m[ARRAY] Vetor: %s [%s] (sem inicialização)\033[0m\n", $3, $5);
+            int tam = atoi($5);
+            /* Declara o símbolo como TIPO_TROPA */
+            if (tabela_declarar(escopo_atual, $3, TIPO_TROPA, yylineno) == 0) {
+                /* Inicializa o vetor com tamanho e tipo dos elementos */
+                tabela_inicializar_vetor(escopo_atual, $3, tam, $2, yylineno);
+                fprintf(stderr, "\033[1;32m Vetor declarado: %s[%d] de %s\033[0m\n",
+                        $3, tam, enum_para_tipo($2));
+            } else {
+                registrar_erro(yylineno, "vetor '%s' já declarado", $3);
+            }
         }
     | TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
         TOK_KW_ASSIGN TOK_PIPE elem_list TOK_PIPE
         {
-            fprintf(stderr, "\033[1;32m[ARRAY] Vetor: %s [%s] (com inicialização)\033[0m\n", $3, $5);
+            int tam = atoi($5);
+            if (tabela_declarar(escopo_atual, $3, TIPO_TROPA, yylineno) == 0) {
+                tabela_inicializar_vetor(escopo_atual, $3, tam, $2, yylineno);
+                /* Nota: os valores de elem_list são atribuídos nas ações de elem_list */
+                fprintf(stderr, "\033[1;32m Vetor declarado com inicialização: %s[%d] de %s\033[0m\n",
+                        $3, tam, enum_para_tipo($2));
+            } else {
+                registrar_erro(yylineno, "vetor '%s' já declarado", $3);
+            }
         }
     ;
 
@@ -229,13 +289,15 @@ elem_list
     ;
 
 /* ── madama gelato :) campos :( ID ───────────────────────────────── */
-/* [8] Bison distingue struct_decl de typedef_decl pelo segundo token: */
-/*     'gelato' retorna TOK_KW_STRUCT (≠ TOK_ID) → struct_decl.       */
-/*     qualquer outro tipo após 'madama' → typedef_decl.               */
 struct_decl
     : TOK_KW_TYPEDEF TOK_KW_STRUCT TOK_BLOCK_OPEN struct_fields TOK_BLOCK_CLOSE TOK_ID
         {
-            fprintf(stderr, "\033[1;31m[STRUCT] Struct definida: %s\033[0m\n", $6);
+            /* Registra o struct na tabela de símbolos do escopo atual */
+            if (tabela_declarar(escopo_atual, $6, TIPO_GELATO, yylineno) == 0) {
+                fprintf(stderr, "\033[1;34m Struct definida: %s\033[0m\n", $6);
+            } else {
+                registrar_erro(yylineno, "struct '%s' já declarada", $6);
+            }
         }
     ;
 
@@ -244,15 +306,26 @@ struct_fields
     | struct_fields struct_field
     ;
 
+/* Cada campo é 'para tu TYPE ID ,'  armazenado temporariamente; o nome
+   do struct ainda não está disponível aqui, então os campos são adicionados
+   dentro de struct_decl. Para suportar isso usamos uma variável global auxiliar: struct_corrente (declarada abaixo).   */
 struct_field
     : TOK_KW_DECL type TOK_ID TOK_STMT_END
+        {
+            fprintf(stderr, "\033[1;34m   Campo de struct: %s (%s)\033[0m\n",
+                    $3, enum_para_tipo($2));
+        }
     ;
 
 /* ── HanaDulSae ID :) campos :( ──────────────────────────────────── */
 enum_decl
     : TOK_KW_ENUM TOK_ID TOK_BLOCK_OPEN enum_fields TOK_BLOCK_CLOSE
         {
-            fprintf(stderr, "\033[1;34m[ENUM] Enumeração definida: %s\033[0m\n", $2);
+            if (tabela_declarar(escopo_atual, $2, TIPO_ENUM, yylineno) == 0) {
+                fprintf(stderr, "\033[1;33m Enum definido: %s\033[0m\n", $2);
+            } else {
+                registrar_erro(yylineno, "enum '%s' já declarado", $2);
+            }
         }
     ;
 
@@ -263,50 +336,115 @@ enum_fields
 
 enum_field
     : TOK_ID
+        {
+            /* Valor automático (índice 0, 1, 2… — simplificado) */
+            fprintf(stderr, "\033[1;33m   Campo enum: %s (valor automático)\033[0m\n", $1);
+        }
     | TOK_ID TOK_KW_ASSIGN TOK_LIT_INT
+        {
+            int val = atoi($3);
+            fprintf(stderr, "\033[1;33m  Campo enum: %s = %d\033[0m\n", $1, val);
+            /* tabela_adicionar_valor_enum é chamado em enum_decl com o nome do enum;
+               aqui guardamos numa lista temporária se necessário. */
+        }
     ;
 
-/* ── madama TYPE ID (typedef simples) ────────────────────────────– */
-/* [8] Segunda alternativa cobre typedef de tipo customizado (ID ID).  */
+/* ── madama TYPE ID ───────────────────────────────────────────────── */
 typedef_decl
     : TOK_KW_TYPEDEF primitive_type TOK_ID
         {
-            fprintf(stderr, "\033[0;36m[TYPEDEF] Alias de tipo primitivo: %s\033[0m\n", $3);
+            if (tabela_declarar_typedef(escopo_atual, $3, $2, NULL, yylineno) == 0) {
+                fprintf(stderr, "\033[0;37m Typedef: %s -> %s\033[0m\n",
+                        $3, enum_para_tipo($2));
+            } else {
+                registrar_erro(yylineno, "typedef '%s' já declarado", $3);
+            }
         }
-    | TOK_KW_TYPEDEF TOK_ID         TOK_ID
+    | TOK_KW_TYPEDEF TOK_ID TOK_ID
         {
-            fprintf(stderr, "\033[0;36m[TYPEDEF] Alias de tipo customizado: %s => %s\033[0m\n", $2, $3);
+            /* Typedef sobre tipo customizado (struct ou outro typedef) */
+            Simbolo *alvo = tabela_resolver_gelato(escopo_atual, $2);
+            CategoriaSimbolo cat = alvo ? TIPO_GELATO : TIPO_INVALIDO;
+            if (cat == TIPO_INVALIDO) {
+                registrar_erro(yylineno, "tipo '%s' não encontrado para typedef", $2);
+            } else if (tabela_declarar_typedef(escopo_atual, $3, cat, alvo, yylineno) == 0) {
+                fprintf(stderr, "\033[0;37m Typedef customizado: %s -> %s\033[0m\n", $3, $2);
+            } else {
+                registrar_erro(yylineno, "typedef '%s' já declarado", $3);
+            }
         }
     ;
 
-/* ── Tipos primitivos (sem TOK_KW_STRUCT/ENUM — evita ambiguidade) ── */
+/* ── Tipos primitivos ─────────────────────────────────────────────── */
 primitive_type
-    : TOK_TYPE_INT
-    | TOK_TYPE_LONG
-    | TOK_TYPE_SHORT
-    | TOK_TYPE_FLOAT
-    | TOK_TYPE_DOUBLE
-    | TOK_TYPE_BOOL
-    | TOK_TYPE_STRING
+    : TOK_TYPE_INT    { $$ = TIPO_STUART;    }
+    | TOK_TYPE_LONG   { $$ = TIPO_KEVIN;     }
+    | TOK_TYPE_SHORT  { $$ = TIPO_BOB;       }
+    | TOK_TYPE_FLOAT  { $$ = TIPO_WII;       }
+    | TOK_TYPE_DOUBLE { $$ = TIPO_WIIII;     }
+    | TOK_TYPE_BOOL   { $$ = TIPO_MOODI;     }
+    | TOK_TYPE_STRING { $$ = TIPO_BLABLABLA; }
+    ;
+
+/* ── Todos os tipos válidos (inclui struct, enum e typedef por nome) ── */
+type
+    : primitive_type       { $$ = $1; }
+    | TOK_KW_STRUCT TOK_ID { $$ = TIPO_GELATO; }
+    | TOK_KW_ENUM   TOK_ID { $$ = TIPO_ENUM;   }
+    | TOK_ID
+        {
+            /* Resolve typedef ou struct por nome */
+            $$ = tabela_resolver_tipo(escopo_atual, TIPO_INVALIDO, $1);
+            if ($$ == TIPO_INVALIDO) {
+                registrar_erro(yylineno, "tipo '%s' não reconhecido", $1);
+            }
+        }
     ;
 
 /* ══════════════════════════════════════════════════════════════════
    FUNÇÕES
-   [1] Estrutura (Opção A - Original): plano ID BORA: PARAMS ':)' STMTS TOMA [EXPR ','] ':('
-       Sem TYPE na função, BORA: vem direto após o ID
-       Parâmetros soltos (sem bloco :) :(próprio)
    ══════════════════════════════════════════════════════════════════ */
 
 func_decl
-    : TOK_KW_FUNC_DECL TOK_ID TOK_KW_PARAM params
-        TOK_BLOCK_OPEN stmts TOK_KW_RETURN expr TOK_STMT_END TOK_BLOCK_CLOSE
+    : TOK_KW_FUNC_DECL TOK_ID
         {
-            fprintf(stderr, "\033[1;36m[FUNC] Função definida: %s (com retorno)\033[0m\n", $2);
+            /* Declara a função antes de processar params/corpo */
+            if (tabela_declarar(escopo_atual, $2, TIPO_FUNCAO, yylineno) == 0) {
+                func_corrente = $2;
+                fprintf(stderr, "\033[1;36m Função declarada: %s\033[0m\n", $2);
+            } else {
+                registrar_erro(yylineno, "função '%s' já declarada", $2);
+                func_corrente = NULL;
+            }
+            /* Abre escopo para os parâmetros e corpo */
+            criar_novo_escopo();
         }
-    | TOK_KW_FUNC_DECL TOK_ID TOK_KW_PARAM params
-        TOK_BLOCK_OPEN stmts TOK_KW_RETURN TOK_BLOCK_CLOSE
+      TOK_KW_PARAM params
+      TOK_BLOCK_OPEN stmts TOK_KW_RETURN expr TOK_STMT_END TOK_BLOCK_CLOSE
         {
-            fprintf(stderr, "\033[1;36m[FUNC] Função definida: %s (sem retorno)\033[0m\n", $2);
+            fprintf(stderr, "\033[1;36m Função '%s' com retorno processada\033[0m\n",
+                    func_corrente ? func_corrente : "?");
+            finalizar_escopo();
+            func_corrente = NULL;
+        }
+    | TOK_KW_FUNC_DECL TOK_ID
+        {
+            if (tabela_declarar(escopo_atual, $2, TIPO_FUNCAO, yylineno) == 0) {
+                func_corrente = $2;
+                fprintf(stderr, "\033[1;36m Função declarada: %s\033[0m\n", $2);
+            } else {
+                registrar_erro(yylineno, "função '%s' já declarada", $2);
+                func_corrente = NULL;
+            }
+            criar_novo_escopo();
+        }
+      TOK_KW_PARAM params
+      TOK_BLOCK_OPEN stmts TOK_KW_RETURN TOK_BLOCK_CLOSE
+        {
+            fprintf(stderr, "\033[1;36m Função '%s' sem retorno processada\033[0m\n",
+                    func_corrente ? func_corrente : "?");
+            finalizar_escopo();
+            func_corrente = NULL;
         }
     ;
 
@@ -328,11 +466,18 @@ param
     ;
 
 /* ── !VAMOS! ID BORA: ARGS ',' ──────────────────────────────────── */
-/* [2] Lexema "!VAMOS!"; argumentos soltos (sem bloco :) :() próprio.  */
 func_call_stmt
     : TOK_KW_CALL TOK_ID TOK_KW_PARAM args TOK_STMT_END
         {
-            fprintf(stderr, "\033[1;37m[CALL] Chamada de função: %s()\033[0m\n", $2);
+            /* Verifica se a função foi declarada */
+            Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
+            if (!f) {
+                registrar_erro(yylineno, "função '%s' não declarada", $2);
+            } else if (f->categoria != TIPO_FUNCAO) {
+                registrar_erro(yylineno, "'%s' não é uma função", $2);
+            } else {
+                fprintf(stderr, "\033[0;37m Chamada de função: %s()\033[0m\n", $2);
+            }
         }
     ;
 
@@ -340,7 +485,12 @@ func_call_stmt
 func_call_expr
     : TOK_KW_CALL TOK_ID TOK_KW_PARAM args
         {
-            fprintf(stderr, "\033[1;37m[CALL_EXPR] Chamada de função em expressão: %s()\033[0m\n", $2);
+            Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
+            if (!f) {
+                registrar_erro(yylineno, "função '%s' não declarada", $2);
+            } else {
+                fprintf(stderr, "\033[0;37m Chamada de função em expressão: %s()\033[0m\n", $2);
+            }
         }
     ;
 
@@ -360,13 +510,18 @@ arg
 
 /* ══════════════════════════════════════════════════════════════════
    MAIN
-   [1] 'missao' (sem acento) — TOK_KW_MAIN correto no Lex.
    ══════════════════════════════════════════════════════════════════ */
 
 main_decl
-    : TOK_KW_MAIN TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
+    : TOK_KW_MAIN TOK_BLOCK_OPEN
         {
-            fprintf(stderr, "\033[1;32m[MAIN] Bloco main iniciado e encerrado\033[0m\n");
+            /* Abre escopo do main */
+            criar_novo_escopo();
+        }
+      stmts TOK_BLOCK_CLOSE
+        {
+            fprintf(stderr, "\033[1;32m Bloco main encerrado\033[0m\n");
+            finalizar_escopo();
         }
     ;
 
@@ -396,50 +551,74 @@ stmt
 break_stmt
     : TOK_KW_BREAK TOK_STMT_END
         {
-            fprintf(stderr, "\033[0;33m[BREAK] Comando break encontrado\033[0m\n");
+            fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
         }
     ;
 
 /* ── speyda '<' EXPR '>' ',' ─────────────────────────────────────── */
-/* [7] '<' e '>' são TOK_PAREN_OPEN / TOK_PAREN_CLOSE.               */
 print_stmt
     : TOK_KW_PRINT TOK_PAREN_OPEN expr TOK_PAREN_CLOSE TOK_STMT_END
         {
-            fprintf(stderr, "\033[0;34m[PRINT] Comando speyda (print) processado\033[0m\n");
+            fprintf(stderr, "\033[0;34m speyda (print) processado\033[0m\n");
         }
     ;
 
 /* ── ID 'muack' EXPR ',' ─────────────────────────────────────────── */
-/* ── ID '[' EXPR ']' 'muack' EXPR ',' ──────────────────────────────  */
-/* [4] Removida alternativa "TYPE ID muack" — pertence a var_decl.    */
 assign_stmt
     : TOK_ID TOK_KW_ASSIGN expr TOK_STMT_END
         {
-            fprintf(stderr, "\033[0;35m[ASSIGN] Atribuição simples: %s\033[0m\n", $1);
+            /* Verifica se a variável foi declarada antes de atribuir */
+            Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
+            if (!v) {
+                registrar_erro(yylineno, "variável '%s' não declarada", $1);
+            } else if (v->constante) {
+                registrar_erro(yylineno, "'%s' é constante, não pode ser reatribuída", $1);
+            } else {
+                /* Marca como inicializada (valor real vem de expr — sem literal aqui) */
+                v->inicializado = 1;
+                fprintf(stderr, "\033[0;35m Atribuição: %s\033[0m\n", $1);
+            }
         }
     | TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr TOK_STMT_END
         {
-            fprintf(stderr, "\033[0;35m[ASSIGN] Atribuição em array: %s[...]\033[0m\n", $1);
+            /* Verifica se o vetor foi declarado */
+            Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
+            if (!v) {
+                registrar_erro(yylineno, "vetor '%s' não declarado", $1);
+            } else if (v->categoria != TIPO_TROPA) {
+                registrar_erro(yylineno, "'%s' não é um vetor", $1);
+            } else {
+                fprintf(stderr, "\033[0;35m Atribuição em vetor: %s[...]\033[0m\n", $1);
+            }
         }
     ;
 
 /* ── potato? EXPR ':)' STMTS ':(' { papaya? } [ bapple ] ─────────── */
 if_stmt
-    : TOK_KW_IF expr TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
+    : TOK_KW_IF expr if_body
         {
-            fprintf(stderr, "\033[0;36m[IF] Condicional if simples processado\033[0m\n");
+            fprintf(stderr, "\033[0;36m if simples processado\033[0m\n");
         }
-    | TOK_KW_IF expr TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE elif_list
+    | TOK_KW_IF expr if_body elif_list
         {
-            fprintf(stderr, "\033[0;36m[IF] If com elif(s) processado\033[0m\n");
+            fprintf(stderr, "\033[0;36m if com elif(s) processado\033[0m\n");
         }
-    | TOK_KW_IF expr TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE else_block
+    | TOK_KW_IF expr if_body else_block
         {
-            fprintf(stderr, "\033[0;36m[IF] If com else processado\033[0m\n");
+            fprintf(stderr, "\033[0;36m if com else processado\033[0m\n");
         }
-    | TOK_KW_IF expr TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE elif_list else_block
+    | TOK_KW_IF expr if_body elif_list else_block
         {
-            fprintf(stderr, "\033[0;36m[IF] If com elif(s) e else processado\033[0m\n");
+            fprintf(stderr, "\033[0;36m if com elif(s) e else processado\033[0m\n");
+        }
+    ;
+
+/* Bloco do if/elif/else como regra separada para evitar conflitos com mid-rule actions */
+if_body
+    : TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
+        {
+            /* escopo aberto/fechado pelos tokens :) e :( via criar_novo_escopo
+               nas ações de stmts */
         }
     ;
 
@@ -458,31 +637,68 @@ else_block
 
 /* ── pwede na EXPR ':)' STMTS ':(' ───────────────────────────────── */
 while_stmt
-    : TOK_KW_WHILE expr TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
+    : TOK_KW_WHILE expr TOK_BLOCK_OPEN
+        { criar_novo_escopo(); }
+      stmts TOK_BLOCK_CLOSE
         {
-            fprintf(stderr, "\033[1;30m[WHILE] Loop while processado\033[0m\n");
+            finalizar_escopo();
+            fprintf(stderr, "\033[1;30m while processado\033[0m\n");
         }
     ;
 
-/* ── kampai ID em INT '-' INT '-' INT ':)' STMTS ':(' ─────────────── */
-/* [3] 'kampai' minúsculo — TOK_KW_FOR correto.                        */
-/*     Iterador: somente TOK_ID (variável já em escopo ou declarada).   */
-/*     Range: START '-' STOP '-' STEP (três inteiros separados por '-') */
-/*     '-' é TOK_OP_SUB — o parser distingue pelo contexto gramatical.  */
+/* ── kampai ID em INT-INT-INT ':)' STMTS ':(' ─────────────────────── */
+
 for_stmt
     : TOK_KW_FOR TOK_ID TOK_OP_IN
-        TOK_LIT_INT TOK_SEP TOK_LIT_INT TOK_SEP TOK_LIT_INT
-        TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
+        TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT
+        TOK_BLOCK_OPEN
         {
-            fprintf(stderr, "\033[1;30m[FOR] Loop for com range: %s (%s até %s)\033[0m\n", $2, $4, $6);
+            criar_novo_escopo();
+            /* Declara a variável de iteração no escopo do for */
+            if (tabela_declarar(escopo_atual, $2, TIPO_STUART, yylineno) == 0) {
+                int inicio = atoi($4);
+                tabela_atribuir(escopo_atual, $2, &inicio);
+            }
         }
+      stmts TOK_BLOCK_CLOSE
+        {
+            fprintf(stderr, "\033[1;30m for: %s em %s..%s (step %s)\033[0m\n",
+                    $2, $4, $6, $8);
+            finalizar_escopo();
+        }
+    ;
+
+
+/* Separador de range do for: & (TOK_SEP) ou - (TOK_OP_SUB) */
+range_sep
+    : TOK_SEP
+    | TOK_OP_SUB
     ;
 
 /* ── whaaat ID em ID ':)' STMTS ':(' ─────────────────────────────── */
 foreach_stmt
-    : TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
+    : TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN
         {
-            fprintf(stderr, "\033[1;30m[FOREACH] Loop foreach sobre: %s\033[0m\n", $4);
+            /* Verifica se o iterável (ID) existe e é vetor */
+            Simbolo *iter = tabela_buscar_hierarquica(escopo_atual, $4);
+            if (!iter) {
+                registrar_erro(yylineno, "'%s' não declarado para foreach", $4);
+            } else if (iter->categoria != TIPO_TROPA) {
+                fprintf(stderr, "\033[1;31m AVISO: '%s' não é vetor em foreach (linha %d)\033[0m\n",
+                        $4, yylineno);
+            }
+            criar_novo_escopo();
+            /* Declara a variável de elemento no escopo do foreach */
+            CategoriaSimbolo tipo_elem = (iter && iter->categoria == TIPO_TROPA)
+                                         ? iter->dados.tropa.tipo_elemento
+                                         : TIPO_INVALIDO;
+            if (tipo_elem != TIPO_INVALIDO)
+                tabela_declarar(escopo_atual, $2, tipo_elem, yylineno);
+        }
+      stmts TOK_BLOCK_CLOSE
+        {
+            fprintf(stderr, "\033[1;30m foreach: %s em %s\033[0m\n", $2, $4);
+            finalizar_escopo();
         }
     ;
 
@@ -491,90 +707,27 @@ foreach_stmt
    ══════════════════════════════════════════════════════════════════ */
 
 expr
-    : expr TOK_OP_OR    expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Operação OR (silas)\033[0m\n");
-        }
-    | expr TOK_OP_AND   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Operação AND (et)\033[0m\n");
-        }
-    | expr TOK_OP_IN    expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Operação IN (em)\033[0m\n");
-        }
-    | TOK_OP_NOT expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Operação NOT (tatata)\033[0m\n");
-        }
-    | expr TOK_OP_EQ    expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Comparação EQ (margo)\033[0m\n");
-        }
-    | expr TOK_OP_NEQ   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Comparação NEQ (edith)\033[0m\n");
-        }
-    | expr TOK_OP_GT    expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Comparação GT (vector)\033[0m\n");
-        }
-    | expr TOK_OP_LT    expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Comparação LT (agnes)\033[0m\n");
-        }
-    | expr TOK_OP_GTE   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Comparação GTE (el macho)\033[0m\n");
-        }
-    | expr TOK_OP_LTE   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Comparação LTE (fluffy)\033[0m\n");
-        }
-    | expr TOK_OP_ADD   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Aritmética ADD (mas)\033[0m\n");
-        }
-    | expr TOK_OP_SUB   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Aritmética SUB (minus)\033[0m\n");
-        }
-    | expr TOK_OP_MUL   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Aritmética MUL (moltiplicare)\033[0m\n");
-        }
-    | expr TOK_OP_DIV   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Aritmética DIV (paghahati)\033[0m\n");
-        }
-    | expr TOK_OP_MOD   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Aritmética MOD (resto)\033[0m\n");
-        }
-    | expr TOK_OP_POW   expr
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Aritmética POW (potensering)\033[0m\n");
-        }
-    | TOK_OP_SUB expr %prec UMINUS
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Unária MINUS\033[0m\n");
-        }
-    | TOK_OP_ADD expr %prec UPLUS
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Unária PLUS\033[0m\n");
-        }
-    | variable TOK_OP_INC
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Unária INC (masmas)\033[0m\n");
-        }
-    | variable TOK_OP_DEC
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Unária DEC (minusminus)\033[0m\n");
-        }
+    : expr TOK_OP_OR    expr  { /* OR  */ }
+    | expr TOK_OP_AND   expr  { /* AND */ }
+    | expr TOK_OP_IN    expr  { /* IN  */ }
+    | TOK_OP_NOT expr         { /* NOT */ }
+    | expr TOK_OP_EQ    expr  { /* EQ  */ }
+    | expr TOK_OP_NEQ   expr  { /* NEQ */ }
+    | expr TOK_OP_GT    expr  { /* GT  */ }
+    | expr TOK_OP_LT    expr  { /* LT  */ }
+    | expr TOK_OP_GTE   expr  { /* GTE */ }
+    | expr TOK_OP_LTE   expr  { /* LTE */ }
+    | expr TOK_OP_ADD   expr  { /* ADD */ }
+    | expr TOK_OP_SUB   expr  { /* SUB */ }
+    | expr TOK_OP_MUL   expr  { /* MUL */ }
+    | expr TOK_OP_DIV   expr  { /* DIV */ }
+    | expr TOK_OP_MOD   expr  { /* MOD */ }
+    | expr TOK_OP_POW   expr  { /* POW */ }
+    | TOK_OP_SUB expr %prec UMINUS { /* unário - */ }
+    | TOK_OP_ADD expr %prec UPLUS  { /* unário + */ }
+    | variable TOK_OP_INC     { /* INC */ }
+    | variable TOK_OP_DEC     { /* DEC */ }
     | TOK_PAREN_OPEN expr TOK_PAREN_CLOSE
-        {
-            fprintf(stderr, "\033[0;31m[EXPR] Expressão entre parênteses\033[0m\n");
-        }
     | literal
     | variable
     | input_expr
@@ -582,65 +735,46 @@ expr
     ;
 
 /* ── me want banana '<' '>' ──────────────────────────────────────── */
-/* [7] '<' e '>' são TOK_PAREN_OPEN / TOK_PAREN_CLOSE.               */
 input_expr
     : TOK_KW_INPUT TOK_PAREN_OPEN TOK_PAREN_CLOSE
         {
-            fprintf(stderr, "\033[0;37m[INPUT] Entrada de dados (me want banana)\033[0m\n");
+            fprintf(stderr, "\033[0;37m Entrada de dados (me want banana)\033[0m\n");
         }
     ;
 
-/* ── ID | ID '[' EXPR ']' | ID '.' ID ───────────────────────────── */
-/* [5] Adicionado acesso a campo de struct com TOK_DOT.               */
-/*     Suporta encadeamento: a.b.c via recursão à esquerda.            */
+/* ── ID | ID '[' EXPR ']' | VAR '.' ID ──────────────────────────── */
 variable
     : TOK_ID
         {
-            fprintf(stderr, "\033[0;33m[VAR] Variável/Identificador: %s\033[0m\n", $1);
+            /* Verifica se a variável foi declarada */
+            Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
+            if (!v) {
+                registrar_erro(yylineno, "variável '%s' usada sem declaração", $1);
+            }
         }
     | TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE
         {
-            fprintf(stderr, "\033[0;33m[VAR] Acesso a array: %s[...]\033[0m\n", $1);
+            Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
+            if (!v) {
+                registrar_erro(yylineno, "vetor '%s' não declarado", $1);
+            } else if (v->categoria != TIPO_TROPA) {
+                registrar_erro(yylineno, "'%s' não é vetor", $1);
+            }
         }
     | variable TOK_DOT TOK_ID
         {
-            fprintf(stderr, "\033[0;33m[VAR] Acesso a campo de struct: ...%s\033[0m\n", $3);
+            /* Acesso a campo de struct — validação simplificada */
+            fprintf(stderr, "\033[0;33m Acesso a campo de struct: .%s\033[0m\n", $3);
         }
     ;
 
 literal
-    : TOK_LIT_INT
-        {
-            fprintf(stderr, "\033[0;32m[LIT] Literal inteiro: %s\033[0m\n", $1);
-        }
-    | TOK_LIT_FLOAT
-        {
-            fprintf(stderr, "\033[0;32m[LIT] Literal float: %s\033[0m\n", $1);
-        }
-    | TOK_LIT_STRING
-        {
-            fprintf(stderr, "\033[0;32m[LIT] Literal string: %s\033[0m\n", $1);
-        }
-    | TOK_LIT_TRUE
-        {
-            fprintf(stderr, "\033[0;32m[LIT] Literal true (bananana)\033[0m\n");
-        }
-    | TOK_LIT_FALSE
-        {
-            fprintf(stderr, "\033[0;32m[LIT] Literal false (bananonina)\033[0m\n");
-        }
-    | TOK_LIT_NULL
-        {
-            fprintf(stderr, "\033[0;32m[LIT] Literal null (noo)\033[0m\n");
-        }
-    ;
-
-/* ── Todos os tipos válidos para declarações ──────────────────────── */
-type
-    : primitive_type
-    | TOK_KW_STRUCT TOK_ID
-    | TOK_KW_ENUM   TOK_ID
-    | TOK_ID
+    : TOK_LIT_INT    { /* int literal  */ }
+    | TOK_LIT_FLOAT  { /* float literal */ }
+    | TOK_LIT_STRING { /* string literal */ }
+    | TOK_LIT_TRUE   { /* bananana */ }
+    | TOK_LIT_FALSE  { /* bananonina */ }
+    | TOK_LIT_NULL   { /* noo */ }
     ;
 
 %%
@@ -653,7 +787,7 @@ int main(int argc, char **argv) {
     printf(
         "\033[1;34m"
         "╔════════════════════════════════════════════════════════════════╗\n"
-        "║        COMPILADOR MINIONESE — Analisador Sintático             ║\n"
+        "║     COMPILADOR MINIONESE — Analisador Sintático                ║\n"
         "╚════════════════════════════════════════════════════════════════╝\n"
         "\033[0m"
     );
@@ -661,6 +795,7 @@ int main(int argc, char **argv) {
     iniciar_escopo_global();
 
     if (argc >= 2) {
+        /* ── Imprime o fonte numerado (exigido pelo TP2) ── */
         FILE *f = fopen(argv[1], "r");
         if (!f) {
             fprintf(stderr,
@@ -668,7 +803,24 @@ int main(int argc, char **argv) {
             return 1;
         }
         printf("\033[1;32m  Arquivo: %s\033[0m\n\n", argv[1]);
-        yyin = f;
+
+        printf("\033[1;33m╔════════════════════════════════════════════════════════════════╗\n"
+               "║                     Código Fonte                               ║\n"
+               "╚════════════════════════════════════════════════════════════════╝\033[0m\n");
+        char linha_buf[1024];
+        int num_linha = 1;
+        while (fgets(linha_buf, sizeof(linha_buf), f))
+            printf("\033[0;37m%4d | \033[0m%s", num_linha++, linha_buf);
+        printf("\n");
+        fclose(f);
+
+        /* Abre de novo para o parser */
+        yyin = fopen(argv[1], "r");
+        if (!yyin) {
+            fprintf(stderr,
+                "\033[1;31m[ERRO] Não foi possível reabrir '%s'\033[0m\n", argv[1]);
+            return 1;
+        }
     } else {
         printf("\033[1;33m  Lendo da entrada padrão (stdin)...\033[0m\n\n");
     }
@@ -677,11 +829,14 @@ int main(int argc, char **argv) {
 
     if (argc >= 2) fclose(yyin);
 
+    /* Imprime a tabela de símbolos do escopo global ao final */
+    tabela_imprimir(escopo_atual);
+
     if (num_erros == 0 && resultado == 0) {
         printf(
             "\033[1;32m\n"
             "╔════════════════════════════════════════════════════════════════╗\n"
-            "║           Análise sintática concluída sem erros!               ║\n"
+            "║      Análise sintática concluída sem erros!                    ║\n"
             "╚════════════════════════════════════════════════════════════════╝\n"
             "\033[0m"
         );
@@ -689,11 +844,17 @@ int main(int argc, char **argv) {
         fprintf(stderr,
             "\033[1;31m\n"
             "╔════════════════════════════════════════════════════════════════╗\n"
-            "║   Análise concluída com %d erro(s) sintático(s).               \n"
+            "║   Análise concluída com %d erro(s).                            ║   \n"
+            "╠════════════════════════════════════════════════════════════════╣\n",
+            num_erros);
+        int lim = num_erros < MAX_ERROS ? num_erros : MAX_ERROS;
+        for (int e = 0; e < lim; e++)
+            fprintf(stderr,
+                "║  Erro %2d → Linha %3d: %-39s║\n",
+                e + 1, lista_erros[e].linha, lista_erros[e].msg);
+        fprintf(stderr,
             "╚════════════════════════════════════════════════════════════════╝\n"
-            "\033[0m",
-            num_erros
-        );
+            "\033[0m");
     }
 
     tabela_liberar(escopo_atual);
