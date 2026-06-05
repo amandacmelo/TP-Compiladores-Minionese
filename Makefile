@@ -14,8 +14,8 @@ LEX_OUT  = lex.yy.c
 YACC_OUT = parser_minionese.tab.c
 YACC_HDR = parser_minionese.tab.h
 
-SOURCES = tabela.c $(YACC_OUT) $(LEX_OUT)
-HEADERS = tabela.h tipo.h tokens.h
+SOURCES = tabela.c cores.c $(YACC_OUT) $(LEX_OUT)
+HEADERS = tabela.h tipo.h tokens.h cores.h
 
 ifeq ($(OS),Windows_NT)
     RM    = del /Q

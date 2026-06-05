@@ -12,6 +12,7 @@
 #include <stdarg.h>
 #include "tokens.h"
 #include "tabela.h"
+#include "cores.h"
 
 extern int   yylex(void);
 extern int   yylineno;
@@ -787,14 +788,9 @@ int main(int argc, char **argv) {
         }
         printf("\033[1;32m  Arquivo: %s\033[0m\n\n", argv[1]);
 
-        printf("\033[1;33m╔════════════════════════════════════════════════════════════════╗\n"
-               "║                     Código Fonte                               ║\n"
-               "╚════════════════════════════════════════════════════════════════╝\033[0m\n");
-        char linha_buf[1024];
-        int num_linha = 1;
-        while (fgets(linha_buf, sizeof(linha_buf), f))
-            printf("\033[0;37m%4d | \033[0m%s", num_linha++, linha_buf);
-        printf("\n");
+        set_arquivo_fonte(argv[1]);
+        imprimir_fonte_numerado(argv[1]);
+
         fclose(f);
 
         /* Abre de novo para o parser */
