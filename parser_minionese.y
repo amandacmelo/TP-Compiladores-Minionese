@@ -216,7 +216,7 @@ decl_stmt
 
 /* ── para tu TYPE ID [ muack EXPR ] ──────────────────────────────── */
 var_decl
-    : TOK_KW_DECL type TOK_ID
+    : TOK_KW_DECL type TOK_ID var_init_opt
         {
             /* Declara a variável na tabela de símbolos sem valor inicial */
             if (tabela_declarar(escopo_atual, $3, $2, yylineno) == 0) {
@@ -226,16 +226,11 @@ var_decl
                 registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
             }
         }
-    | TOK_KW_DECL type TOK_ID TOK_KW_ASSIGN expr
-        {
-            /* Declara e marca como inicializada (valor vem de expr — sem valor literal aqui) */
-            if (tabela_declarar(escopo_atual, $3, $2, yylineno) == 0) {
-                fprintf(stderr, "\033[1;32m[SEM] Variável declarada com valor: %s (%s)\033[0m\n",
-                        $3, enum_para_tipo($2));
-            } else {
-                registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
-            }
-        }
+    ;
+
+var_init_opt
+    : /* vazio */
+    | TOK_KW_ASSIGN expr
     ;
 
 /* ── underwear TYPE ID muack EXPR ────────────────────────────────── */
@@ -443,31 +438,29 @@ param_list
     ;
 
 param
-    : var_decl
-    | var_decl TOK_KW_ASSIGN expr
-    | const_decl
-    | array_decl
-    ;
-
-/* ── !VAMOS! ID BORA: ARGS ',' ──────────────────────────────────── */
-func_call_stmt
-    : TOK_KW_CALL TOK_ID TOK_KW_PARAM args TOK_STMT_END
-        {
-            /* Verifica se a função foi declarada */
-            Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
-            if (!f) {
-                registrar_erro(yylineno, "função '%s' não declarada", $2);
-            } else if (f->categoria != TIPO_FUNCAO) {
-                registrar_erro(yylineno, "'%s' não é uma função", $2);
-            } else {
-                fprintf(stderr, "\033[0;37m Chamada de função: %s()\033[0m\n", $2);
-            }
+    : TOK_KW_DECL type TOK_ID
+    {
+        if (tabela_declarar(escopo_atual, $3, $2, yylineno) == 0) {
+            fprintf(stderr, "\033[1;32m Variável declarada: %s (%s)\033[0m\n",
+                    $3, enum_para_tipo($2));
+        } else {
+            registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
         }
+    }
+    | TOK_KW_DECL type TOK_ID TOK_KW_ASSIGN expr
+    {
+        if (tabela_declarar(escopo_atual, $3, $2, yylineno) == 0) {
+            fprintf(stderr, "\033[1;32m Variável declarada: %s (%s)\033[0m\n",
+                    $3, enum_para_tipo($2));
+        } else {
+            registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
+        }
+    } 
     ;
 
-/* ── !VAMOS! ID BORA: ARGS (como expressão, sem vírgula) ──────────── */
+/* ── !VAMOS! ID BORA: '|' ARGS '|'  ──────────── */
 func_call_expr
-    : TOK_KW_CALL TOK_ID TOK_KW_PARAM args
+    : TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE args TOK_PIPE
         {
             Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
             if (!f) {
@@ -527,7 +520,6 @@ stmt
     | while_stmt
     | for_stmt
     | foreach_stmt
-    | func_call_stmt
     | expr TOK_STMT_END
     ;
 
