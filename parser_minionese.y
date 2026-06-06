@@ -199,6 +199,11 @@ top_list
 top_item
     : decl_stmt
     | func_decl
+    | error TOK_STMT_END  
+    {
+        yyerrok;
+        yyclearin;
+    }
     ;
 
 /* ══════════════════════════════════════════════════════════════════
@@ -521,6 +526,11 @@ stmt
     | for_stmt
     | foreach_stmt
     | expr TOK_STMT_END
+    | error TOK_STMT_END     /* recuperação de erro */
+        {
+            yyerrok;          
+            yyclearin;        
+        }
     ;
 
 /* ── stopa ',' ───────────────────────────────────────────────────── */
