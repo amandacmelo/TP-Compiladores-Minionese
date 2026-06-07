@@ -1,5 +1,5 @@
-#ifndef CORES_H
-#define CORES_H
+#ifndef FORMATACAO_H
+#define FORMATACAO_H
 
 /* Definições de cores ANSI */
 #define C_KEYWORD   "\033[0;32m"         /* palavras-chave (VERDE) */

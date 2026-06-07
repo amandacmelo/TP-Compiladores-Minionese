@@ -11,7 +11,7 @@ TARGET  = output/minionese
 # --- Diretórios ---
 DIR_LEX  = AnaliseLexica
 DIR_SIN  = AnaliseSintatica
-DIR_COR  = AnaliseSintatica/Cores
+DIR_COR  = AnaliseSintatica/Formatacao
 DIR_TAB  = TabelaDeSimbolos
 
 LEX_SRC  = $(DIR_LEX)/LexMinionese.l
@@ -20,8 +20,8 @@ LEX_OUT  = $(DIR_LEX)/lex.yy.c
 YACC_OUT = $(DIR_SIN)/parser_minionese.tab.c
 YACC_HDR = $(DIR_SIN)/parser_minionese.tab.h
 
-SOURCES = $(DIR_TAB)/tabela.c $(DIR_COR)/cores.c $(YACC_OUT) $(LEX_OUT)
-HEADERS = $(DIR_TAB)/tabela.h $(DIR_TAB)/tipo.h $(DIR_TAB)/tokens.h $(DIR_COR)/cores.h
+SOURCES = $(DIR_TAB)/tabela.c $(DIR_COR)/formatacao.c $(YACC_OUT) $(LEX_OUT)
+HEADERS = $(DIR_TAB)/tabela.h $(DIR_TAB)/tipo.h $(DIR_TAB)/tokens.h $(DIR_COR)/formatacao.h
 
 ifeq ($(OS),Windows_NT)
     RM    = del /Q
