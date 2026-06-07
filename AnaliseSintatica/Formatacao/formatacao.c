@@ -76,7 +76,7 @@ static char* colorir_linha(const char *line) {
         /* Comentários # e // */
         if (!em_string && !em_comentario && (buffer[i] == '#' || (buffer[i] == '/' && buffer[i+1] == '/'))) {
             em_comentario = 1;
-            strcat(output, C_COMMENT);
+            strcat(output, C_COMENTARIOS);
             strncat(output, &buffer[i], 1);
             i++;
             continue;
@@ -85,7 +85,7 @@ static char* colorir_linha(const char *line) {
         /* Comentário visual |=== ou |--- */
         if (!em_string && !em_comentario && buffer[i] == '|' && (buffer[i+1] == '=' || buffer[i+1] == '-')) {
             em_comentario = 1;
-            strcat(output, C_COMMENT);
+            strcat(output, C_COMENTARIOS);
             strncat(output, &buffer[i], 1);
             i++;
             continue;
@@ -105,7 +105,7 @@ static char* colorir_linha(const char *line) {
             }
             if (has_space && buffer[j] == '|') {
                 em_comentario = 1;
-                strcat(output, C_COMMENT);
+                strcat(output, C_COMENTARIOS);
                 strncat(output, &buffer[i], 1);
                 i++;
                 continue;
@@ -129,14 +129,14 @@ static char* colorir_linha(const char *line) {
         
         /* Delimitadores de bloco :) e :( */
         if (buffer[i] == ':' && buffer[i+1] == ')') {
-            strcat(output, C_DELIMITER);
+            strcat(output, C_DELIMITADOR);
             strcat(output, ":)");
             strcat(output, C_RESET);
             i += 2;
             continue;
         }
         if (buffer[i] == ':' && buffer[i+1] == '(') {
-            strcat(output, C_DELIMITER);
+            strcat(output, C_DELIMITADOR);
             strcat(output, ":(");
             strcat(output, C_RESET);
             i += 2;
@@ -145,7 +145,7 @@ static char* colorir_linha(const char *line) {
         
         /* Delimitadores < > [ ] */
         if (buffer[i] == '<' || buffer[i] == '>' || buffer[i] == '[' || buffer[i] == ']') {
-            strcat(output, C_DELIMITER);
+            strcat(output, C_DELIMITADOR);
             strncat(output, &buffer[i], 1);
             strcat(output, C_RESET);
             i++;
@@ -162,7 +162,7 @@ static char* colorir_linha(const char *line) {
             word[j] = '\0';
             
             if (eh_operador(word)) {
-                strcat(output, C_OPERATOR); 
+                strcat(output, C_OPERADORES); 
                 strcat(output, word); 
                 strcat(output, C_RESET);
             } else if (eh_keyword(word)) {
@@ -170,15 +170,15 @@ static char* colorir_linha(const char *line) {
                 strcat(output, word); 
                 strcat(output, C_RESET);
             } else if (eh_tipo(word)) {
-                strcat(output, C_TYPE); 
+                strcat(output, C_TIPO); 
                 strcat(output, word); 
                 strcat(output, C_RESET);
             } else if (isdigit((unsigned char)word[0]) || (word[0] == '-' && isdigit((unsigned char)word[1]))) {
-                strcat(output, C_NUMBER); 
+                strcat(output, C_NUMEROS); 
                 strcat(output, word); 
                 strcat(output, C_RESET);
             } else {
-                strcat(output, C_IDENT); 
+                strcat(output, C_IDENTIFICADORES); 
                 strcat(output, word); 
                 strcat(output, C_RESET);
             }
@@ -219,15 +219,15 @@ void imprimir_fonte_numerado(const char *caminho) {
     fprintf(stdout, C_NUM "╠═══════════════════════════════════════════════════════════════════════════════╣\n" C_RESET);
     fprintf(stdout, C_NUM "║  " C_RESET);
     fprintf(stdout, C_KEYWORD   "● Palavras-chave  " C_RESET);
-    fprintf(stdout, C_TYPE      "● Tipos           " C_RESET);
-    fprintf(stdout, C_NUMBER    "● Números         " C_RESET);
-    fprintf(stdout, C_IDENT     "● Identificadores " C_RESET);
+    fprintf(stdout, C_TIPO      "● Tipos           " C_RESET);
+    fprintf(stdout, C_NUMEROS    "● Números         " C_RESET);
+    fprintf(stdout, C_IDENTIFICADORES     "● Identificadores " C_RESET);
     fprintf(stdout, C_NUM "     ║\n" C_RESET);
     fprintf(stdout, C_NUM "║  " C_RESET);
-    fprintf(stdout, C_OPERATOR  "● Operadores      " C_RESET);
-    fprintf(stdout, C_COMMENT   "● Comentários     " C_RESET);
+    fprintf(stdout, C_OPERADORES  "● Operadores      " C_RESET);
+    fprintf(stdout, C_COMENTARIOS   "● Comentários     " C_RESET);
     fprintf(stdout, C_BAR       "● Separadores     " C_RESET);
-    fprintf(stdout, C_DELIMITER "● Delimitadores   " C_RESET);
+    fprintf(stdout, C_DELIMITADOR "● Delimitadores   " C_RESET);
     fprintf(stdout, C_NUM "     ║\n" C_RESET);
     fprintf(stdout, C_NUM "╚═══════════════════════════════════════════════════════════════════════════════╝\n\n" C_RESET);
     fclose(f);
