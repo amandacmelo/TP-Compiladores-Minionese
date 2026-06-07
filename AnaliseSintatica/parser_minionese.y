@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
-#include "TabelaDeSimbolos/tokens.h"
+#include "tokens.h"
 #include "TabelaDeSimbolos/tabela.h"
 #include "Cores/cores.h"
 
@@ -22,11 +22,16 @@ extern FILE *yyin;
 extern TabelaHash *escopo_atual;
 
 static int num_erros = 0;
+static int num_avisos = 0;
 
 /* Registro de erros para exibir no resumo final */
 #define MAX_ERROS 64
 typedef struct { int linha; char msg[256]; } EntradaErro;
 static EntradaErro lista_erros[MAX_ERROS];
+
+/* Registro de avisos para exibir no resumo final */
+typedef struct { int linha; char msg[256]; } EntradaAviso;
+static EntradaAviso lista_avisos[MAX_ERROS];
 
 void yyerror(const char *msg) {
     fprintf(stderr,
@@ -55,6 +60,47 @@ static void registrar_erro(int linha, const char *fmt, ...) {
     fprintf(stderr, "\033[0m\n");
     va_end(ap);
     num_erros++;
+}
+
+/* Registra aviso na lista e incrementa contador */
+void registrar_aviso(int linha, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    if (num_avisos < MAX_ERROS) {
+        lista_avisos[num_avisos].linha = linha;
+        vsnprintf(lista_avisos[num_avisos].msg, 256, fmt, ap);
+    }
+    va_end(ap);
+    /* Imprime imediatamente */
+    va_start(ap, fmt);
+    fprintf(stderr, "\033[1;33m[AVISO] Linha %d: ", linha);
+    vfprintf(stderr, fmt, ap);
+    fprintf(stderr, "\033[0m\n");
+    va_end(ap);
+    num_avisos++;
+}
+
+static int loop_depth = 0;
+static int block_stmt_count[64];
+static int block_stmt_depth = -1;
+
+static void push_stmt_block(void) {
+    if (block_stmt_depth < 63) {
+        block_stmt_count[++block_stmt_depth] = 0;
+    }
+}
+
+static int pop_stmt_block(void) {
+    if (block_stmt_depth >= 0) {
+        return block_stmt_count[block_stmt_depth--];
+    }
+    return 0;
+}
+
+static void record_stmt(void) {
+    if (block_stmt_depth >= 0) {
+        block_stmt_count[block_stmt_depth]++;
+    }
 }
 
 /* nome da função corrente (para registrar params e retorno) */
@@ -512,6 +558,7 @@ main_decl
 stmts
     : /* vazio */
     | stmts stmt
+        { record_stmt(); }
     ;
 
 stmt
@@ -534,9 +581,15 @@ stmt
 break_stmt
     : TOK_KW_BREAK TOK_STMT_END
         {
-            fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
+            if (loop_depth == 0) {
+                registrar_aviso(yylineno, "break fora de loop");
+            } else {
+                fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
+            }
         }
     ;
+
+
 
 /* ── ID 'muack' EXPR ',' ─────────────────────────────────────────── */
 assign_stmt
@@ -590,8 +643,14 @@ if_stmt
 
 /* Bloco do if/elif/else como regra separada para evitar conflitos com mid-rule actions */
 if_body
-    : TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
+    : TOK_BLOCK_OPEN
+        { push_stmt_block(); }
+      stmts TOK_BLOCK_CLOSE
         {
+            int stmts = pop_stmt_block();
+            if (stmts == 0) {
+                registrar_aviso(yylineno, "if com corpo vazio");
+            }
             /* escopo aberto/fechado pelos tokens :) e :( via criar_novo_escopo
                nas ações de stmts */
         }
@@ -613,10 +672,15 @@ else_block
 /* ── pwede na EXPR ':)' STMTS ':(' ───────────────────────────────── */
 while_stmt
     : TOK_KW_WHILE expr TOK_BLOCK_OPEN
-        { criar_novo_escopo(); }
+        { criar_novo_escopo(); push_stmt_block(); loop_depth++; }
       stmts TOK_BLOCK_CLOSE
         {
+            int stmts = pop_stmt_block();
             finalizar_escopo();
+            if (stmts == 0) {
+                registrar_aviso(yylineno, "while com corpo vazio");
+            }
+            loop_depth--;
             fprintf(stderr, "\033[1;30m while processado\033[0m\n");
         }
     ;
@@ -628,18 +692,32 @@ for_stmt
         TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT
         TOK_BLOCK_OPEN
         {
+            int inicio = atoi($4);
+            int fim = atoi($6);
+            int passo = atoi($8);
+            if (passo == 0) {
+                registrar_aviso(yylineno, "for com passo 0");
+            } else if (inicio == fim) {
+                registrar_aviso(yylineno, "for com início igual ao fim");
+            }
             criar_novo_escopo();
+            push_stmt_block();
+            loop_depth++;
             /* Declara a variável de iteração no escopo do for */
             if (tabela_declarar(escopo_atual, $2, TIPO_STUART, yylineno) == 0) {
-                int inicio = atoi($4);
                 tabela_atribuir(escopo_atual, $2, &inicio);
             }
         }
       stmts TOK_BLOCK_CLOSE
         {
+            int stmts = pop_stmt_block();
+            if (stmts == 0) {
+                registrar_aviso(yylineno, "for com corpo vazio");
+            }
             fprintf(stderr, "\033[1;30m for: %s em %s..%s (step %s)\033[0m\n",
                     $2, $4, $6, $8);
             finalizar_escopo();
+            loop_depth--;
         }
     ;
 
@@ -659,10 +737,11 @@ foreach_stmt
             if (!iter) {
                 registrar_erro(yylineno, "'%s' não declarado para foreach", $4);
             } else if (iter->categoria != TIPO_TROPA) {
-                fprintf(stderr, "\033[1;31m AVISO: '%s' não é vetor em foreach (linha %d)\033[0m\n",
-                        $4, yylineno);
+                registrar_aviso(yylineno, "'%s' não é vetor em foreach", $4);
             }
             criar_novo_escopo();
+            push_stmt_block();
+            loop_depth++;
             /* Declara a variável de elemento no escopo do foreach */
             CategoriaSimbolo tipo_elem = (iter && iter->categoria == TIPO_TROPA)
                                          ? iter->dados.tropa.tipo_elemento
@@ -672,8 +751,13 @@ foreach_stmt
         }
       stmts TOK_BLOCK_CLOSE
         {
+            int stmts = pop_stmt_block();
+            if (stmts == 0) {
+                registrar_aviso(yylineno, "foreach com corpo vazio");
+            }
             fprintf(stderr, "\033[1;30m foreach: %s em %s\033[0m\n", $2, $4);
             finalizar_escopo();
+            loop_depth--;
         }
     ;
 
@@ -716,6 +800,8 @@ variable
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
             if (!v) {
                 registrar_erro(yylineno, "variável '%s' usada sem declaração", $1);
+            } else {
+                v->usado = 1; /* marca como usada */
             }
         }
     | TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE
@@ -725,6 +811,8 @@ variable
                 registrar_erro(yylineno, "vetor '%s' não declarado", $1);
             } else if (v->categoria != TIPO_TROPA) {
                 registrar_erro(yylineno, "'%s' não é vetor", $1);
+            } else {
+                v->usado = 1; /* marca como usada */
             }
         }
     | variable TOK_DOT TOK_ID
@@ -828,6 +916,36 @@ int main(int argc, char **argv) {
         fprintf(stderr,
             "╚═════════════════════════════════════════════════════════════════════════╝\n"
             "\033[0m");
+    }
+    /* Exibe avisos no final, se houver */
+    if (num_avisos > 0) {
+        fprintf(stderr, "\033[1;33m\n"
+            "╔═════════════════════════════════════════════════════════════════════════════════════════════════════╗\n"
+            "║   Análise  concluída com %-2d aviso(s).                                                               ║\n"
+            "╠═════════════════════════════════════════════════════════════════════════════════════════════════════╣\n",
+            num_avisos);
+
+        int lim_av = num_avisos < MAX_ERROS ? num_avisos : MAX_ERROS;
+        for (int a = 0; a < lim_av; a++) {
+            const char *msg = lista_avisos[a].msg;
+            int bytes = strlen(msg);
+            int colunas = 0;
+            for (int i = 0; msg[i]; ) {
+                unsigned char c = msg[i];
+                if (c < 0x80)      { i += 1; }
+                else if (c < 0xE0) { i += 2; }
+                else if (c < 0xF0) { i += 3; }
+                else               { i += 4; }
+                colunas++;
+            }
+            int padding = 75 + (bytes - colunas);
+            fprintf(stderr, "║   Aviso %2d → Linha %3d: %-*s ║\n",
+                    a + 1, lista_avisos[a].linha, padding, msg);
+        }
+
+        fprintf(stderr,
+            "╚═════════════════════════════════════════════════════════════════════════════════════════════════════╝\n"
+            "\033[0m\n");
     }
     tabela_liberar(escopo_atual);
     free(escopo_atual);

@@ -20,7 +20,8 @@ typedef struct Simbolo {
     int linha; // para mensagens de erro
     int inicializado; // 0 = declarado mas sem valor, 1 = declarado e com valor (pode ser nulo explicitamente)
     int constante; // 0 = variável normal, 1 = constante (underwear)
-    int nulo; // 0 = nao eh nulo, 1 = valor explicitamente nulo (noo) 
+    int nulo; // 0 = nao eh nulo, 1 = valor explicitamente nulo (noo)
+    int usado; // 0 = nunca lido após declaração
 
     // apenas um desses será usado por vez
     union {

@@ -6,6 +6,9 @@
 #include "parser_minionese.tab.h"
 
 int coluna = 1;
+int num_tokens = 0;
+
+static int emitir_token(int tok) { num_tokens++; return tok; }
 
 static char *dup_lex(void) {
     char *s = malloc(yyleng + 1);
@@ -24,6 +27,7 @@ void erro_lexico(const char *lexema) {
 
 %option noyywrap
 %option yylineno
+%option nounput
 
 DIGIT   [0-9]
 INT     {DIGIT}+
@@ -49,78 +53,78 @@ WS      [ \t\r]+
         "\033[1;31m[ERRO LEXICO] Linha %d: comentario nao fechado\033[0m\n", yylineno);
 }
 
-"para tu"           { coluna += yyleng; return TOK_KW_DECL;     }
-"pwede na"          { coluna += yyleng; return TOK_KW_WHILE;    }
-"el macho"          { coluna += yyleng; return TOK_OP_GTE;      }
+"para tu"           { coluna += yyleng; return emitir_token(TOK_KW_DECL);     }
+"pwede na"          { coluna += yyleng; return emitir_token(TOK_KW_WHILE);    }
+"el macho"          { coluna += yyleng; return emitir_token(TOK_OP_GTE);      }
 
-"stuart"            { coluna += yyleng; return TOK_TYPE_INT;    }
-"kevin"             { coluna += yyleng; return TOK_TYPE_LONG;   }
-"bob"               { coluna += yyleng; return TOK_TYPE_SHORT;  }
-"wii"               { coluna += yyleng; return TOK_TYPE_FLOAT;  }
-"wiiii"             { coluna += yyleng; return TOK_TYPE_DOUBLE; }
-"moodi"             { coluna += yyleng; return TOK_TYPE_BOOL;   }
-"blablabla"         { coluna += yyleng; return TOK_TYPE_STRING; }
+"stuart"            { coluna += yyleng; return emitir_token(TOK_TYPE_INT);    }
+"kevin"             { coluna += yyleng; return emitir_token(TOK_TYPE_LONG);   }
+"bob"               { coluna += yyleng; return emitir_token(TOK_TYPE_SHORT);  }
+"wii"               { coluna += yyleng; return emitir_token(TOK_TYPE_FLOAT);  }
+"wiiii"             { coluna += yyleng; return emitir_token(TOK_TYPE_DOUBLE); }
+"moodi"             { coluna += yyleng; return emitir_token(TOK_TYPE_BOOL);   }
+"blablabla"         { coluna += yyleng; return emitir_token(TOK_TYPE_STRING); }
 
-"bananana"          { coluna += yyleng; return TOK_LIT_TRUE;    }
-"bananonina"        { coluna += yyleng; return TOK_LIT_FALSE;   }
-"noo"               { coluna += yyleng; return TOK_LIT_NULL;    }
+"bananana"          { coluna += yyleng; return emitir_token(TOK_LIT_TRUE);    }
+"bananonina"        { coluna += yyleng; return emitir_token(TOK_LIT_FALSE);   }
+"noo"               { coluna += yyleng; return emitir_token(TOK_LIT_NULL);    }
 
-"muack"             { coluna += yyleng; return TOK_KW_ASSIGN;   }
-"tropa"             { coluna += yyleng; return TOK_KW_ARRAY;    }
-"madama"            { coluna += yyleng; return TOK_KW_TYPEDEF;  }
-"gelato"            { coluna += yyleng; return TOK_KW_STRUCT;   }
-"HanaDulSae"        { coluna += yyleng; return TOK_KW_ENUM;     }
-"underwear"         { coluna += yyleng; return TOK_KW_CONST;    }
-"missao"            { coluna += yyleng; return TOK_KW_MAIN;     }
-"stopa"             { coluna += yyleng; return TOK_KW_BREAK;    }
+"muack"             { coluna += yyleng; return emitir_token(TOK_KW_ASSIGN);   }
+"tropa"             { coluna += yyleng; return emitir_token(TOK_KW_ARRAY);    }
+"madama"            { coluna += yyleng; return emitir_token(TOK_KW_TYPEDEF);  }
+"gelato"            { coluna += yyleng; return emitir_token(TOK_KW_STRUCT);   }
+"HanaDulSae"        { coluna += yyleng; return emitir_token(TOK_KW_ENUM);     }
+"underwear"         { coluna += yyleng; return emitir_token(TOK_KW_CONST);    }
+"missao"            { coluna += yyleng; return emitir_token(TOK_KW_MAIN);     }
+"stopa"             { coluna += yyleng; return emitir_token(TOK_KW_BREAK);    }
 
-"plano"             { coluna += yyleng; return TOK_KW_FUNC_DECL; }
-"BORA:"              { coluna += yyleng; return TOK_KW_PARAM;     }
-"TOMA"              { coluna += yyleng; return TOK_KW_RETURN;    }
-"!VAMOS!"            { coluna += yyleng; return TOK_KW_CALL;      }
+"plano"             { coluna += yyleng; return emitir_token(TOK_KW_FUNC_DECL); }
+"BORA:"              { coluna += yyleng; return emitir_token(TOK_KW_PARAM);     }
+"TOMA"              { coluna += yyleng; return emitir_token(TOK_KW_RETURN);    }
+"!VAMOS!"            { coluna += yyleng; return emitir_token(TOK_KW_CALL);      }
 
-"potato?"           { coluna += yyleng; return TOK_KW_IF;       }
-"papaya?"           { coluna += yyleng; return TOK_KW_ELIF;     }
-"bapple"            { coluna += yyleng; return TOK_KW_ELSE;     }
-"kampai"            { coluna += yyleng; return TOK_KW_FOR;      }
-"whaaat"            { coluna += yyleng; return TOK_KW_FOREACH;  }
+"potato?"           { coluna += yyleng; return emitir_token(TOK_KW_IF);       }
+"papaya?"           { coluna += yyleng; return emitir_token(TOK_KW_ELIF);     }
+"bapple"            { coluna += yyleng; return emitir_token(TOK_KW_ELSE);     }
+"kampai"            { coluna += yyleng; return emitir_token(TOK_KW_FOR);      }
+"whaaat"            { coluna += yyleng; return emitir_token(TOK_KW_FOREACH);  }
 
-"masmas"            { coluna += yyleng; return TOK_OP_INC;      }
-"minusminus"        { coluna += yyleng; return TOK_OP_DEC;      }
+"masmas"            { coluna += yyleng; return emitir_token(TOK_OP_INC);      }
+"minusminus"        { coluna += yyleng; return emitir_token(TOK_OP_DEC);      }
 
-"mas"               { coluna += yyleng; return TOK_OP_ADD;      }
-"minus"             { coluna += yyleng; return TOK_OP_SUB;      }
-"moltiplicare"      { coluna += yyleng; return TOK_OP_MUL;      }
-"paghahati"         { coluna += yyleng; return TOK_OP_DIV;      }
-"potensering"       { coluna += yyleng; return TOK_OP_POW;      }
-"resto"             { coluna += yyleng; return TOK_OP_MOD;      }
+"mas"               { coluna += yyleng; return emitir_token(TOK_OP_ADD);      }
+"minus"             { coluna += yyleng; return emitir_token(TOK_OP_SUB);      }
+"moltiplicare"      { coluna += yyleng; return emitir_token(TOK_OP_MUL);      }
+"paghahati"         { coluna += yyleng; return emitir_token(TOK_OP_DIV);      }
+"potensering"       { coluna += yyleng; return emitir_token(TOK_OP_POW);      }
+"resto"             { coluna += yyleng; return emitir_token(TOK_OP_MOD);      }
 
-"et"                { coluna += yyleng; return TOK_OP_AND;      }
-"silas"             { coluna += yyleng; return TOK_OP_OR;       }
-"tatata"            { coluna += yyleng; return TOK_OP_NOT;      }
+"et"                { coluna += yyleng; return emitir_token(TOK_OP_AND);      }
+"silas"             { coluna += yyleng; return emitir_token(TOK_OP_OR);       }
+"tatata"            { coluna += yyleng; return emitir_token(TOK_OP_NOT);      }
 
-"vector"            { coluna += yyleng; return TOK_OP_GT;       }
-"agnes"             { coluna += yyleng; return TOK_OP_LT;       }
-"margo"             { coluna += yyleng; return TOK_OP_EQ;       }
-"edith"             { coluna += yyleng; return TOK_OP_NEQ;      }
-"fluffy"            { coluna += yyleng; return TOK_OP_LTE;      }
-"em"                { coluna += yyleng; return TOK_OP_IN;       }
+"vector"            { coluna += yyleng; return emitir_token(TOK_OP_GT);       }
+"agnes"             { coluna += yyleng; return emitir_token(TOK_OP_LT);       }
+"margo"             { coluna += yyleng; return emitir_token(TOK_OP_EQ);       }
+"edith"             { coluna += yyleng; return emitir_token(TOK_OP_NEQ);      }
+"fluffy"            { coluna += yyleng; return emitir_token(TOK_OP_LTE);      }
+"em"                { coluna += yyleng; return emitir_token(TOK_OP_IN);       }
 
-":)"                { coluna += yyleng; return TOK_BLOCK_OPEN;   }
-":("                { coluna += yyleng; return TOK_BLOCK_CLOSE;  }
-","                 { coluna += yyleng; return TOK_STMT_END;     }
-"&"                 { coluna += yyleng; return TOK_SEP;          }
-"<"                 { coluna += yyleng; return TOK_PAREN_OPEN;   }
-">"                 { coluna += yyleng; return TOK_PAREN_CLOSE;  }
-"|"                 { coluna += yyleng; return TOK_PIPE;         }
-"["                 { coluna += yyleng; return TOK_BRACKET_OPEN; }
-"]"                 { coluna += yyleng; return TOK_BRACKET_CLOSE;}
-"."                 { coluna += yyleng; return TOK_DOT;          }
+":)"                { coluna += yyleng; return emitir_token(TOK_BLOCK_OPEN);   }
+":("                { coluna += yyleng; return emitir_token(TOK_BLOCK_CLOSE);  }
+","                 { coluna += yyleng; return emitir_token(TOK_STMT_END);     }
+"&"                 { coluna += yyleng; return emitir_token(TOK_SEP);          }
+"<"                 { coluna += yyleng; return emitir_token(TOK_PAREN_OPEN);   }
+">"                 { coluna += yyleng; return emitir_token(TOK_PAREN_CLOSE);  }
+"|"                 { coluna += yyleng; return emitir_token(TOK_PIPE);         }
+"["                 { coluna += yyleng; return emitir_token(TOK_BRACKET_OPEN); }
+"]"                 { coluna += yyleng; return emitir_token(TOK_BRACKET_CLOSE);}
+"."                 { coluna += yyleng; return emitir_token(TOK_DOT);          }
 
-{FLOAT}             { coluna += yyleng; yylval.str = dup_lex(); return TOK_LIT_FLOAT;  }
-{INT}               { coluna += yyleng; yylval.str = dup_lex(); return TOK_LIT_INT;    }
-{STR}               { coluna += yyleng; yylval.str = dup_lex(); return TOK_LIT_STRING; }
-{ID}                { coluna += yyleng; yylval.str = dup_lex(); return TOK_ID;         }
+{FLOAT}             { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_FLOAT);  }
+{INT}               { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_INT);    }
+{STR}               { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_STRING); }
+{ID}                { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_ID);         }
 
 .                   {
     unsigned char c = (unsigned char) yytext[0];

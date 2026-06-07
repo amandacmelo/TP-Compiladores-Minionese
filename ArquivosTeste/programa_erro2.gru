@@ -1,28 +1,31 @@
-plano secreto | ERRO 1: virgula faltando no fim da declaracao |
-para tu stuart x muack 10
-para tu stuart y muack 20,
-
 missao :)
-    plano secreto | ERRO 2: bloco aberto sem fechar |
-    para tu stuart a muack 1,
-    potato? a :)
-        para tu stuart b muack 2,
-    plano secreto | faltou :( para fechar o if |
+    plano secreto | Aviso 1: Variável declarada/inicializada mas nunca usada |
+    para tu stuart variavel_fantasma muack 42,
+    
+    para tu wii numero_decimal muack 2.5,
+    para tu moodi flag_ativa muack bananana,
+    tropa stuart vetor_valido[3] muack | 10 & 20 & 30 |,
 
-    plano secreto | ERRO 3: muack sem valor |
-    para tu stuart c muack ,
 
-    plano secreto | ERRO 4: for com range malformado |
-    kampai i em 0 :)
-        para tu stuart aux muack i,
+    plano secreto | Aviso 2: Bloco IF (potato?) completamente vazio |
+    potato? flag_ativa :)
     :(
 
-    plano secreto | ERRO 5: chamada de funcao sem pipe de fechamento |
-    para tu stuart r muack !VAMOS! soma BORA: |x & y ,
+    plano secreto | Aviso 3: Bloco WHILE (pwede na) completamente vazio |
+    pwede na numero_decimal vector 0.0 :)
+    :(
 
-    plano secreto | ERRO 6: token invalido - caractere nao reconhecido |
-    para tu stuart d muack 10 @ 5,
+    plano secreto | Aviso 4: Laço FOR (kampai) com incremento inútil |
+    kampai <para tu stuart i muack 0, i agnes 5, i muack i> :)
+    :(
 
-    plano secreto | ERRO 7: vetor sem tamanho |
-    tropa stuart nums[] muack |1 & 2 & 3|,
+    plano secreto | Aviso 5: FOREACH (whaaat) a iterar sobre um tipo primitivo (não-vetor) |
+    whaaat item em numero_decimal :)
+    :(
+
+    plano secreto | Aviso 6: Código inalcançável (após um comando de quebra / break) |
+    pwede na flag_ativa :)
+        stopa,
+    :(
+
 :(

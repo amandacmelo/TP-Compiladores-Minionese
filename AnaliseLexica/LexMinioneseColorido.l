@@ -33,6 +33,7 @@ void erro_lexico(const char *lexema) {
 
 %option noyywrap
 %option yylineno
+%option nounput
 
 
 /* Definições (macros) */

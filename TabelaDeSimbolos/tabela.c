@@ -1,5 +1,6 @@
 #include "tabela.h"
 
+extern void registrar_aviso(int linha, const char *fmt, ...);
 
 #define R  "\033[0m"
 #define N  "\033[1m"
@@ -50,6 +51,21 @@ void criar_novo_escopo() {
 // Destruir escopo ao encontrar ":("
 void finalizar_escopo() {
     if (escopo_atual->pai != NULL) {
+        for (int i = 0; i < TAM_HASH; i++) {
+            Simbolo *s = escopo_atual->entradas[i];
+            while (s) {
+                if (!s->usado && s->categoria != TIPO_FUNCAO) {
+                    if (s->inicializado)
+                        registrar_aviso(s->linha,
+                            "variável '%s' inicializada mas nunca usada", s->nome);
+                    else
+                        registrar_aviso(s->linha,
+                            "variável '%s' declarada mas nunca usada", s->nome);
+                }
+                s = s->proximo;
+            }
+        }
+
         TabelaHash *temp = escopo_atual;
         escopo_atual = escopo_atual->pai; // Volta para o pai
         tabela_imprimir(temp);          // Imprime tabela do escopo que será fechado
@@ -220,6 +236,7 @@ int tabela_declarar(TabelaHash *t,
     novo->constante = (tipo == TIPO_CONSTANTE) ? 1 : 0; // marca automaticamente se categoria for TIPO_CONSTANTE
     novo->dados.valor = NULL;
     novo->nulo = 0;
+    novo->usado = 0;
 
     if (novo->categoria == TIPO_FUNCAO) {
         novo->dados.func.n_params    = 0;
