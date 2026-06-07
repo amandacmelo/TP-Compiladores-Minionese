@@ -20,5 +20,4 @@
 void set_arquivo_fonte(const char *caminho);
 void imprimir_fonte_numerado(const char *caminho);
 
-
 #endif

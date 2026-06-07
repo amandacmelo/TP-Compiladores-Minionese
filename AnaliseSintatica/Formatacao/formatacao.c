@@ -20,62 +20,62 @@ static const char *keywords[] = {
 };
 
 /* Operadores da linguagem (palavras que ficam LARANJA) */
-static const char *operators[] = {
+static const char *operadores[] = {
     "mas", "minus", "moltiplicare", "paghahati", "resto", "potensering",
     "masmas", "minusminus", "muack", "margo", "edith", "vector", "agnes",
     "el macho", "fluffy", "et", "silas", "tatata", "em", NULL
 };
 
 /* Tipos da linguagem */
-static const char *types[] = {
+static const char *tipos[] = {
     "stuart", "kevin", "bob", "wii", "wiiii", "moodi", "blablabla",
     NULL
 };
 
-static int is_keyword(const char *word) {
+static int eh_keyword(const char *word) {
     for (int i = 0; keywords[i] != NULL; i++)
         if (strcmp(word, keywords[i]) == 0) return 1;
     return 0;
 }
 
-static int is_operator(const char *word) {
-    for (int i = 0; operators[i] != NULL; i++)
-        if (strcmp(word, operators[i]) == 0) return 1;
+static int eh_operador(const char *word) {
+    for (int i = 0; operadores[i] != NULL; i++)
+        if (strcmp(word, operadores[i]) == 0) return 1;
     return 0;
 }
 
-static int is_type(const char *word) {
-    for (int i = 0; types[i] != NULL; i++)
-        if (strcmp(word, types[i]) == 0) return 1;
+static int eh_tipo(const char *word) {
+    for (int i = 0; tipos[i] != NULL; i++)
+        if (strcmp(word, tipos[i]) == 0) return 1;
     return 0;
 }
 
-static char* colorize_line(const char *line) {
+static char* colorir_linha(const char *line) {
     static char output[8192];
     char buffer[4096];
     char word[256];
-    int i = 0, in_string = 0, in_comment = 0;
+    int i = 0, em_string = 0, em_comentario = 0;
     
     strcpy(buffer, line);
     output[0] = '\0';
     
     while (buffer[i] != '\0') {
         /* Strings (sem cor) */
-        if (!in_comment && buffer[i] == '"') {
-            in_string = !in_string;
+        if (!em_comentario && buffer[i] == '"') {
+            em_string = !em_string;
             strncat(output, &buffer[i], 1);
             i++;
             continue;
         }
-        if (in_string) {
+        if (em_string) {
             strncat(output, &buffer[i], 1);
             i++;
             continue;
         }
         
         /* Comentários # e // */
-        if (!in_string && !in_comment && (buffer[i] == '#' || (buffer[i] == '/' && buffer[i+1] == '/'))) {
-            in_comment = 1;
+        if (!em_string && !em_comentario && (buffer[i] == '#' || (buffer[i] == '/' && buffer[i+1] == '/'))) {
+            em_comentario = 1;
             strcat(output, C_COMMENT);
             strncat(output, &buffer[i], 1);
             i++;
@@ -83,8 +83,8 @@ static char* colorize_line(const char *line) {
         }
         
         /* Comentário visual |=== ou |--- */
-        if (!in_string && !in_comment && buffer[i] == '|' && (buffer[i+1] == '=' || buffer[i+1] == '-')) {
-            in_comment = 1;
+        if (!em_string && !em_comentario && buffer[i] == '|' && (buffer[i+1] == '=' || buffer[i+1] == '-')) {
+            em_comentario = 1;
             strcat(output, C_COMMENT);
             strncat(output, &buffer[i], 1);
             i++;
@@ -92,7 +92,7 @@ static char* colorize_line(const char *line) {
         }
         
         /* Detectar comentário no formato | texto | (com espaço) */
-        if (!in_string && !in_comment && buffer[i] == '|') {
+        if (!em_string && !em_comentario && buffer[i] == '|') {
             int j = i + 1;
             int has_space = 0;
             while (buffer[j] != '\0' && buffer[j] != '|') {
@@ -104,7 +104,7 @@ static char* colorize_line(const char *line) {
                 j++;
             }
             if (has_space && buffer[j] == '|') {
-                in_comment = 1;
+                em_comentario = 1;
                 strcat(output, C_COMMENT);
                 strncat(output, &buffer[i], 1);
                 i++;
@@ -112,7 +112,7 @@ static char* colorize_line(const char *line) {
             }
         }
         
-        if (in_comment) {
+        if (em_comentario) {
             strncat(output, &buffer[i], 1);
             i++;
             continue;
@@ -161,15 +161,15 @@ static char* colorize_line(const char *line) {
             }
             word[j] = '\0';
             
-            if (is_operator(word)) {
+            if (eh_operador(word)) {
                 strcat(output, C_OPERATOR); 
                 strcat(output, word); 
                 strcat(output, C_RESET);
-            } else if (is_keyword(word)) {
+            } else if (eh_keyword(word)) {
                 strcat(output, C_KEYWORD); 
                 strcat(output, word); 
                 strcat(output, C_RESET);
-            } else if (is_type(word)) {
+            } else if (eh_tipo(word)) {
                 strcat(output, C_TYPE); 
                 strcat(output, word); 
                 strcat(output, C_RESET);
@@ -190,7 +190,7 @@ static char* colorize_line(const char *line) {
         i++;
     }
     
-    if (in_comment) strcat(output, C_RESET);
+    if (em_comentario) strcat(output, C_RESET);
     return output;
 }
 
@@ -210,7 +210,7 @@ void imprimir_fonte_numerado(const char *caminho) {
     while (fgets(buffer, sizeof(buffer), f)) {
         size_t len = strlen(buffer);
         if (len > 0 && buffer[len-1] == '\n') buffer[len-1] = '\0';
-        char *colored = colorize_line(buffer);
+        char *colored = colorir_linha(buffer);
         fprintf(stdout, C_NUM "%4d │ " C_RESET "%s\n", linha++, colored);
         
     }
