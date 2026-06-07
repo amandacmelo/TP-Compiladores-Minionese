@@ -232,28 +232,3 @@ void imprimir_fonte_numerado(const char *caminho) {
     fprintf(stdout, C_NUM "╚═══════════════════════════════════════════════════════════════════════════════╝\n\n" C_RESET);
     fclose(f);
 }
-
-void imprimir_linha_fonte(int linha) {
-    if (!arquivo_fonte || linha <= 0) return;
-    FILE *f = fopen(arquivo_fonte, "r");
-    if (!f) return;
-    char buffer[1024];
-    int linha_atual = 1;
-    while (fgets(buffer, sizeof(buffer), f)) {
-        if (linha_atual == linha) {
-            size_t len = strlen(buffer);
-            if (len > 0 && buffer[len-1] == '\n') buffer[len-1] = '\0';
-            char *colored = colorize_line(buffer);
-            fprintf(stderr, C_ERR "    %4d " C_BAR " " C_RESET C_ERR "%s" C_RESET "\n",
-                    linha_atual, colored);
-            int col = 0;
-            while (buffer[col] == ' ' || buffer[col] == '\t') col++;
-            fprintf(stderr, C_ERR "         " C_BAR " " C_RESET);
-            for (int i = 0; i < col; i++) fprintf(stderr, " ");
-            fprintf(stderr, C_ERR "^^^\n" C_RESET);
-            break;
-        }
-        linha_atual++;
-    }
-    fclose(f);
-}

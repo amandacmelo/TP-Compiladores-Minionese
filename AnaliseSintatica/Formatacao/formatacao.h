@@ -19,6 +19,6 @@
 /* Funções públicas */
 void set_arquivo_fonte(const char *caminho);
 void imprimir_fonte_numerado(const char *caminho);
-void imprimir_linha_fonte(int linha);
+
 
 #endif
