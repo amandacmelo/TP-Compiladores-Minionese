@@ -73,15 +73,6 @@ static char* colorir_linha(const char *line) {
             continue;
         }
         
-        /* Comentários # e // */
-        if (!em_string && !em_comentario && (buffer[i] == '#' || (buffer[i] == '/' && buffer[i+1] == '/'))) {
-            em_comentario = 1;
-            strcat(output, C_COMENTARIOS);
-            strncat(output, &buffer[i], 1);
-            i++;
-            continue;
-        }
-        
         /* Comentário visual |=== ou |--- */
         if (!em_string && !em_comentario && buffer[i] == '|' && (buffer[i+1] == '=' || buffer[i+1] == '-')) {
             em_comentario = 1;
