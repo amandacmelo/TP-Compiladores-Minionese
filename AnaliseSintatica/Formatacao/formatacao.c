@@ -211,7 +211,8 @@ void imprimir_fonte_numerado(const char *caminho) {
         size_t len = strlen(buffer);
         if (len > 0 && buffer[len-1] == '\n') buffer[len-1] = '\0';
         char *colored = colorize_line(buffer);
-        fprintf(stdout, C_NUM "%4d " C_BAR " " C_RESET "%s\n", linha++, colored);
+        fprintf(stdout, C_NUM "%4d │ " C_RESET "%s\n", linha++, colored);
+        
     }
     fprintf(stdout, "\n" C_NUM "╔═══════════════════════════════════════════════════════════════════════════════╗\n" C_RESET);
     fprintf(stdout, C_NUM "║                              LEGENDA DE CORES                                 ║\n" C_RESET);
