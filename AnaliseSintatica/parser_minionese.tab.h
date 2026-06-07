@@ -35,8 +35,8 @@
    especially those whose name start with YY_ or yy_.  They are
    private implementation details that can be changed or removed.  */
 
-#ifndef YY_YY_PARSER_MINIONESE_TAB_H_INCLUDED
-# define YY_YY_PARSER_MINIONESE_TAB_H_INCLUDED
+#ifndef YY_YY_ANALISESINTATICA_PARSER_MINIONESE_TAB_H_INCLUDED
+# define YY_YY_ANALISESINTATICA_PARSER_MINIONESE_TAB_H_INCLUDED
 /* Debug traces.  */
 #ifndef YYDEBUG
 # define YYDEBUG 0
@@ -75,50 +75,48 @@ extern int yydebug;
     TOK_KW_STRUCT = 276,           /* TOK_KW_STRUCT  */
     TOK_KW_ENUM = 277,             /* TOK_KW_ENUM  */
     TOK_KW_ASSIGN = 278,           /* TOK_KW_ASSIGN  */
-    TOK_KW_PRINT = 279,            /* TOK_KW_PRINT  */
-    TOK_KW_INPUT = 280,            /* TOK_KW_INPUT  */
-    TOK_KW_MAIN = 281,             /* TOK_KW_MAIN  */
-    TOK_KW_BREAK = 282,            /* TOK_KW_BREAK  */
-    TOK_KW_FUNC_DECL = 283,        /* TOK_KW_FUNC_DECL  */
-    TOK_KW_PARAM = 284,            /* TOK_KW_PARAM  */
-    TOK_KW_RETURN = 285,           /* TOK_KW_RETURN  */
-    TOK_KW_CALL = 286,             /* TOK_KW_CALL  */
-    TOK_KW_IF = 287,               /* TOK_KW_IF  */
-    TOK_KW_ELIF = 288,             /* TOK_KW_ELIF  */
-    TOK_KW_ELSE = 289,             /* TOK_KW_ELSE  */
-    TOK_KW_WHILE = 290,            /* TOK_KW_WHILE  */
-    TOK_KW_FOR = 291,              /* TOK_KW_FOR  */
-    TOK_KW_FOREACH = 292,          /* TOK_KW_FOREACH  */
-    TOK_OP_ADD = 293,              /* TOK_OP_ADD  */
-    TOK_OP_SUB = 294,              /* TOK_OP_SUB  */
-    TOK_OP_MUL = 295,              /* TOK_OP_MUL  */
-    TOK_OP_DIV = 296,              /* TOK_OP_DIV  */
-    TOK_OP_POW = 297,              /* TOK_OP_POW  */
-    TOK_OP_MOD = 298,              /* TOK_OP_MOD  */
-    TOK_OP_AND = 299,              /* TOK_OP_AND  */
-    TOK_OP_OR = 300,               /* TOK_OP_OR  */
-    TOK_OP_NOT = 301,              /* TOK_OP_NOT  */
-    TOK_OP_GT = 302,               /* TOK_OP_GT  */
-    TOK_OP_LT = 303,               /* TOK_OP_LT  */
-    TOK_OP_EQ = 304,               /* TOK_OP_EQ  */
-    TOK_OP_NEQ = 305,              /* TOK_OP_NEQ  */
-    TOK_OP_GTE = 306,              /* TOK_OP_GTE  */
-    TOK_OP_LTE = 307,              /* TOK_OP_LTE  */
-    TOK_OP_IN = 308,               /* TOK_OP_IN  */
-    TOK_OP_INC = 309,              /* TOK_OP_INC  */
-    TOK_OP_DEC = 310,              /* TOK_OP_DEC  */
-    TOK_BLOCK_OPEN = 311,          /* TOK_BLOCK_OPEN  */
-    TOK_BLOCK_CLOSE = 312,         /* TOK_BLOCK_CLOSE  */
-    TOK_STMT_END = 313,            /* TOK_STMT_END  */
-    TOK_SEP = 314,                 /* TOK_SEP  */
-    TOK_PAREN_OPEN = 315,          /* TOK_PAREN_OPEN  */
-    TOK_PAREN_CLOSE = 316,         /* TOK_PAREN_CLOSE  */
-    TOK_PIPE = 317,                /* TOK_PIPE  */
-    TOK_BRACKET_OPEN = 318,        /* TOK_BRACKET_OPEN  */
-    TOK_BRACKET_CLOSE = 319,       /* TOK_BRACKET_CLOSE  */
-    TOK_DOT = 320,                 /* TOK_DOT  */
-    UMINUS = 321,                  /* UMINUS  */
-    UPLUS = 322                    /* UPLUS  */
+    TOK_KW_MAIN = 279,             /* TOK_KW_MAIN  */
+    TOK_KW_BREAK = 280,            /* TOK_KW_BREAK  */
+    TOK_KW_FUNC_DECL = 281,        /* TOK_KW_FUNC_DECL  */
+    TOK_KW_PARAM = 282,            /* TOK_KW_PARAM  */
+    TOK_KW_RETURN = 283,           /* TOK_KW_RETURN  */
+    TOK_KW_CALL = 284,             /* TOK_KW_CALL  */
+    TOK_KW_IF = 285,               /* TOK_KW_IF  */
+    TOK_KW_ELIF = 286,             /* TOK_KW_ELIF  */
+    TOK_KW_ELSE = 287,             /* TOK_KW_ELSE  */
+    TOK_KW_WHILE = 288,            /* TOK_KW_WHILE  */
+    TOK_KW_FOR = 289,              /* TOK_KW_FOR  */
+    TOK_KW_FOREACH = 290,          /* TOK_KW_FOREACH  */
+    TOK_OP_ADD = 291,              /* TOK_OP_ADD  */
+    TOK_OP_SUB = 292,              /* TOK_OP_SUB  */
+    TOK_OP_MUL = 293,              /* TOK_OP_MUL  */
+    TOK_OP_DIV = 294,              /* TOK_OP_DIV  */
+    TOK_OP_POW = 295,              /* TOK_OP_POW  */
+    TOK_OP_MOD = 296,              /* TOK_OP_MOD  */
+    TOK_OP_AND = 297,              /* TOK_OP_AND  */
+    TOK_OP_OR = 298,               /* TOK_OP_OR  */
+    TOK_OP_NOT = 299,              /* TOK_OP_NOT  */
+    TOK_OP_GT = 300,               /* TOK_OP_GT  */
+    TOK_OP_LT = 301,               /* TOK_OP_LT  */
+    TOK_OP_EQ = 302,               /* TOK_OP_EQ  */
+    TOK_OP_NEQ = 303,              /* TOK_OP_NEQ  */
+    TOK_OP_GTE = 304,              /* TOK_OP_GTE  */
+    TOK_OP_LTE = 305,              /* TOK_OP_LTE  */
+    TOK_OP_IN = 306,               /* TOK_OP_IN  */
+    TOK_OP_INC = 307,              /* TOK_OP_INC  */
+    TOK_OP_DEC = 308,              /* TOK_OP_DEC  */
+    TOK_BLOCK_OPEN = 309,          /* TOK_BLOCK_OPEN  */
+    TOK_BLOCK_CLOSE = 310,         /* TOK_BLOCK_CLOSE  */
+    TOK_STMT_END = 311,            /* TOK_STMT_END  */
+    TOK_SEP = 312,                 /* TOK_SEP  */
+    TOK_PAREN_OPEN = 313,          /* TOK_PAREN_OPEN  */
+    TOK_PAREN_CLOSE = 314,         /* TOK_PAREN_CLOSE  */
+    TOK_PIPE = 315,                /* TOK_PIPE  */
+    TOK_BRACKET_OPEN = 316,        /* TOK_BRACKET_OPEN  */
+    TOK_BRACKET_CLOSE = 317,       /* TOK_BRACKET_CLOSE  */
+    TOK_DOT = 318,                 /* TOK_DOT  */
+    UMINUS = 319,                  /* UMINUS  */
+    UPLUS = 320                    /* UPLUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -127,14 +125,14 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 66 "parser_minionese.y"
+#line 66 "AnaliseSintatica/parser_minionese.y"
 
     char            *str;
     int              ival;
     double           dval;
     CategoriaSimbolo cat;   
 
-#line 138 "parser_minionese.tab.h"
+#line 136 "AnaliseSintatica/parser_minionese.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
@@ -149,4 +147,4 @@ extern YYSTYPE yylval;
 int yyparse (void);
 
 
-#endif /* !YY_YY_PARSER_MINIONESE_TAB_H_INCLUDED  */
+#endif /* !YY_YY_ANALISESINTATICA_PARSER_MINIONESE_TAB_H_INCLUDED  */

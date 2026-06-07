@@ -1,0 +1,28 @@
+plano secreto | ERRO 1: virgula faltando no fim da declaracao |
+para tu stuart x muack 10
+para tu stuart y muack 20,
+
+missao :)
+    plano secreto | ERRO 2: bloco aberto sem fechar |
+    para tu stuart a muack 1,
+    potato? a :)
+        para tu stuart b muack 2,
+    plano secreto | faltou :( para fechar o if |
+
+    plano secreto | ERRO 3: muack sem valor |
+    para tu stuart c muack ,
+
+    plano secreto | ERRO 4: for com range malformado |
+    kampai i em 0 :)
+        para tu stuart aux muack i,
+    :(
+
+    plano secreto | ERRO 5: chamada de funcao sem pipe de fechamento |
+    para tu stuart r muack !VAMOS! soma BORA: |x & y ,
+
+    plano secreto | ERRO 6: token invalido - caractere nao reconhecido |
+    para tu stuart d muack 10 @ 5,
+
+    plano secreto | ERRO 7: vetor sem tamanho |
+    tropa stuart nums[] muack |1 & 2 & 3|,
+:(

@@ -11,7 +11,7 @@ static const char *arquivo_fonte = NULL;
 static const char *keywords[] = {
     /* Declarações */
     "para", "tu", "underwear", "tropa", "madama", "gelato", "HanaDulSae",
-    "muack", "speyda", "missao", "stopa", "plano", "secreto",
+    "muack", "missao", "stopa", "plano", "secreto",
     
     /* Literais */
     "bananana", "bananonina", "noo",

@@ -67,7 +67,7 @@
 
 
 /* First part of user prologue.  */
-#line 1 "parser_minionese.y"
+#line 1 "AnaliseSintatica/parser_minionese.y"
 
 /*
  * parser_minionese.y — Analisador Sintático + Semântico da Linguagem Minionese
@@ -80,9 +80,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
-#include "tokens.h"
-#include "tabela.h"
-#include "cores.h"
+#include "TabelaDeSimbolos/tokens.h"
+#include "TabelaDeSimbolos/tabela.h"
+#include "Cores/cores.h"
 
 extern int   yylex(void);
 extern int   yylineno;
@@ -99,19 +99,12 @@ typedef struct { int linha; char msg[256]; } EntradaErro;
 static EntradaErro lista_erros[MAX_ERROS];
 
 void yyerror(const char *msg) {
-    fprintf(stderr, "\033[1;31m[ERRO SINTÁTICO] Linha %d: %s", yylineno, msg);
-
-    /* Mostra o token que causou o problema */
-    if (yytext && yytext[0] != '\0')
-        fprintf(stderr, " (encontrado: '%s')", yytext);
-
-    fprintf(stderr, "\033[0m\n");
-
+    fprintf(stderr,
+        "\033[1;31m[ERRO SINTÁTICO] Linha %d: %s\033[0m\n",
+        yylineno, msg);
     if (num_erros < MAX_ERROS) {
         lista_erros[num_erros].linha = yylineno;
-        snprintf(lista_erros[num_erros].msg, 256,
-            "syntax error perto de '%s'",
-            (yytext && yytext[0]) ? yytext : "?");
+        snprintf(lista_erros[num_erros].msg, 256, "%s", msg);
     }
     num_erros++;
 }
@@ -138,7 +131,7 @@ static void registrar_erro(int linha, const char *fmt, ...) {
 static char *func_corrente = NULL;
 
 
-#line 135 "parser_minionese.tab.c"
+#line 135 "AnaliseSintatica/parser_minionese.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -190,102 +183,98 @@ enum yysymbol_kind_t
   YYSYMBOL_TOK_KW_STRUCT = 21,             /* TOK_KW_STRUCT  */
   YYSYMBOL_TOK_KW_ENUM = 22,               /* TOK_KW_ENUM  */
   YYSYMBOL_TOK_KW_ASSIGN = 23,             /* TOK_KW_ASSIGN  */
-  YYSYMBOL_TOK_KW_PRINT = 24,              /* TOK_KW_PRINT  */
-  YYSYMBOL_TOK_KW_INPUT = 25,              /* TOK_KW_INPUT  */
-  YYSYMBOL_TOK_KW_MAIN = 26,               /* TOK_KW_MAIN  */
-  YYSYMBOL_TOK_KW_BREAK = 27,              /* TOK_KW_BREAK  */
-  YYSYMBOL_TOK_KW_FUNC_DECL = 28,          /* TOK_KW_FUNC_DECL  */
-  YYSYMBOL_TOK_KW_PARAM = 29,              /* TOK_KW_PARAM  */
-  YYSYMBOL_TOK_KW_RETURN = 30,             /* TOK_KW_RETURN  */
-  YYSYMBOL_TOK_KW_CALL = 31,               /* TOK_KW_CALL  */
-  YYSYMBOL_TOK_KW_IF = 32,                 /* TOK_KW_IF  */
-  YYSYMBOL_TOK_KW_ELIF = 33,               /* TOK_KW_ELIF  */
-  YYSYMBOL_TOK_KW_ELSE = 34,               /* TOK_KW_ELSE  */
-  YYSYMBOL_TOK_KW_WHILE = 35,              /* TOK_KW_WHILE  */
-  YYSYMBOL_TOK_KW_FOR = 36,                /* TOK_KW_FOR  */
-  YYSYMBOL_TOK_KW_FOREACH = 37,            /* TOK_KW_FOREACH  */
-  YYSYMBOL_TOK_OP_ADD = 38,                /* TOK_OP_ADD  */
-  YYSYMBOL_TOK_OP_SUB = 39,                /* TOK_OP_SUB  */
-  YYSYMBOL_TOK_OP_MUL = 40,                /* TOK_OP_MUL  */
-  YYSYMBOL_TOK_OP_DIV = 41,                /* TOK_OP_DIV  */
-  YYSYMBOL_TOK_OP_POW = 42,                /* TOK_OP_POW  */
-  YYSYMBOL_TOK_OP_MOD = 43,                /* TOK_OP_MOD  */
-  YYSYMBOL_TOK_OP_AND = 44,                /* TOK_OP_AND  */
-  YYSYMBOL_TOK_OP_OR = 45,                 /* TOK_OP_OR  */
-  YYSYMBOL_TOK_OP_NOT = 46,                /* TOK_OP_NOT  */
-  YYSYMBOL_TOK_OP_GT = 47,                 /* TOK_OP_GT  */
-  YYSYMBOL_TOK_OP_LT = 48,                 /* TOK_OP_LT  */
-  YYSYMBOL_TOK_OP_EQ = 49,                 /* TOK_OP_EQ  */
-  YYSYMBOL_TOK_OP_NEQ = 50,                /* TOK_OP_NEQ  */
-  YYSYMBOL_TOK_OP_GTE = 51,                /* TOK_OP_GTE  */
-  YYSYMBOL_TOK_OP_LTE = 52,                /* TOK_OP_LTE  */
-  YYSYMBOL_TOK_OP_IN = 53,                 /* TOK_OP_IN  */
-  YYSYMBOL_TOK_OP_INC = 54,                /* TOK_OP_INC  */
-  YYSYMBOL_TOK_OP_DEC = 55,                /* TOK_OP_DEC  */
-  YYSYMBOL_TOK_BLOCK_OPEN = 56,            /* TOK_BLOCK_OPEN  */
-  YYSYMBOL_TOK_BLOCK_CLOSE = 57,           /* TOK_BLOCK_CLOSE  */
-  YYSYMBOL_TOK_STMT_END = 58,              /* TOK_STMT_END  */
-  YYSYMBOL_TOK_SEP = 59,                   /* TOK_SEP  */
-  YYSYMBOL_TOK_PAREN_OPEN = 60,            /* TOK_PAREN_OPEN  */
-  YYSYMBOL_TOK_PAREN_CLOSE = 61,           /* TOK_PAREN_CLOSE  */
-  YYSYMBOL_TOK_PIPE = 62,                  /* TOK_PIPE  */
-  YYSYMBOL_TOK_BRACKET_OPEN = 63,          /* TOK_BRACKET_OPEN  */
-  YYSYMBOL_TOK_BRACKET_CLOSE = 64,         /* TOK_BRACKET_CLOSE  */
-  YYSYMBOL_TOK_DOT = 65,                   /* TOK_DOT  */
-  YYSYMBOL_UMINUS = 66,                    /* UMINUS  */
-  YYSYMBOL_UPLUS = 67,                     /* UPLUS  */
-  YYSYMBOL_YYACCEPT = 68,                  /* $accept  */
-  YYSYMBOL_programa = 69,                  /* programa  */
-  YYSYMBOL_top_list = 70,                  /* top_list  */
-  YYSYMBOL_top_item = 71,                  /* top_item  */
-  YYSYMBOL_decl_stmt = 72,                 /* decl_stmt  */
-  YYSYMBOL_var_decl = 73,                  /* var_decl  */
-  YYSYMBOL_var_init_opt = 74,              /* var_init_opt  */
-  YYSYMBOL_const_decl = 75,                /* const_decl  */
-  YYSYMBOL_array_decl = 76,                /* array_decl  */
-  YYSYMBOL_elem_list = 77,                 /* elem_list  */
-  YYSYMBOL_struct_decl = 78,               /* struct_decl  */
-  YYSYMBOL_struct_fields = 79,             /* struct_fields  */
-  YYSYMBOL_struct_field = 80,              /* struct_field  */
-  YYSYMBOL_enum_decl = 81,                 /* enum_decl  */
-  YYSYMBOL_enum_fields = 82,               /* enum_fields  */
-  YYSYMBOL_enum_field = 83,                /* enum_field  */
-  YYSYMBOL_typedef_decl = 84,              /* typedef_decl  */
-  YYSYMBOL_primitive_type = 85,            /* primitive_type  */
-  YYSYMBOL_type = 86,                      /* type  */
-  YYSYMBOL_func_decl = 87,                 /* func_decl  */
-  YYSYMBOL_88_1 = 88,                      /* $@1  */
-  YYSYMBOL_return_opt = 89,                /* return_opt  */
-  YYSYMBOL_params = 90,                    /* params  */
-  YYSYMBOL_param_list = 91,                /* param_list  */
-  YYSYMBOL_param = 92,                     /* param  */
-  YYSYMBOL_func_call_expr = 93,            /* func_call_expr  */
-  YYSYMBOL_args = 94,                      /* args  */
-  YYSYMBOL_arg_list = 95,                  /* arg_list  */
-  YYSYMBOL_arg = 96,                       /* arg  */
-  YYSYMBOL_main_decl = 97,                 /* main_decl  */
-  YYSYMBOL_98_2 = 98,                      /* $@2  */
-  YYSYMBOL_stmts = 99,                     /* stmts  */
-  YYSYMBOL_stmt = 100,                     /* stmt  */
-  YYSYMBOL_break_stmt = 101,               /* break_stmt  */
-  YYSYMBOL_print_stmt = 102,               /* print_stmt  */
-  YYSYMBOL_assign_stmt = 103,              /* assign_stmt  */
-  YYSYMBOL_if_stmt = 104,                  /* if_stmt  */
-  YYSYMBOL_if_body = 105,                  /* if_body  */
-  YYSYMBOL_elif_list = 106,                /* elif_list  */
-  YYSYMBOL_elif_block = 107,               /* elif_block  */
-  YYSYMBOL_else_block = 108,               /* else_block  */
-  YYSYMBOL_while_stmt = 109,               /* while_stmt  */
-  YYSYMBOL_110_3 = 110,                    /* $@3  */
-  YYSYMBOL_for_stmt = 111,                 /* for_stmt  */
-  YYSYMBOL_112_4 = 112,                    /* $@4  */
-  YYSYMBOL_range_sep = 113,                /* range_sep  */
-  YYSYMBOL_foreach_stmt = 114,             /* foreach_stmt  */
-  YYSYMBOL_115_5 = 115,                    /* $@5  */
-  YYSYMBOL_expr = 116,                     /* expr  */
-  YYSYMBOL_input_expr = 117,               /* input_expr  */
-  YYSYMBOL_variable = 118,                 /* variable  */
-  YYSYMBOL_literal = 119                   /* literal  */
+  YYSYMBOL_TOK_KW_MAIN = 24,               /* TOK_KW_MAIN  */
+  YYSYMBOL_TOK_KW_BREAK = 25,              /* TOK_KW_BREAK  */
+  YYSYMBOL_TOK_KW_FUNC_DECL = 26,          /* TOK_KW_FUNC_DECL  */
+  YYSYMBOL_TOK_KW_PARAM = 27,              /* TOK_KW_PARAM  */
+  YYSYMBOL_TOK_KW_RETURN = 28,             /* TOK_KW_RETURN  */
+  YYSYMBOL_TOK_KW_CALL = 29,               /* TOK_KW_CALL  */
+  YYSYMBOL_TOK_KW_IF = 30,                 /* TOK_KW_IF  */
+  YYSYMBOL_TOK_KW_ELIF = 31,               /* TOK_KW_ELIF  */
+  YYSYMBOL_TOK_KW_ELSE = 32,               /* TOK_KW_ELSE  */
+  YYSYMBOL_TOK_KW_WHILE = 33,              /* TOK_KW_WHILE  */
+  YYSYMBOL_TOK_KW_FOR = 34,                /* TOK_KW_FOR  */
+  YYSYMBOL_TOK_KW_FOREACH = 35,            /* TOK_KW_FOREACH  */
+  YYSYMBOL_TOK_OP_ADD = 36,                /* TOK_OP_ADD  */
+  YYSYMBOL_TOK_OP_SUB = 37,                /* TOK_OP_SUB  */
+  YYSYMBOL_TOK_OP_MUL = 38,                /* TOK_OP_MUL  */
+  YYSYMBOL_TOK_OP_DIV = 39,                /* TOK_OP_DIV  */
+  YYSYMBOL_TOK_OP_POW = 40,                /* TOK_OP_POW  */
+  YYSYMBOL_TOK_OP_MOD = 41,                /* TOK_OP_MOD  */
+  YYSYMBOL_TOK_OP_AND = 42,                /* TOK_OP_AND  */
+  YYSYMBOL_TOK_OP_OR = 43,                 /* TOK_OP_OR  */
+  YYSYMBOL_TOK_OP_NOT = 44,                /* TOK_OP_NOT  */
+  YYSYMBOL_TOK_OP_GT = 45,                 /* TOK_OP_GT  */
+  YYSYMBOL_TOK_OP_LT = 46,                 /* TOK_OP_LT  */
+  YYSYMBOL_TOK_OP_EQ = 47,                 /* TOK_OP_EQ  */
+  YYSYMBOL_TOK_OP_NEQ = 48,                /* TOK_OP_NEQ  */
+  YYSYMBOL_TOK_OP_GTE = 49,                /* TOK_OP_GTE  */
+  YYSYMBOL_TOK_OP_LTE = 50,                /* TOK_OP_LTE  */
+  YYSYMBOL_TOK_OP_IN = 51,                 /* TOK_OP_IN  */
+  YYSYMBOL_TOK_OP_INC = 52,                /* TOK_OP_INC  */
+  YYSYMBOL_TOK_OP_DEC = 53,                /* TOK_OP_DEC  */
+  YYSYMBOL_TOK_BLOCK_OPEN = 54,            /* TOK_BLOCK_OPEN  */
+  YYSYMBOL_TOK_BLOCK_CLOSE = 55,           /* TOK_BLOCK_CLOSE  */
+  YYSYMBOL_TOK_STMT_END = 56,              /* TOK_STMT_END  */
+  YYSYMBOL_TOK_SEP = 57,                   /* TOK_SEP  */
+  YYSYMBOL_TOK_PAREN_OPEN = 58,            /* TOK_PAREN_OPEN  */
+  YYSYMBOL_TOK_PAREN_CLOSE = 59,           /* TOK_PAREN_CLOSE  */
+  YYSYMBOL_TOK_PIPE = 60,                  /* TOK_PIPE  */
+  YYSYMBOL_TOK_BRACKET_OPEN = 61,          /* TOK_BRACKET_OPEN  */
+  YYSYMBOL_TOK_BRACKET_CLOSE = 62,         /* TOK_BRACKET_CLOSE  */
+  YYSYMBOL_TOK_DOT = 63,                   /* TOK_DOT  */
+  YYSYMBOL_UMINUS = 64,                    /* UMINUS  */
+  YYSYMBOL_UPLUS = 65,                     /* UPLUS  */
+  YYSYMBOL_YYACCEPT = 66,                  /* $accept  */
+  YYSYMBOL_programa = 67,                  /* programa  */
+  YYSYMBOL_top_list = 68,                  /* top_list  */
+  YYSYMBOL_top_item = 69,                  /* top_item  */
+  YYSYMBOL_decl_stmt = 70,                 /* decl_stmt  */
+  YYSYMBOL_var_decl = 71,                  /* var_decl  */
+  YYSYMBOL_var_init_opt = 72,              /* var_init_opt  */
+  YYSYMBOL_const_decl = 73,                /* const_decl  */
+  YYSYMBOL_array_decl = 74,                /* array_decl  */
+  YYSYMBOL_elem_list = 75,                 /* elem_list  */
+  YYSYMBOL_struct_decl = 76,               /* struct_decl  */
+  YYSYMBOL_struct_fields = 77,             /* struct_fields  */
+  YYSYMBOL_struct_field = 78,              /* struct_field  */
+  YYSYMBOL_enum_decl = 79,                 /* enum_decl  */
+  YYSYMBOL_enum_fields = 80,               /* enum_fields  */
+  YYSYMBOL_enum_field = 81,                /* enum_field  */
+  YYSYMBOL_typedef_decl = 82,              /* typedef_decl  */
+  YYSYMBOL_primitive_type = 83,            /* primitive_type  */
+  YYSYMBOL_type = 84,                      /* type  */
+  YYSYMBOL_func_decl = 85,                 /* func_decl  */
+  YYSYMBOL_86_1 = 86,                      /* $@1  */
+  YYSYMBOL_return_opt = 87,                /* return_opt  */
+  YYSYMBOL_params = 88,                    /* params  */
+  YYSYMBOL_param_list = 89,                /* param_list  */
+  YYSYMBOL_param = 90,                     /* param  */
+  YYSYMBOL_func_call_expr = 91,            /* func_call_expr  */
+  YYSYMBOL_args = 92,                      /* args  */
+  YYSYMBOL_arg_list = 93,                  /* arg_list  */
+  YYSYMBOL_arg = 94,                       /* arg  */
+  YYSYMBOL_main_decl = 95,                 /* main_decl  */
+  YYSYMBOL_96_2 = 96,                      /* $@2  */
+  YYSYMBOL_stmts = 97,                     /* stmts  */
+  YYSYMBOL_stmt = 98,                      /* stmt  */
+  YYSYMBOL_break_stmt = 99,                /* break_stmt  */
+  YYSYMBOL_assign_stmt = 100,              /* assign_stmt  */
+  YYSYMBOL_if_stmt = 101,                  /* if_stmt  */
+  YYSYMBOL_if_body = 102,                  /* if_body  */
+  YYSYMBOL_elif_list = 103,                /* elif_list  */
+  YYSYMBOL_elif_block = 104,               /* elif_block  */
+  YYSYMBOL_else_block = 105,               /* else_block  */
+  YYSYMBOL_while_stmt = 106,               /* while_stmt  */
+  YYSYMBOL_107_3 = 107,                    /* $@3  */
+  YYSYMBOL_for_stmt = 108,                 /* for_stmt  */
+  YYSYMBOL_109_4 = 109,                    /* $@4  */
+  YYSYMBOL_range_sep = 110,                /* range_sep  */
+  YYSYMBOL_foreach_stmt = 111,             /* foreach_stmt  */
+  YYSYMBOL_112_5 = 112,                    /* $@5  */
+  YYSYMBOL_expr = 113,                     /* expr  */
+  YYSYMBOL_variable = 114,                 /* variable  */
+  YYSYMBOL_literal = 115                   /* literal  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -402,7 +391,7 @@ typedef int yytype_uint16;
 
 
 /* Stored state numbers (used for stacks). */
-typedef yytype_int16 yy_state_t;
+typedef yytype_uint8 yy_state_t;
 
 /* State numbers in computations.  */
 typedef int yy_state_fast_t;
@@ -613,19 +602,19 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  42
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   818
+#define YYLAST   784
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  68
+#define YYNTOKENS  66
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  52
+#define YYNNTS  50
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  130
+#define YYNRULES  126
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  264
+#define YYNSTATES  254
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   322
+#define YYMAXUTOK   320
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -671,27 +660,26 @@ static const yytype_int8 yytranslate[] =
       35,    36,    37,    38,    39,    40,    41,    42,    43,    44,
       45,    46,    47,    48,    49,    50,    51,    52,    53,    54,
       55,    56,    57,    58,    59,    60,    61,    62,    63,    64,
-      65,    66,    67
+      65
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   184,   184,   188,   195,   196,   200,   201,   202,   214,
-     215,   216,   217,   218,   219,   224,   237,   238,   243,   259,
-     272,   288,   289,   294,   306,   307,   314,   323,   334,   335,
-     339,   344,   355,   364,   381,   382,   383,   384,   385,   386,
-     387,   392,   393,   394,   395,   410,   409,   432,   433,   436,
-     437,   441,   442,   446,   455,   468,   480,   481,   485,   486,
-     490,   499,   498,   515,   516,   520,   521,   522,   523,   524,
-     525,   526,   527,   528,   529,   538,   546,   554,   568,   584,
-     588,   592,   596,   604,   612,   613,   617,   621,   627,   626,
-     641,   638,   660,   661,   667,   666,   696,   697,   698,   699,
-     700,   701,   702,   703,   704,   705,   706,   707,   708,   709,
-     710,   711,   712,   713,   714,   715,   716,   717,   718,   719,
-     720,   725,   733,   741,   750,   758,   759,   760,   761,   762,
-     763
+       0,   182,   182,   186,   193,   194,   198,   199,   200,   212,
+     213,   214,   215,   216,   217,   222,   235,   236,   241,   257,
+     270,   286,   287,   292,   304,   305,   312,   321,   332,   333,
+     337,   342,   353,   362,   379,   380,   381,   382,   383,   384,
+     385,   390,   391,   392,   393,   408,   407,   430,   431,   434,
+     435,   439,   440,   444,   453,   466,   478,   479,   483,   484,
+     488,   497,   496,   513,   514,   518,   519,   520,   521,   522,
+     523,   524,   525,   526,   535,   543,   557,   573,   577,   581,
+     585,   593,   601,   602,   606,   610,   616,   615,   630,   627,
+     649,   650,   656,   655,   685,   686,   687,   688,   689,   690,
+     691,   692,   693,   694,   695,   696,   697,   698,   699,   700,
+     701,   702,   703,   704,   705,   706,   707,   708,   713,   721,
+     730,   738,   739,   740,   741,   742,   743
 };
 #endif
 
@@ -713,13 +701,13 @@ static const char *const yytname[] =
   "TOK_TYPE_SHORT", "TOK_TYPE_FLOAT", "TOK_TYPE_DOUBLE", "TOK_TYPE_BOOL",
   "TOK_TYPE_STRING", "TOK_KW_DECL", "TOK_KW_CONST", "TOK_KW_ARRAY",
   "TOK_KW_TYPEDEF", "TOK_KW_STRUCT", "TOK_KW_ENUM", "TOK_KW_ASSIGN",
-  "TOK_KW_PRINT", "TOK_KW_INPUT", "TOK_KW_MAIN", "TOK_KW_BREAK",
-  "TOK_KW_FUNC_DECL", "TOK_KW_PARAM", "TOK_KW_RETURN", "TOK_KW_CALL",
-  "TOK_KW_IF", "TOK_KW_ELIF", "TOK_KW_ELSE", "TOK_KW_WHILE", "TOK_KW_FOR",
-  "TOK_KW_FOREACH", "TOK_OP_ADD", "TOK_OP_SUB", "TOK_OP_MUL", "TOK_OP_DIV",
-  "TOK_OP_POW", "TOK_OP_MOD", "TOK_OP_AND", "TOK_OP_OR", "TOK_OP_NOT",
-  "TOK_OP_GT", "TOK_OP_LT", "TOK_OP_EQ", "TOK_OP_NEQ", "TOK_OP_GTE",
-  "TOK_OP_LTE", "TOK_OP_IN", "TOK_OP_INC", "TOK_OP_DEC", "TOK_BLOCK_OPEN",
+  "TOK_KW_MAIN", "TOK_KW_BREAK", "TOK_KW_FUNC_DECL", "TOK_KW_PARAM",
+  "TOK_KW_RETURN", "TOK_KW_CALL", "TOK_KW_IF", "TOK_KW_ELIF",
+  "TOK_KW_ELSE", "TOK_KW_WHILE", "TOK_KW_FOR", "TOK_KW_FOREACH",
+  "TOK_OP_ADD", "TOK_OP_SUB", "TOK_OP_MUL", "TOK_OP_DIV", "TOK_OP_POW",
+  "TOK_OP_MOD", "TOK_OP_AND", "TOK_OP_OR", "TOK_OP_NOT", "TOK_OP_GT",
+  "TOK_OP_LT", "TOK_OP_EQ", "TOK_OP_NEQ", "TOK_OP_GTE", "TOK_OP_LTE",
+  "TOK_OP_IN", "TOK_OP_INC", "TOK_OP_DEC", "TOK_BLOCK_OPEN",
   "TOK_BLOCK_CLOSE", "TOK_STMT_END", "TOK_SEP", "TOK_PAREN_OPEN",
   "TOK_PAREN_CLOSE", "TOK_PIPE", "TOK_BRACKET_OPEN", "TOK_BRACKET_CLOSE",
   "TOK_DOT", "UMINUS", "UPLUS", "$accept", "programa", "top_list",
@@ -728,10 +716,10 @@ static const char *const yytname[] =
   "struct_field", "enum_decl", "enum_fields", "enum_field", "typedef_decl",
   "primitive_type", "type", "func_decl", "$@1", "return_opt", "params",
   "param_list", "param", "func_call_expr", "args", "arg_list", "arg",
-  "main_decl", "$@2", "stmts", "stmt", "break_stmt", "print_stmt",
-  "assign_stmt", "if_stmt", "if_body", "elif_list", "elif_block",
-  "else_block", "while_stmt", "$@3", "for_stmt", "$@4", "range_sep",
-  "foreach_stmt", "$@5", "expr", "input_expr", "variable", "literal", YY_NULLPTR
+  "main_decl", "$@2", "stmts", "stmt", "break_stmt", "assign_stmt",
+  "if_stmt", "if_body", "elif_list", "elif_block", "else_block",
+  "while_stmt", "$@3", "for_stmt", "$@4", "range_sep", "foreach_stmt",
+  "$@5", "expr", "variable", "literal", YY_NULLPTR
 };
 
 static const char *
@@ -741,7 +729,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-145)
+#define YYPACT_NINF (-156)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -755,39 +743,38 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-      37,   -57,   119,   119,   119,   144,    22,   -21,    34,    46,
-      37,  -145,  -145,    -9,    -8,    -7,     6,    26,    38,  -145,
-    -145,  -145,  -145,  -145,  -145,  -145,  -145,  -145,  -145,  -145,
-      55,    92,  -145,    94,    95,    96,    98,    47,    99,    49,
-    -145,  -145,  -145,  -145,  -145,  -145,  -145,  -145,  -145,  -145,
-    -145,  -145,  -145,    83,    85,    48,  -145,    93,  -145,   106,
-    -145,    86,    82,  -145,    82,   108,   119,    -5,  -145,    91,
-     -40,  -145,   163,   101,    53,  -145,  -145,  -145,  -145,  -145,
-    -145,    63,   121,    82,    82,    82,    82,  -145,   719,  -145,
-     -39,  -145,   719,    61,   123,   124,  -145,   132,  -145,   106,
-      79,   -10,    88,    87,    82,    82,   140,   143,  -145,  -145,
-    -145,  -145,  -145,  -145,  -145,  -145,  -145,  -145,   578,   119,
-     107,    90,  -145,    82,    89,   122,  -145,  -145,   751,   530,
-      82,    82,    82,    82,    82,    82,    82,    82,    82,    82,
-      82,    82,    82,    82,    82,  -145,  -145,   159,   150,   116,
-    -145,  -145,  -145,  -145,    82,    82,    82,  -145,   662,   681,
-     131,   133,  -145,   172,  -145,   101,   494,  -145,   114,  -145,
-     -11,   -11,   135,   135,   135,   135,   473,   735,   223,   223,
-     766,   766,   223,   223,   751,  -145,   127,  -145,   599,   512,
-     554,  -145,    11,  -145,   187,   189,   170,   207,  -145,  -145,
-      82,    82,  -145,   173,   139,   251,    82,   147,    11,  -145,
-    -145,  -145,   -25,   148,    82,     2,   149,   145,   146,  -145,
-     719,   -23,   719,    82,  -145,  -145,   700,  -145,  -145,  -145,
-     295,  -145,  -145,   213,  -145,   719,  -145,   620,  -145,  -145,
-      82,    82,  -145,   641,  -145,   339,  -145,   -25,  -145,  -145,
-    -145,   719,  -145,   383,  -145,   214,   427,  -145,   165,  -145,
-    -145,  -145,   471,  -145
+      34,   -55,    79,    79,    79,   470,    23,   -37,    29,    36,
+      34,  -156,  -156,   -10,    -8,    -1,     5,    28,    30,  -156,
+    -156,  -156,  -156,  -156,  -156,  -156,  -156,  -156,  -156,  -156,
+      82,    94,  -156,    95,    96,    99,   100,    51,   116,    70,
+    -156,  -156,  -156,  -156,  -156,  -156,  -156,  -156,  -156,  -156,
+    -156,  -156,  -156,   106,   111,    65,  -156,   124,  -156,   139,
+    -156,   118,     1,  -156,     1,   142,    79,    -6,  -156,   125,
+     -30,  -156,   103,   132,    89,  -156,  -156,  -156,  -156,  -156,
+    -156,   148,     1,     1,     1,     1,  -156,   687,   -34,  -156,
+     687,    91,   151,   152,  -156,   153,  -156,   139,   104,   -11,
+     107,     1,     1,   156,   159,  -156,  -156,  -156,  -156,  -156,
+    -156,  -156,  -156,  -156,   546,    79,   102,   108,  -156,     1,
+     137,  -156,  -156,   719,   522,     1,     1,     1,     1,     1,
+       1,     1,     1,     1,     1,     1,     1,     1,     1,     1,
+    -156,  -156,   163,   144,   115,  -156,  -156,  -156,  -156,     1,
+       1,  -156,   630,   649,   128,   129,  -156,   178,  -156,   132,
+     486,   122,  -156,     3,     3,   143,   143,   143,   143,   465,
+     703,    77,    77,   734,   734,    77,    77,   719,  -156,   130,
+    -156,   567,   504,  -156,    49,  -156,   180,   182,   170,   169,
+    -156,  -156,     1,     1,  -156,   172,   211,     1,   138,    49,
+    -156,  -156,  -156,   -24,   146,     1,   463,   141,   147,   154,
+    -156,   687,   -26,   687,     1,  -156,   668,  -156,  -156,  -156,
+     253,  -156,  -156,   197,  -156,   687,  -156,   588,  -156,  -156,
+       1,     1,  -156,   609,  -156,   295,  -156,   -24,  -156,  -156,
+    -156,   687,  -156,   337,  -156,   204,   379,  -156,   155,  -156,
+    -156,  -156,   421,  -156
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
    Performed when YYTABLE does not specify something else to do.  Zero
    means the default is an error.  */
-static const yytype_uint8 yydefact[] =
+static const yytype_int8 yydefact[] =
 {
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
        0,     4,     6,     0,     0,     0,     0,     0,     0,     7,
@@ -796,275 +783,264 @@ static const yytype_uint8 yydefact[] =
       61,    45,     1,     5,     2,     9,    10,    11,    12,    13,
       14,    42,    43,    16,     0,     0,    33,     0,    32,     0,
       63,     0,     0,    15,     0,     0,     0,     0,    24,    30,
-       0,    28,     0,    49,   122,   125,   126,   127,   128,   129,
-     130,     0,     0,     0,     0,     0,     0,   120,    17,   119,
-     118,   117,    18,     0,     0,     0,    25,     0,    27,     0,
-       0,   122,     0,     0,     0,     0,     0,     0,    62,    65,
-      64,    68,    67,    66,    69,    70,    71,    72,     0,     0,
-       0,    50,    51,     0,     0,     0,   113,   112,    99,     0,
+       0,    28,     0,    49,   118,   121,   122,   123,   124,   125,
+     126,     0,     0,     0,     0,     0,   117,    17,   116,   115,
+      18,     0,     0,     0,    25,     0,    27,     0,     0,   118,
+       0,     0,     0,     0,     0,    62,    65,    64,    67,    66,
+      68,    69,    70,    71,     0,     0,     0,    50,    51,     0,
+       0,   111,   110,    97,     0,     0,     0,     0,     0,     0,
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,   114,   115,     0,    19,     0,
-      23,    31,    29,    74,     0,     0,     0,    75,     0,     0,
-       0,     0,    73,     0,    63,     0,     0,   121,     0,   116,
-     106,   107,   108,   109,   111,   110,    97,    96,   102,   103,
-     100,   101,   104,   105,    98,   124,     0,    26,     0,     0,
-       0,    63,    79,    88,     0,     0,    53,     0,    52,   123,
-      56,     0,    77,   123,     0,     0,     0,     0,    80,    84,
-      81,    63,     0,     0,     0,     0,     0,     0,    57,    58,
-      60,     0,    21,     0,    76,    83,     0,    63,    85,    82,
-       0,    93,    92,     0,    94,    54,    48,     0,    46,    55,
-       0,     0,    20,     0,    63,     0,    89,     0,    63,    47,
-      59,    22,    78,     0,    87,     0,     0,    86,     0,    95,
-      90,    63,     0,    91
+     112,   113,     0,    19,     0,    23,    31,    29,    73,     0,
+       0,    74,     0,     0,     0,     0,    72,     0,    63,     0,
+       0,     0,   114,   104,   105,   106,   107,   109,   108,    95,
+      94,   100,   101,    98,    99,   102,   103,    96,   120,     0,
+      26,     0,     0,    63,    77,    86,     0,     0,    53,     0,
+      52,   119,    56,     0,    75,   119,     0,     0,     0,    78,
+      82,    79,    63,     0,     0,     0,     0,     0,     0,    57,
+      58,    60,     0,    21,     0,    81,     0,    63,    83,    80,
+       0,    91,    90,     0,    92,    54,    48,     0,    46,    55,
+       0,     0,    20,     0,    63,     0,    87,     0,    63,    47,
+      59,    22,    76,     0,    85,     0,     0,    84,     0,    93,
+      88,    63,     0,    89
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int16 yypgoto[] =
 {
-    -145,  -145,  -145,   209,    18,  -145,  -145,  -145,  -145,  -145,
-    -145,  -145,   155,  -145,  -145,   129,  -145,   225,     0,  -145,
-    -145,  -145,  -145,  -145,    68,  -145,  -145,  -145,    -4,   230,
-    -145,  -144,  -145,  -145,  -145,  -145,  -145,  -145,  -145,    27,
-      33,  -145,  -145,  -145,  -145,     1,  -145,  -145,   -62,  -145,
-    -145,  -145
+    -156,  -156,  -156,   200,    14,  -156,  -156,  -156,  -156,  -156,
+    -156,  -156,   157,  -156,  -156,   126,  -156,   216,    12,  -156,
+    -156,  -156,  -156,  -156,    63,  -156,  -156,  -156,    -5,   222,
+    -156,  -155,  -156,  -156,  -156,  -156,  -156,  -156,    27,    35,
+    -156,  -156,  -156,  -156,    -2,  -156,  -156,   -62,  -156,  -156
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
-static const yytype_int16 yydefgoto[] =
+static const yytype_uint8 yydefgoto[] =
 {
-       0,     9,    10,    11,   109,    13,    63,    14,    15,   221,
+       0,     9,    10,    11,   106,    13,    63,    14,    15,   212,
       16,    67,    68,    17,    70,    71,    18,    32,    33,    19,
-      61,   216,   120,   121,   122,    87,   217,   218,   219,    20,
-      60,    72,   110,   111,   112,   113,   114,   192,   208,   209,
-     210,   115,   211,   116,   261,   233,   117,   248,   118,    89,
-      90,    91
+      61,   207,   116,   117,   118,    86,   208,   209,   210,    20,
+      60,    72,   107,   108,   109,   110,   184,   199,   200,   201,
+     111,   202,   112,   251,   223,   113,   238,   114,    88,    89
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
    positive, shift that token.  If negative, reduce the rule whose
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
-static const yytype_int16 yytable[] =
+static const yytype_uint8 yytable[] =
 {
-      88,    21,    92,    34,    35,    74,    75,    76,    77,    78,
-      79,    80,    66,   154,   231,   145,   146,    98,    12,    99,
-     197,   126,   127,   128,   129,    39,   147,    81,    12,   132,
-     133,   134,   135,    82,   232,    40,   241,    41,     1,   242,
-      83,    84,   158,   159,   206,   207,    42,   205,    85,    45,
-      46,    47,    95,   155,     2,     3,     4,     5,    51,     6,
-     236,   166,    86,     7,    48,     8,    94,   230,   170,   171,
-     172,   173,   174,   175,   176,   177,   178,   179,   180,   181,
-     182,   183,   184,   245,    49,    74,    75,    76,    77,    78,
-      79,    80,   188,   189,   190,    52,    50,    53,    54,    55,
-     253,    56,    58,    57,   256,    59,    62,    81,    64,    69,
-      66,    65,    93,    82,    97,    73,   123,   262,   119,   163,
-      83,    84,    22,   124,   125,   148,   149,   150,    85,    23,
-      24,    25,    26,    27,    28,    29,   151,   153,   220,   222,
-      30,    31,    86,   160,   226,   157,   161,    36,   156,   165,
-     167,   168,   235,   237,    23,    24,    25,    26,    27,    28,
-      29,   243,   185,   164,   100,    37,   101,    75,    76,    77,
-      78,    79,    80,   186,   187,   196,   200,   134,   220,   251,
-       2,     3,     4,     5,   194,     6,   195,   102,    81,   201,
-     103,   212,   213,   214,    82,   104,   223,   224,   105,   106,
-     107,    83,    84,   227,   234,   240,   238,   239,   100,    85,
-     101,    75,    76,    77,    78,    79,    80,   247,   258,    43,
-     108,   260,    96,    86,     2,     3,     4,     5,   152,     6,
-      38,   102,    81,   198,   103,   228,   250,   215,    82,   104,
-      44,   229,   105,   106,   107,    83,    84,     0,   255,     0,
-       0,     0,   100,    85,   101,    75,    76,    77,    78,    79,
-      80,   130,   131,   132,   133,   134,   135,    86,     2,     3,
-       4,     5,     0,     6,     0,   102,    81,     0,   103,     0,
-       0,     0,    82,   104,     0,     0,   105,   106,   107,    83,
-      84,     0,     0,     0,     0,     0,   100,    85,   101,    75,
-      76,    77,    78,    79,    80,     0,     0,     0,   225,     0,
-       0,    86,     2,     3,     4,     5,     0,     6,     0,   102,
-      81,     0,   103,     0,     0,     0,    82,   104,     0,     0,
-     105,   106,   107,    83,    84,     0,     0,     0,     0,     0,
-     100,    85,   101,    75,    76,    77,    78,    79,    80,     0,
-       0,     0,   246,     0,     0,    86,     2,     3,     4,     5,
-       0,     6,     0,   102,    81,     0,   103,     0,     0,     0,
-      82,   104,     0,     0,   105,   106,   107,    83,    84,     0,
-       0,     0,     0,     0,   100,    85,   101,    75,    76,    77,
-      78,    79,    80,     0,     0,     0,   254,     0,     0,    86,
-       2,     3,     4,     5,     0,     6,     0,   102,    81,     0,
-     103,     0,     0,     0,    82,   104,     0,     0,   105,   106,
-     107,    83,    84,     0,     0,     0,     0,     0,   100,    85,
-     101,    75,    76,    77,    78,    79,    80,     0,     0,     0,
-     257,     0,     0,    86,     2,     3,     4,     5,     0,     6,
-       0,   102,    81,     0,   103,     0,     0,     0,    82,   104,
-       0,     0,   105,   106,   107,    83,    84,     0,     0,     0,
-       0,     0,   100,    85,   101,    75,    76,    77,    78,    79,
-      80,     0,     0,     0,   259,     0,     0,    86,     2,     3,
-       4,     5,     0,     6,     0,   102,    81,     0,   103,     0,
-       0,     0,    82,   104,     0,     0,   105,   106,   107,    83,
-      84,   130,   131,   132,   133,   134,   135,    85,     0,     0,
-     138,   139,   140,   141,   142,   143,   144,     0,   263,     0,
-       0,    86,   130,   131,   132,   133,   134,   135,   136,   137,
-       0,   138,   139,   140,   141,   142,   143,   144,     0,     0,
-     130,   131,   132,   133,   134,   135,   136,   137,   199,   138,
-     139,   140,   141,   142,   143,   144,     0,     0,   130,   131,
-     132,   133,   134,   135,   136,   137,   203,   138,   139,   140,
-     141,   142,   143,   144,     0,     0,     0,     0,     0,     0,
-       0,   169,   130,   131,   132,   133,   134,   135,   136,   137,
-       0,   138,   139,   140,   141,   142,   143,   144,     0,     0,
-       0,     0,     0,     0,     0,   204,   130,   131,   132,   133,
-     134,   135,   136,   137,     0,   138,   139,   140,   141,   142,
-     143,   144,     0,     0,     0,     0,   162,   130,   131,   132,
-     133,   134,   135,   136,   137,     0,   138,   139,   140,   141,
-     142,   143,   144,     0,     0,     0,     0,   202,   130,   131,
-     132,   133,   134,   135,   136,   137,     0,   138,   139,   140,
-     141,   142,   143,   144,     0,     0,     0,     0,   249,   130,
-     131,   132,   133,   134,   135,   136,   137,     0,   138,   139,
-     140,   141,   142,   143,   144,     0,     0,     0,     0,   252,
-     130,   131,   132,   133,   134,   135,   136,   137,     0,   138,
-     139,   140,   141,   142,   143,   144,     0,     0,   191,   130,
-     131,   132,   133,   134,   135,   136,   137,     0,   138,   139,
-     140,   141,   142,   143,   144,     0,     0,   193,   130,   131,
-     132,   133,   134,   135,   136,   137,     0,   138,   139,   140,
-     141,   142,   143,   144,     0,     0,   244,   130,   131,   132,
-     133,   134,   135,   136,   137,     0,   138,   139,   140,   141,
-     142,   143,   144,   130,   131,   132,   133,   134,   135,   136,
-       0,     0,   138,   139,   140,   141,   142,   143,   144,   130,
-     131,   132,   133,   134,   135,     0,     0,     0,   138,   139,
-     140,   141,   142,   143,   130,   131,   132,   133,   134,   135,
-       0,     0,     0,   138,   139,     0,     0,   142,   143
+      87,    21,    90,   189,    74,    75,    76,    77,    78,    79,
+      80,    66,   149,   221,    12,    34,    35,    40,   140,   141,
+     121,   122,   123,   124,    12,    96,    39,    97,   196,   142,
+      81,   231,    41,   222,   232,     1,    42,    82,    83,   152,
+     153,   127,   128,   129,   130,    84,    45,   220,    46,    93,
+     150,     2,     3,     4,     5,    47,     6,   160,     7,    85,
+       8,    48,   235,   163,   164,   165,   166,   167,   168,   169,
+     170,   171,   172,   173,   174,   175,   176,   177,    92,   243,
+     197,   198,    22,   246,    49,    51,    50,   181,   182,    23,
+      24,    25,    26,    27,    28,    29,   252,    52,    53,    54,
+      30,    31,    55,    56,    98,    57,    99,    75,    76,    77,
+      78,    79,    80,   125,   126,   127,   128,   129,   130,    58,
+       2,     3,     4,     5,    59,     6,    65,   157,   100,    62,
+     211,   213,    81,   101,    64,   216,   102,   103,   104,    82,
+      83,    66,    69,   225,   227,    73,    91,    84,    95,   115,
+     119,   120,   233,   143,   144,   145,   158,   146,   105,   154,
+     148,    85,   155,   151,   161,   159,   178,   179,   211,   241,
+      98,   180,    99,    75,    76,    77,    78,    79,    80,   186,
+     187,   188,   192,   129,   203,   204,     2,     3,     4,     5,
+     193,     6,   217,   205,   100,   214,   228,   206,    81,   101,
+     224,   237,   102,   103,   104,    82,    83,   229,   248,   250,
+      43,   230,    98,    84,    99,    75,    76,    77,    78,    79,
+      80,    38,   190,   147,    94,   240,   218,    85,     2,     3,
+       4,     5,    44,     6,   219,   245,   100,     0,     0,     0,
+      81,   101,     0,     0,   102,   103,   104,    82,    83,     0,
+       0,     0,     0,     0,    98,    84,    99,    75,    76,    77,
+      78,    79,    80,     0,     0,     0,   215,     0,     0,    85,
+       2,     3,     4,     5,     0,     6,     0,     0,   100,     0,
+       0,     0,    81,   101,     0,     0,   102,   103,   104,    82,
+      83,     0,     0,     0,     0,     0,    98,    84,    99,    75,
+      76,    77,    78,    79,    80,     0,     0,     0,   236,     0,
+       0,    85,     2,     3,     4,     5,     0,     6,     0,     0,
+     100,     0,     0,     0,    81,   101,     0,     0,   102,   103,
+     104,    82,    83,     0,     0,     0,     0,     0,    98,    84,
+      99,    75,    76,    77,    78,    79,    80,     0,     0,     0,
+     244,     0,     0,    85,     2,     3,     4,     5,     0,     6,
+       0,     0,   100,     0,     0,     0,    81,   101,     0,     0,
+     102,   103,   104,    82,    83,     0,     0,     0,     0,     0,
+      98,    84,    99,    75,    76,    77,    78,    79,    80,     0,
+       0,     0,   247,     0,     0,    85,     2,     3,     4,     5,
+       0,     6,     0,     0,   100,     0,     0,     0,    81,   101,
+       0,     0,   102,   103,   104,    82,    83,     0,     0,     0,
+       0,     0,    98,    84,    99,    75,    76,    77,    78,    79,
+      80,     0,     0,     0,   249,     0,     0,    85,     2,     3,
+       4,     5,     0,     6,     0,     0,   100,     0,     0,     0,
+      81,   101,     0,     0,   102,   103,   104,    82,    83,     0,
+       0,     0,     0,     0,     0,    84,    74,    75,    76,    77,
+      78,    79,    80,    36,     0,     0,   253,     0,     0,    85,
+      23,    24,    25,    26,    27,    28,    29,     0,     0,     0,
+       0,    37,    81,     0,     0,     0,     0,     0,     0,    82,
+      83,   125,   126,   127,   128,   129,   130,    84,     0,     0,
+     133,   134,   135,   136,   137,   138,   139,     0,     0,   226,
+       0,    85,   125,   126,   127,   128,   129,   130,   131,   132,
+       0,   133,   134,   135,   136,   137,   138,   139,     0,     0,
+     125,   126,   127,   128,   129,   130,   131,   132,   191,   133,
+     134,   135,   136,   137,   138,   139,     0,     0,   125,   126,
+     127,   128,   129,   130,   131,   132,   195,   133,   134,   135,
+     136,   137,   138,   139,     0,     0,     0,     0,     0,     0,
+       0,   162,   125,   126,   127,   128,   129,   130,   131,   132,
+       0,   133,   134,   135,   136,   137,   138,   139,     0,     0,
+       0,     0,   156,   125,   126,   127,   128,   129,   130,   131,
+     132,     0,   133,   134,   135,   136,   137,   138,   139,     0,
+       0,     0,     0,   194,   125,   126,   127,   128,   129,   130,
+     131,   132,     0,   133,   134,   135,   136,   137,   138,   139,
+       0,     0,     0,     0,   239,   125,   126,   127,   128,   129,
+     130,   131,   132,     0,   133,   134,   135,   136,   137,   138,
+     139,     0,     0,     0,     0,   242,   125,   126,   127,   128,
+     129,   130,   131,   132,     0,   133,   134,   135,   136,   137,
+     138,   139,     0,     0,   183,   125,   126,   127,   128,   129,
+     130,   131,   132,     0,   133,   134,   135,   136,   137,   138,
+     139,     0,     0,   185,   125,   126,   127,   128,   129,   130,
+     131,   132,     0,   133,   134,   135,   136,   137,   138,   139,
+       0,     0,   234,   125,   126,   127,   128,   129,   130,   131,
+     132,     0,   133,   134,   135,   136,   137,   138,   139,   125,
+     126,   127,   128,   129,   130,   131,     0,     0,   133,   134,
+     135,   136,   137,   138,   139,   125,   126,   127,   128,   129,
+     130,     0,     0,     0,   133,   134,   135,   136,   137,   138,
+     125,   126,   127,   128,   129,   130,     0,     0,     0,   133,
+     134,     0,     0,   137,   138
 };
 
 static const yytype_int16 yycheck[] =
 {
-      62,    58,    64,     3,     4,     3,     4,     5,     6,     7,
-       8,     9,    17,    23,    39,    54,    55,    57,     0,    59,
-     164,    83,    84,    85,    86,     3,    65,    25,    10,    40,
-      41,    42,    43,    31,    59,    56,    59,     3,     1,    62,
-      38,    39,   104,   105,    33,    34,     0,   191,    46,    58,
-      58,    58,    57,    63,    17,    18,    19,    20,     3,    22,
-      58,   123,    60,    26,    58,    28,    66,   211,   130,   131,
-     132,   133,   134,   135,   136,   137,   138,   139,   140,   141,
-     142,   143,   144,   227,    58,     3,     4,     5,     6,     7,
-       8,     9,   154,   155,   156,     3,    58,     3,     3,     3,
-     244,     3,     3,    56,   248,    56,    23,    25,    23,     3,
-      17,    63,     4,    31,    23,    29,    63,   261,    17,   119,
-      38,    39,     3,    60,     3,    64,     3,     3,    46,    10,
-      11,    12,    13,    14,    15,    16,     4,    58,   200,   201,
-      21,    22,    60,     3,   206,    58,     3,     3,    60,    59,
-      61,    29,   214,   215,    10,    11,    12,    13,    14,    15,
-      16,   223,     3,    56,     1,    21,     3,     4,     5,     6,
-       7,     8,     9,    23,    58,     3,    62,    42,   240,   241,
-      17,    18,    19,    20,    53,    22,    53,    24,    25,    62,
-      27,     4,     3,    23,    31,    32,    23,    58,    35,    36,
-      37,    38,    39,    56,    56,    59,    57,    62,     1,    46,
-       3,     4,     5,     6,     7,     8,     9,     4,     4,    10,
-      57,    56,    67,    60,    17,    18,    19,    20,    99,    22,
-       5,    24,    25,   165,    27,   208,   240,    30,    31,    32,
-      10,   208,    35,    36,    37,    38,    39,    -1,   247,    -1,
-      -1,    -1,     1,    46,     3,     4,     5,     6,     7,     8,
-       9,    38,    39,    40,    41,    42,    43,    60,    17,    18,
-      19,    20,    -1,    22,    -1,    24,    25,    -1,    27,    -1,
-      -1,    -1,    31,    32,    -1,    -1,    35,    36,    37,    38,
-      39,    -1,    -1,    -1,    -1,    -1,     1,    46,     3,     4,
-       5,     6,     7,     8,     9,    -1,    -1,    -1,    57,    -1,
-      -1,    60,    17,    18,    19,    20,    -1,    22,    -1,    24,
-      25,    -1,    27,    -1,    -1,    -1,    31,    32,    -1,    -1,
-      35,    36,    37,    38,    39,    -1,    -1,    -1,    -1,    -1,
-       1,    46,     3,     4,     5,     6,     7,     8,     9,    -1,
-      -1,    -1,    57,    -1,    -1,    60,    17,    18,    19,    20,
-      -1,    22,    -1,    24,    25,    -1,    27,    -1,    -1,    -1,
-      31,    32,    -1,    -1,    35,    36,    37,    38,    39,    -1,
-      -1,    -1,    -1,    -1,     1,    46,     3,     4,     5,     6,
-       7,     8,     9,    -1,    -1,    -1,    57,    -1,    -1,    60,
-      17,    18,    19,    20,    -1,    22,    -1,    24,    25,    -1,
-      27,    -1,    -1,    -1,    31,    32,    -1,    -1,    35,    36,
-      37,    38,    39,    -1,    -1,    -1,    -1,    -1,     1,    46,
+      62,    56,    64,   158,     3,     4,     5,     6,     7,     8,
+       9,    17,    23,    37,     0,     3,     4,    54,    52,    53,
+      82,    83,    84,    85,    10,    55,     3,    57,   183,    63,
+      29,    57,     3,    57,    60,     1,     0,    36,    37,   101,
+     102,    38,    39,    40,    41,    44,    56,   202,    56,    55,
+      61,    17,    18,    19,    20,    56,    22,   119,    24,    58,
+      26,    56,   217,   125,   126,   127,   128,   129,   130,   131,
+     132,   133,   134,   135,   136,   137,   138,   139,    66,   234,
+      31,    32,     3,   238,    56,     3,    56,   149,   150,    10,
+      11,    12,    13,    14,    15,    16,   251,     3,     3,     3,
+      21,    22,     3,     3,     1,    54,     3,     4,     5,     6,
+       7,     8,     9,    36,    37,    38,    39,    40,    41,     3,
+      17,    18,    19,    20,    54,    22,    61,   115,    25,    23,
+     192,   193,    29,    30,    23,   197,    33,    34,    35,    36,
+      37,    17,     3,   205,   206,    27,     4,    44,    23,    17,
+      61,     3,   214,    62,     3,     3,    54,     4,    55,     3,
+      56,    58,     3,    56,    27,    57,     3,    23,   230,   231,
+       1,    56,     3,     4,     5,     6,     7,     8,     9,    51,
+      51,     3,    60,    40,     4,     3,    17,    18,    19,    20,
+      60,    22,    54,    23,    25,    23,    55,    28,    29,    30,
+      54,     4,    33,    34,    35,    36,    37,    60,     4,    54,
+      10,    57,     1,    44,     3,     4,     5,     6,     7,     8,
+       9,     5,   159,    97,    67,   230,   199,    58,    17,    18,
+      19,    20,    10,    22,   199,   237,    25,    -1,    -1,    -1,
+      29,    30,    -1,    -1,    33,    34,    35,    36,    37,    -1,
+      -1,    -1,    -1,    -1,     1,    44,     3,     4,     5,     6,
+       7,     8,     9,    -1,    -1,    -1,    55,    -1,    -1,    58,
+      17,    18,    19,    20,    -1,    22,    -1,    -1,    25,    -1,
+      -1,    -1,    29,    30,    -1,    -1,    33,    34,    35,    36,
+      37,    -1,    -1,    -1,    -1,    -1,     1,    44,     3,     4,
+       5,     6,     7,     8,     9,    -1,    -1,    -1,    55,    -1,
+      -1,    58,    17,    18,    19,    20,    -1,    22,    -1,    -1,
+      25,    -1,    -1,    -1,    29,    30,    -1,    -1,    33,    34,
+      35,    36,    37,    -1,    -1,    -1,    -1,    -1,     1,    44,
        3,     4,     5,     6,     7,     8,     9,    -1,    -1,    -1,
-      57,    -1,    -1,    60,    17,    18,    19,    20,    -1,    22,
-      -1,    24,    25,    -1,    27,    -1,    -1,    -1,    31,    32,
-      -1,    -1,    35,    36,    37,    38,    39,    -1,    -1,    -1,
-      -1,    -1,     1,    46,     3,     4,     5,     6,     7,     8,
-       9,    -1,    -1,    -1,    57,    -1,    -1,    60,    17,    18,
-      19,    20,    -1,    22,    -1,    24,    25,    -1,    27,    -1,
-      -1,    -1,    31,    32,    -1,    -1,    35,    36,    37,    38,
-      39,    38,    39,    40,    41,    42,    43,    46,    -1,    -1,
-      47,    48,    49,    50,    51,    52,    53,    -1,    57,    -1,
-      -1,    60,    38,    39,    40,    41,    42,    43,    44,    45,
-      -1,    47,    48,    49,    50,    51,    52,    53,    -1,    -1,
-      38,    39,    40,    41,    42,    43,    44,    45,    64,    47,
-      48,    49,    50,    51,    52,    53,    -1,    -1,    38,    39,
-      40,    41,    42,    43,    44,    45,    64,    47,    48,    49,
-      50,    51,    52,    53,    -1,    -1,    -1,    -1,    -1,    -1,
-      -1,    61,    38,    39,    40,    41,    42,    43,    44,    45,
-      -1,    47,    48,    49,    50,    51,    52,    53,    -1,    -1,
-      -1,    -1,    -1,    -1,    -1,    61,    38,    39,    40,    41,
-      42,    43,    44,    45,    -1,    47,    48,    49,    50,    51,
-      52,    53,    -1,    -1,    -1,    -1,    58,    38,    39,    40,
-      41,    42,    43,    44,    45,    -1,    47,    48,    49,    50,
-      51,    52,    53,    -1,    -1,    -1,    -1,    58,    38,    39,
-      40,    41,    42,    43,    44,    45,    -1,    47,    48,    49,
-      50,    51,    52,    53,    -1,    -1,    -1,    -1,    58,    38,
-      39,    40,    41,    42,    43,    44,    45,    -1,    47,    48,
-      49,    50,    51,    52,    53,    -1,    -1,    -1,    -1,    58,
-      38,    39,    40,    41,    42,    43,    44,    45,    -1,    47,
-      48,    49,    50,    51,    52,    53,    -1,    -1,    56,    38,
-      39,    40,    41,    42,    43,    44,    45,    -1,    47,    48,
-      49,    50,    51,    52,    53,    -1,    -1,    56,    38,    39,
-      40,    41,    42,    43,    44,    45,    -1,    47,    48,    49,
-      50,    51,    52,    53,    -1,    -1,    56,    38,    39,    40,
-      41,    42,    43,    44,    45,    -1,    47,    48,    49,    50,
-      51,    52,    53,    38,    39,    40,    41,    42,    43,    44,
-      -1,    -1,    47,    48,    49,    50,    51,    52,    53,    38,
-      39,    40,    41,    42,    43,    -1,    -1,    -1,    47,    48,
-      49,    50,    51,    52,    38,    39,    40,    41,    42,    43,
-      -1,    -1,    -1,    47,    48,    -1,    -1,    51,    52
+      55,    -1,    -1,    58,    17,    18,    19,    20,    -1,    22,
+      -1,    -1,    25,    -1,    -1,    -1,    29,    30,    -1,    -1,
+      33,    34,    35,    36,    37,    -1,    -1,    -1,    -1,    -1,
+       1,    44,     3,     4,     5,     6,     7,     8,     9,    -1,
+      -1,    -1,    55,    -1,    -1,    58,    17,    18,    19,    20,
+      -1,    22,    -1,    -1,    25,    -1,    -1,    -1,    29,    30,
+      -1,    -1,    33,    34,    35,    36,    37,    -1,    -1,    -1,
+      -1,    -1,     1,    44,     3,     4,     5,     6,     7,     8,
+       9,    -1,    -1,    -1,    55,    -1,    -1,    58,    17,    18,
+      19,    20,    -1,    22,    -1,    -1,    25,    -1,    -1,    -1,
+      29,    30,    -1,    -1,    33,    34,    35,    36,    37,    -1,
+      -1,    -1,    -1,    -1,    -1,    44,     3,     4,     5,     6,
+       7,     8,     9,     3,    -1,    -1,    55,    -1,    -1,    58,
+      10,    11,    12,    13,    14,    15,    16,    -1,    -1,    -1,
+      -1,    21,    29,    -1,    -1,    -1,    -1,    -1,    -1,    36,
+      37,    36,    37,    38,    39,    40,    41,    44,    -1,    -1,
+      45,    46,    47,    48,    49,    50,    51,    -1,    -1,    56,
+      -1,    58,    36,    37,    38,    39,    40,    41,    42,    43,
+      -1,    45,    46,    47,    48,    49,    50,    51,    -1,    -1,
+      36,    37,    38,    39,    40,    41,    42,    43,    62,    45,
+      46,    47,    48,    49,    50,    51,    -1,    -1,    36,    37,
+      38,    39,    40,    41,    42,    43,    62,    45,    46,    47,
+      48,    49,    50,    51,    -1,    -1,    -1,    -1,    -1,    -1,
+      -1,    59,    36,    37,    38,    39,    40,    41,    42,    43,
+      -1,    45,    46,    47,    48,    49,    50,    51,    -1,    -1,
+      -1,    -1,    56,    36,    37,    38,    39,    40,    41,    42,
+      43,    -1,    45,    46,    47,    48,    49,    50,    51,    -1,
+      -1,    -1,    -1,    56,    36,    37,    38,    39,    40,    41,
+      42,    43,    -1,    45,    46,    47,    48,    49,    50,    51,
+      -1,    -1,    -1,    -1,    56,    36,    37,    38,    39,    40,
+      41,    42,    43,    -1,    45,    46,    47,    48,    49,    50,
+      51,    -1,    -1,    -1,    -1,    56,    36,    37,    38,    39,
+      40,    41,    42,    43,    -1,    45,    46,    47,    48,    49,
+      50,    51,    -1,    -1,    54,    36,    37,    38,    39,    40,
+      41,    42,    43,    -1,    45,    46,    47,    48,    49,    50,
+      51,    -1,    -1,    54,    36,    37,    38,    39,    40,    41,
+      42,    43,    -1,    45,    46,    47,    48,    49,    50,    51,
+      -1,    -1,    54,    36,    37,    38,    39,    40,    41,    42,
+      43,    -1,    45,    46,    47,    48,    49,    50,    51,    36,
+      37,    38,    39,    40,    41,    42,    -1,    -1,    45,    46,
+      47,    48,    49,    50,    51,    36,    37,    38,    39,    40,
+      41,    -1,    -1,    -1,    45,    46,    47,    48,    49,    50,
+      36,    37,    38,    39,    40,    41,    -1,    -1,    -1,    45,
+      46,    -1,    -1,    49,    50
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,     1,    17,    18,    19,    20,    22,    26,    28,    69,
-      70,    71,    72,    73,    75,    76,    78,    81,    84,    87,
-      97,    58,     3,    10,    11,    12,    13,    14,    15,    16,
-      21,    22,    85,    86,    86,    86,     3,    21,    85,     3,
-      56,     3,     0,    71,    97,    58,    58,    58,    58,    58,
-      58,     3,     3,     3,     3,     3,     3,    56,     3,    56,
-      98,    88,    23,    74,    23,    63,    17,    79,    80,     3,
-      82,    83,    99,    29,     3,     4,     5,     6,     7,     8,
-       9,    25,    31,    38,    39,    46,    60,    93,   116,   117,
-     118,   119,   116,     4,    86,    57,    80,    23,    57,    59,
-       1,     3,    24,    27,    32,    35,    36,    37,    57,    72,
-     100,   101,   102,   103,   104,   109,   111,   114,   116,    17,
-      90,    91,    92,    63,    60,     3,   116,   116,   116,   116,
-      38,    39,    40,    41,    42,    43,    44,    45,    47,    48,
-      49,    50,    51,    52,    53,    54,    55,    65,    64,     3,
-       3,     4,    83,    58,    23,    63,    60,    58,   116,   116,
-       3,     3,    58,    86,    56,    59,   116,    61,    29,    61,
-     116,   116,   116,   116,   116,   116,   116,   116,   116,   116,
-     116,   116,   116,   116,   116,     3,    23,    58,   116,   116,
-     116,    56,   105,    56,    53,    53,     3,    99,    92,    64,
-      62,    62,    58,    64,    61,    99,    33,    34,   106,   107,
-     108,   110,     4,     3,    23,    30,    89,    94,    95,    96,
-     116,    77,   116,    23,    58,    57,   116,    56,   107,   108,
-      99,    39,    59,   113,    56,   116,    58,   116,    57,    62,
-      59,    59,    62,   116,    56,    99,    57,     4,   115,    58,
-      96,   116,    58,    99,    57,   113,    99,    57,     4,    57,
-      56,   112,    99,    57
+       0,     1,    17,    18,    19,    20,    22,    24,    26,    67,
+      68,    69,    70,    71,    73,    74,    76,    79,    82,    85,
+      95,    56,     3,    10,    11,    12,    13,    14,    15,    16,
+      21,    22,    83,    84,    84,    84,     3,    21,    83,     3,
+      54,     3,     0,    69,    95,    56,    56,    56,    56,    56,
+      56,     3,     3,     3,     3,     3,     3,    54,     3,    54,
+      96,    86,    23,    72,    23,    61,    17,    77,    78,     3,
+      80,    81,    97,    27,     3,     4,     5,     6,     7,     8,
+       9,    29,    36,    37,    44,    58,    91,   113,   114,   115,
+     113,     4,    84,    55,    78,    23,    55,    57,     1,     3,
+      25,    30,    33,    34,    35,    55,    70,    98,    99,   100,
+     101,   106,   108,   111,   113,    17,    88,    89,    90,    61,
+       3,   113,   113,   113,   113,    36,    37,    38,    39,    40,
+      41,    42,    43,    45,    46,    47,    48,    49,    50,    51,
+      52,    53,    63,    62,     3,     3,     4,    81,    56,    23,
+      61,    56,   113,   113,     3,     3,    56,    84,    54,    57,
+     113,    27,    59,   113,   113,   113,   113,   113,   113,   113,
+     113,   113,   113,   113,   113,   113,   113,   113,     3,    23,
+      56,   113,   113,    54,   102,    54,    51,    51,     3,    97,
+      90,    62,    60,    60,    56,    62,    97,    31,    32,   103,
+     104,   105,   107,     4,     3,    23,    28,    87,    92,    93,
+      94,   113,    75,   113,    23,    55,   113,    54,   104,   105,
+      97,    37,    57,   110,    54,   113,    56,   113,    55,    60,
+      57,    57,    60,   113,    54,    97,    55,     4,   112,    56,
+      94,   113,    56,    97,    55,   110,    97,    55,     4,    55,
+      54,   109,    97,    55
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    68,    69,    69,    70,    70,    71,    71,    71,    72,
-      72,    72,    72,    72,    72,    73,    74,    74,    75,    76,
-      76,    77,    77,    78,    79,    79,    80,    81,    82,    82,
-      83,    83,    84,    84,    85,    85,    85,    85,    85,    85,
-      85,    86,    86,    86,    86,    88,    87,    89,    89,    90,
-      90,    91,    91,    92,    92,    93,    94,    94,    95,    95,
-      96,    98,    97,    99,    99,   100,   100,   100,   100,   100,
-     100,   100,   100,   100,   100,   101,   102,   103,   103,   104,
-     104,   104,   104,   105,   106,   106,   107,   108,   110,   109,
-     112,   111,   113,   113,   115,   114,   116,   116,   116,   116,
-     116,   116,   116,   116,   116,   116,   116,   116,   116,   116,
-     116,   116,   116,   116,   116,   116,   116,   116,   116,   116,
-     116,   117,   118,   118,   118,   119,   119,   119,   119,   119,
-     119
+       0,    66,    67,    67,    68,    68,    69,    69,    69,    70,
+      70,    70,    70,    70,    70,    71,    72,    72,    73,    74,
+      74,    75,    75,    76,    77,    77,    78,    79,    80,    80,
+      81,    81,    82,    82,    83,    83,    83,    83,    83,    83,
+      83,    84,    84,    84,    84,    86,    85,    87,    87,    88,
+      88,    89,    89,    90,    90,    91,    92,    92,    93,    93,
+      94,    96,    95,    97,    97,    98,    98,    98,    98,    98,
+      98,    98,    98,    98,    99,   100,   100,   101,   101,   101,
+     101,   102,   103,   103,   104,   105,   107,   106,   109,   108,
+     110,   110,   112,   111,   113,   113,   113,   113,   113,   113,
+     113,   113,   113,   113,   113,   113,   113,   113,   113,   113,
+     113,   113,   113,   113,   113,   113,   113,   113,   114,   114,
+     114,   115,   115,   115,   115,   115,   115
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
@@ -1077,13 +1053,12 @@ static const yytype_int8 yyr2[] =
        1,     1,     2,     2,     1,     0,     9,     3,     2,     0,
        1,     1,     3,     3,     5,     6,     0,     1,     1,     3,
        1,     0,     5,     0,     2,     1,     1,     1,     1,     1,
-       1,     1,     1,     2,     2,     2,     5,     4,     7,     3,
-       4,     4,     5,     3,     1,     2,     5,     4,     0,     6,
-       0,    12,     1,     1,     0,     8,     3,     3,     3,     2,
+       1,     1,     2,     2,     2,     4,     7,     3,     4,     4,
+       5,     3,     1,     2,     5,     4,     0,     6,     0,    12,
+       1,     1,     0,     8,     3,     3,     3,     2,     3,     3,
        3,     3,     3,     3,     3,     3,     3,     3,     3,     3,
-       3,     3,     2,     2,     2,     2,     3,     1,     1,     1,
-       1,     3,     1,     4,     3,     1,     1,     1,     1,     1,
-       1
+       2,     2,     2,     2,     3,     1,     1,     1,     1,     4,
+       3,     1,     1,     1,     1,     1,     1
 };
 
 
@@ -1547,32 +1522,32 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* programa: top_list main_decl  */
-#line 185 "parser_minionese.y"
+#line 183 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[1;36m[PARSER] Programa com funções + main\033[0m\n");
         }
-#line 1548 "parser_minionese.tab.c"
+#line 1530 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 3: /* programa: main_decl  */
-#line 189 "parser_minionese.y"
+#line 187 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[1;36m[PARSER] Programa contendo apenas main\033[0m\n");
         }
-#line 1556 "parser_minionese.tab.c"
+#line 1538 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 8: /* top_item: error TOK_STMT_END  */
-#line 203 "parser_minionese.y"
+#line 201 "AnaliseSintatica/parser_minionese.y"
     {
         yyerrok;
         yyclearin;
     }
-#line 1565 "parser_minionese.tab.c"
+#line 1547 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 15: /* var_decl: TOK_KW_DECL type TOK_ID var_init_opt  */
-#line 225 "parser_minionese.y"
+#line 223 "AnaliseSintatica/parser_minionese.y"
         {
             /* Declara a variável na tabela de símbolos sem valor inicial */
             if (tabela_declarar(escopo_atual, (yyvsp[-1].str), (yyvsp[-2].cat), yylineno) == 0) {
@@ -1582,11 +1557,11 @@ yyreduce:
                 registrar_erro(yylineno, "variável '%s' já declarada neste escopo", (yyvsp[-1].str));
             }
         }
-#line 1579 "parser_minionese.tab.c"
+#line 1561 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 18: /* const_decl: TOK_KW_CONST type TOK_ID TOK_KW_ASSIGN expr  */
-#line 244 "parser_minionese.y"
+#line 242 "AnaliseSintatica/parser_minionese.y"
         {
             /* Declara como constante: tabela_declarar + marcar constante=1 */
             if (tabela_declarar(escopo_atual, (yyvsp[-2].str), (yyvsp[-3].cat), yylineno) == 0) {
@@ -1598,11 +1573,11 @@ yyreduce:
                 registrar_erro(yylineno, "constante '%s' já declarada", (yyvsp[-2].str));
             }
         }
-#line 1595 "parser_minionese.tab.c"
+#line 1577 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 19: /* array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE  */
-#line 260 "parser_minionese.y"
+#line 258 "AnaliseSintatica/parser_minionese.y"
         {
             int tam = atoi((yyvsp[-1].str));
             /* Declara o símbolo como TIPO_TROPA */
@@ -1615,11 +1590,11 @@ yyreduce:
                 registrar_erro(yylineno, "vetor '%s' já declarado", (yyvsp[-3].str));
             }
         }
-#line 1612 "parser_minionese.tab.c"
+#line 1594 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 20: /* array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN TOK_PIPE elem_list TOK_PIPE  */
-#line 274 "parser_minionese.y"
+#line 272 "AnaliseSintatica/parser_minionese.y"
         {
             int tam = atoi((yyvsp[-5].str));
             if (tabela_declarar(escopo_atual, (yyvsp[-7].str), TIPO_TROPA, yylineno) == 0) {
@@ -1631,11 +1606,11 @@ yyreduce:
                 registrar_erro(yylineno, "vetor '%s' já declarado", (yyvsp[-7].str));
             }
         }
-#line 1628 "parser_minionese.tab.c"
+#line 1610 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 23: /* struct_decl: TOK_KW_TYPEDEF TOK_KW_STRUCT TOK_BLOCK_OPEN struct_fields TOK_BLOCK_CLOSE TOK_ID  */
-#line 295 "parser_minionese.y"
+#line 293 "AnaliseSintatica/parser_minionese.y"
         {
             /* Registra o struct na tabela de símbolos do escopo atual */
             if (tabela_declarar(escopo_atual, (yyvsp[0].str), TIPO_GELATO, yylineno) == 0) {
@@ -1644,20 +1619,20 @@ yyreduce:
                 registrar_erro(yylineno, "struct '%s' já declarada", (yyvsp[0].str));
             }
         }
-#line 1641 "parser_minionese.tab.c"
+#line 1623 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 26: /* struct_field: TOK_KW_DECL type TOK_ID TOK_STMT_END  */
-#line 315 "parser_minionese.y"
+#line 313 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[1;34m   Campo de struct: %s (%s)\033[0m\n",
                     (yyvsp[-1].str), enum_para_tipo((yyvsp[-2].cat)));
         }
-#line 1650 "parser_minionese.tab.c"
+#line 1632 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 27: /* enum_decl: TOK_KW_ENUM TOK_ID TOK_BLOCK_OPEN enum_fields TOK_BLOCK_CLOSE  */
-#line 324 "parser_minionese.y"
+#line 322 "AnaliseSintatica/parser_minionese.y"
         {
             if (tabela_declarar(escopo_atual, (yyvsp[-3].str), TIPO_ENUM, yylineno) == 0) {
                 fprintf(stderr, "\033[1;33m Enum definido: %s\033[0m\n", (yyvsp[-3].str));
@@ -1665,31 +1640,31 @@ yyreduce:
                 registrar_erro(yylineno, "enum '%s' já declarado", (yyvsp[-3].str));
             }
         }
-#line 1662 "parser_minionese.tab.c"
+#line 1644 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 30: /* enum_field: TOK_ID  */
-#line 340 "parser_minionese.y"
+#line 338 "AnaliseSintatica/parser_minionese.y"
         {
             /* Valor automático (índice 0, 1, 2… — simplificado) */
             fprintf(stderr, "\033[1;33m   Campo enum: %s (valor automático)\033[0m\n", (yyvsp[0].str));
         }
-#line 1671 "parser_minionese.tab.c"
+#line 1653 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 31: /* enum_field: TOK_ID TOK_KW_ASSIGN TOK_LIT_INT  */
-#line 345 "parser_minionese.y"
+#line 343 "AnaliseSintatica/parser_minionese.y"
         {
             int val = atoi((yyvsp[0].str));
             fprintf(stderr, "\033[1;33m  Campo enum: %s = %d\033[0m\n", (yyvsp[-2].str), val);
             /* tabela_adicionar_valor_enum é chamado em enum_decl com o nome do enum;
                aqui guardamos numa lista temporária se necessário. */
         }
-#line 1682 "parser_minionese.tab.c"
+#line 1664 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 32: /* typedef_decl: TOK_KW_TYPEDEF primitive_type TOK_ID  */
-#line 356 "parser_minionese.y"
+#line 354 "AnaliseSintatica/parser_minionese.y"
         {
             if (tabela_declarar_typedef(escopo_atual, (yyvsp[0].str), (yyvsp[-1].cat), NULL, yylineno) == 0) {
                 fprintf(stderr, "\033[0;37m Typedef: %s -> %s\033[0m\n",
@@ -1698,11 +1673,11 @@ yyreduce:
                 registrar_erro(yylineno, "typedef '%s' já declarado", (yyvsp[0].str));
             }
         }
-#line 1695 "parser_minionese.tab.c"
+#line 1677 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 33: /* typedef_decl: TOK_KW_TYPEDEF TOK_ID TOK_ID  */
-#line 365 "parser_minionese.y"
+#line 363 "AnaliseSintatica/parser_minionese.y"
         {
             /* Typedef sobre tipo customizado (struct ou outro typedef) */
             Simbolo *alvo = tabela_resolver_gelato(escopo_atual, (yyvsp[-1].str));
@@ -1715,71 +1690,71 @@ yyreduce:
                 registrar_erro(yylineno, "typedef '%s' já declarado", (yyvsp[0].str));
             }
         }
-#line 1712 "parser_minionese.tab.c"
+#line 1694 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 34: /* primitive_type: TOK_TYPE_INT  */
-#line 381 "parser_minionese.y"
+#line 379 "AnaliseSintatica/parser_minionese.y"
                       { (yyval.cat) = TIPO_STUART;    }
-#line 1718 "parser_minionese.tab.c"
+#line 1700 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 35: /* primitive_type: TOK_TYPE_LONG  */
-#line 382 "parser_minionese.y"
+#line 380 "AnaliseSintatica/parser_minionese.y"
                       { (yyval.cat) = TIPO_KEVIN;     }
-#line 1724 "parser_minionese.tab.c"
+#line 1706 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 36: /* primitive_type: TOK_TYPE_SHORT  */
-#line 383 "parser_minionese.y"
+#line 381 "AnaliseSintatica/parser_minionese.y"
                       { (yyval.cat) = TIPO_BOB;       }
-#line 1730 "parser_minionese.tab.c"
+#line 1712 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 37: /* primitive_type: TOK_TYPE_FLOAT  */
-#line 384 "parser_minionese.y"
+#line 382 "AnaliseSintatica/parser_minionese.y"
                       { (yyval.cat) = TIPO_WII;       }
-#line 1736 "parser_minionese.tab.c"
+#line 1718 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 38: /* primitive_type: TOK_TYPE_DOUBLE  */
-#line 385 "parser_minionese.y"
+#line 383 "AnaliseSintatica/parser_minionese.y"
                       { (yyval.cat) = TIPO_WIIII;     }
-#line 1742 "parser_minionese.tab.c"
+#line 1724 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 39: /* primitive_type: TOK_TYPE_BOOL  */
-#line 386 "parser_minionese.y"
+#line 384 "AnaliseSintatica/parser_minionese.y"
                       { (yyval.cat) = TIPO_MOODI;     }
-#line 1748 "parser_minionese.tab.c"
+#line 1730 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 40: /* primitive_type: TOK_TYPE_STRING  */
-#line 387 "parser_minionese.y"
+#line 385 "AnaliseSintatica/parser_minionese.y"
                       { (yyval.cat) = TIPO_BLABLABLA; }
-#line 1754 "parser_minionese.tab.c"
+#line 1736 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 41: /* type: primitive_type  */
-#line 392 "parser_minionese.y"
+#line 390 "AnaliseSintatica/parser_minionese.y"
                            { (yyval.cat) = (yyvsp[0].cat); }
-#line 1760 "parser_minionese.tab.c"
+#line 1742 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 42: /* type: TOK_KW_STRUCT TOK_ID  */
-#line 393 "parser_minionese.y"
+#line 391 "AnaliseSintatica/parser_minionese.y"
                            { (yyval.cat) = TIPO_GELATO; }
-#line 1766 "parser_minionese.tab.c"
+#line 1748 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 43: /* type: TOK_KW_ENUM TOK_ID  */
-#line 394 "parser_minionese.y"
+#line 392 "AnaliseSintatica/parser_minionese.y"
                            { (yyval.cat) = TIPO_ENUM;   }
-#line 1772 "parser_minionese.tab.c"
+#line 1754 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 44: /* type: TOK_ID  */
-#line 396 "parser_minionese.y"
+#line 394 "AnaliseSintatica/parser_minionese.y"
         {
             /* Resolve typedef ou struct por nome */
             (yyval.cat) = tabela_resolver_tipo(escopo_atual, TIPO_INVALIDO, (yyvsp[0].str));
@@ -1787,11 +1762,11 @@ yyreduce:
                 registrar_erro(yylineno, "tipo '%s' não reconhecido", (yyvsp[0].str));
             }
         }
-#line 1784 "parser_minionese.tab.c"
+#line 1766 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 45: /* $@1: %empty  */
-#line 410 "parser_minionese.y"
+#line 408 "AnaliseSintatica/parser_minionese.y"
         {
             if (tabela_declarar(escopo_atual, (yyvsp[0].str), TIPO_FUNCAO, yylineno) == 0) {
                 func_corrente = (yyvsp[0].str);
@@ -1802,11 +1777,11 @@ yyreduce:
             }
             criar_novo_escopo();
         }
-#line 1799 "parser_minionese.tab.c"
+#line 1781 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 46: /* func_decl: TOK_KW_FUNC_DECL TOK_ID $@1 TOK_KW_PARAM params TOK_BLOCK_OPEN stmts return_opt TOK_BLOCK_CLOSE  */
-#line 422 "parser_minionese.y"
+#line 420 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr,
                 "\033[1;36m Função '%s' processada\033[0m\n",
@@ -1814,11 +1789,11 @@ yyreduce:
             finalizar_escopo();
             func_corrente = NULL;
         }
-#line 1811 "parser_minionese.tab.c"
+#line 1793 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 53: /* param: TOK_KW_DECL type TOK_ID  */
-#line 447 "parser_minionese.y"
+#line 445 "AnaliseSintatica/parser_minionese.y"
     {
         if (tabela_declarar(escopo_atual, (yyvsp[0].str), (yyvsp[-1].cat), yylineno) == 0) {
             fprintf(stderr, "\033[1;32m Variável declarada: %s (%s)\033[0m\n",
@@ -1827,11 +1802,11 @@ yyreduce:
             registrar_erro(yylineno, "variável '%s' já declarada neste escopo", (yyvsp[0].str));
         }
     }
-#line 1824 "parser_minionese.tab.c"
+#line 1806 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 54: /* param: TOK_KW_DECL type TOK_ID TOK_KW_ASSIGN expr  */
-#line 456 "parser_minionese.y"
+#line 454 "AnaliseSintatica/parser_minionese.y"
     {
         if (tabela_declarar(escopo_atual, (yyvsp[-2].str), (yyvsp[-3].cat), yylineno) == 0) {
             fprintf(stderr, "\033[1;32m Variável declarada: %s (%s)\033[0m\n",
@@ -1840,11 +1815,11 @@ yyreduce:
             registrar_erro(yylineno, "variável '%s' já declarada neste escopo", (yyvsp[-2].str));
         }
     }
-#line 1837 "parser_minionese.tab.c"
+#line 1819 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 55: /* func_call_expr: TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE args TOK_PIPE  */
-#line 469 "parser_minionese.y"
+#line 467 "AnaliseSintatica/parser_minionese.y"
         {
             Simbolo *f = tabela_buscar_hierarquica(escopo_atual, (yyvsp[-4].str));
             if (!f) {
@@ -1853,54 +1828,46 @@ yyreduce:
                 fprintf(stderr, "\033[0;37m Chamada de função em expressão: %s()\033[0m\n", (yyvsp[-4].str));
             }
         }
-#line 1850 "parser_minionese.tab.c"
+#line 1832 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 61: /* $@2: %empty  */
-#line 499 "parser_minionese.y"
+#line 497 "AnaliseSintatica/parser_minionese.y"
         {
             /* Abre escopo do main */
             criar_novo_escopo();
         }
-#line 1859 "parser_minionese.tab.c"
+#line 1841 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 62: /* main_decl: TOK_KW_MAIN TOK_BLOCK_OPEN $@2 stmts TOK_BLOCK_CLOSE  */
-#line 504 "parser_minionese.y"
+#line 502 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[1;32m Bloco main encerrado\033[0m\n");
             finalizar_escopo();
         }
-#line 1868 "parser_minionese.tab.c"
+#line 1850 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 74: /* stmt: error TOK_STMT_END  */
-#line 530 "parser_minionese.y"
+  case 73: /* stmt: error TOK_STMT_END  */
+#line 527 "AnaliseSintatica/parser_minionese.y"
         {
             yyerrok;          
             yyclearin;        
         }
-#line 1877 "parser_minionese.tab.c"
+#line 1859 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 75: /* break_stmt: TOK_KW_BREAK TOK_STMT_END  */
-#line 539 "parser_minionese.y"
+  case 74: /* break_stmt: TOK_KW_BREAK TOK_STMT_END  */
+#line 536 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
         }
-#line 1885 "parser_minionese.tab.c"
+#line 1867 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 76: /* print_stmt: TOK_KW_PRINT TOK_PAREN_OPEN expr TOK_PAREN_CLOSE TOK_STMT_END  */
-#line 547 "parser_minionese.y"
-        {
-            fprintf(stderr, "\033[0;34m speyda (print) processado\033[0m\n");
-        }
-#line 1893 "parser_minionese.tab.c"
-    break;
-
-  case 77: /* assign_stmt: TOK_ID TOK_KW_ASSIGN expr TOK_STMT_END  */
-#line 555 "parser_minionese.y"
+  case 75: /* assign_stmt: TOK_ID TOK_KW_ASSIGN expr TOK_STMT_END  */
+#line 544 "AnaliseSintatica/parser_minionese.y"
         {
             /* Verifica se a variável foi declarada antes de atribuir */
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, (yyvsp[-3].str));
@@ -1914,11 +1881,11 @@ yyreduce:
                 fprintf(stderr, "\033[0;35m Atribuição: %s\033[0m\n", (yyvsp[-3].str));
             }
         }
-#line 1911 "parser_minionese.tab.c"
+#line 1885 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 78: /* assign_stmt: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr TOK_STMT_END  */
-#line 569 "parser_minionese.y"
+  case 76: /* assign_stmt: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr TOK_STMT_END  */
+#line 558 "AnaliseSintatica/parser_minionese.y"
         {
             /* Verifica se o vetor foi declarado */
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, (yyvsp[-6].str));
@@ -1930,67 +1897,67 @@ yyreduce:
                 fprintf(stderr, "\033[0;35m Atribuição em vetor: %s[...]\033[0m\n", (yyvsp[-6].str));
             }
         }
-#line 1927 "parser_minionese.tab.c"
+#line 1901 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 79: /* if_stmt: TOK_KW_IF expr if_body  */
-#line 585 "parser_minionese.y"
+  case 77: /* if_stmt: TOK_KW_IF expr if_body  */
+#line 574 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[0;36m if simples processado\033[0m\n");
         }
-#line 1935 "parser_minionese.tab.c"
+#line 1909 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 80: /* if_stmt: TOK_KW_IF expr if_body elif_list  */
-#line 589 "parser_minionese.y"
+  case 78: /* if_stmt: TOK_KW_IF expr if_body elif_list  */
+#line 578 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[0;36m if com elif(s) processado\033[0m\n");
         }
-#line 1943 "parser_minionese.tab.c"
+#line 1917 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 81: /* if_stmt: TOK_KW_IF expr if_body else_block  */
-#line 593 "parser_minionese.y"
+  case 79: /* if_stmt: TOK_KW_IF expr if_body else_block  */
+#line 582 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[0;36m if com else processado\033[0m\n");
         }
-#line 1951 "parser_minionese.tab.c"
+#line 1925 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 82: /* if_stmt: TOK_KW_IF expr if_body elif_list else_block  */
-#line 597 "parser_minionese.y"
+  case 80: /* if_stmt: TOK_KW_IF expr if_body elif_list else_block  */
+#line 586 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[0;36m if com elif(s) e else processado\033[0m\n");
         }
-#line 1959 "parser_minionese.tab.c"
+#line 1933 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 83: /* if_body: TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE  */
-#line 605 "parser_minionese.y"
+  case 81: /* if_body: TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE  */
+#line 594 "AnaliseSintatica/parser_minionese.y"
         {
             /* escopo aberto/fechado pelos tokens :) e :( via criar_novo_escopo
                nas ações de stmts */
         }
-#line 1968 "parser_minionese.tab.c"
+#line 1942 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 88: /* $@3: %empty  */
-#line 627 "parser_minionese.y"
+  case 86: /* $@3: %empty  */
+#line 616 "AnaliseSintatica/parser_minionese.y"
         { criar_novo_escopo(); }
-#line 1974 "parser_minionese.tab.c"
+#line 1948 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 89: /* while_stmt: TOK_KW_WHILE expr TOK_BLOCK_OPEN $@3 stmts TOK_BLOCK_CLOSE  */
-#line 629 "parser_minionese.y"
+  case 87: /* while_stmt: TOK_KW_WHILE expr TOK_BLOCK_OPEN $@3 stmts TOK_BLOCK_CLOSE  */
+#line 618 "AnaliseSintatica/parser_minionese.y"
         {
             finalizar_escopo();
             fprintf(stderr, "\033[1;30m while processado\033[0m\n");
         }
-#line 1983 "parser_minionese.tab.c"
+#line 1957 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 90: /* $@4: %empty  */
-#line 641 "parser_minionese.y"
+  case 88: /* $@4: %empty  */
+#line 630 "AnaliseSintatica/parser_minionese.y"
         {
             criar_novo_escopo();
             /* Declara a variável de iteração no escopo do for */
@@ -1999,21 +1966,21 @@ yyreduce:
                 tabela_atribuir(escopo_atual, (yyvsp[-7].str), &inicio);
             }
         }
-#line 1996 "parser_minionese.tab.c"
+#line 1970 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 91: /* for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@4 stmts TOK_BLOCK_CLOSE  */
-#line 650 "parser_minionese.y"
+  case 89: /* for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@4 stmts TOK_BLOCK_CLOSE  */
+#line 639 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[1;30m for: %s em %s..%s (step %s)\033[0m\n",
                     (yyvsp[-10].str), (yyvsp[-8].str), (yyvsp[-6].str), (yyvsp[-4].str));
             finalizar_escopo();
         }
-#line 2006 "parser_minionese.tab.c"
+#line 1980 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 94: /* $@5: %empty  */
-#line 667 "parser_minionese.y"
+  case 92: /* $@5: %empty  */
+#line 656 "AnaliseSintatica/parser_minionese.y"
         {
             /* Verifica se o iterável (ID) existe e é vetor */
             Simbolo *iter = tabela_buscar_hierarquica(escopo_atual, (yyvsp[-1].str));
@@ -2031,148 +1998,140 @@ yyreduce:
             if (tipo_elem != TIPO_INVALIDO)
                 tabela_declarar(escopo_atual, (yyvsp[-3].str), tipo_elem, yylineno);
         }
-#line 2028 "parser_minionese.tab.c"
+#line 2002 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 95: /* foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN $@5 stmts TOK_BLOCK_CLOSE  */
-#line 685 "parser_minionese.y"
+  case 93: /* foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN $@5 stmts TOK_BLOCK_CLOSE  */
+#line 674 "AnaliseSintatica/parser_minionese.y"
         {
             fprintf(stderr, "\033[1;30m foreach: %s em %s\033[0m\n", (yyvsp[-6].str), (yyvsp[-4].str));
             finalizar_escopo();
         }
-#line 2037 "parser_minionese.tab.c"
+#line 2011 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 96: /* expr: expr TOK_OP_OR expr  */
-#line 696 "parser_minionese.y"
+  case 94: /* expr: expr TOK_OP_OR expr  */
+#line 685 "AnaliseSintatica/parser_minionese.y"
                               { /* OR  */ }
-#line 2043 "parser_minionese.tab.c"
+#line 2017 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 97: /* expr: expr TOK_OP_AND expr  */
-#line 697 "parser_minionese.y"
+  case 95: /* expr: expr TOK_OP_AND expr  */
+#line 686 "AnaliseSintatica/parser_minionese.y"
                               { /* AND */ }
-#line 2049 "parser_minionese.tab.c"
+#line 2023 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 98: /* expr: expr TOK_OP_IN expr  */
-#line 698 "parser_minionese.y"
+  case 96: /* expr: expr TOK_OP_IN expr  */
+#line 687 "AnaliseSintatica/parser_minionese.y"
                               { /* IN  */ }
-#line 2055 "parser_minionese.tab.c"
+#line 2029 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 99: /* expr: TOK_OP_NOT expr  */
-#line 699 "parser_minionese.y"
+  case 97: /* expr: TOK_OP_NOT expr  */
+#line 688 "AnaliseSintatica/parser_minionese.y"
                               { /* NOT */ }
-#line 2061 "parser_minionese.tab.c"
+#line 2035 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 100: /* expr: expr TOK_OP_EQ expr  */
-#line 700 "parser_minionese.y"
+  case 98: /* expr: expr TOK_OP_EQ expr  */
+#line 689 "AnaliseSintatica/parser_minionese.y"
                               { /* EQ  */ }
-#line 2067 "parser_minionese.tab.c"
+#line 2041 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 101: /* expr: expr TOK_OP_NEQ expr  */
-#line 701 "parser_minionese.y"
+  case 99: /* expr: expr TOK_OP_NEQ expr  */
+#line 690 "AnaliseSintatica/parser_minionese.y"
                               { /* NEQ */ }
-#line 2073 "parser_minionese.tab.c"
+#line 2047 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 102: /* expr: expr TOK_OP_GT expr  */
-#line 702 "parser_minionese.y"
+  case 100: /* expr: expr TOK_OP_GT expr  */
+#line 691 "AnaliseSintatica/parser_minionese.y"
                               { /* GT  */ }
-#line 2079 "parser_minionese.tab.c"
+#line 2053 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 103: /* expr: expr TOK_OP_LT expr  */
-#line 703 "parser_minionese.y"
+  case 101: /* expr: expr TOK_OP_LT expr  */
+#line 692 "AnaliseSintatica/parser_minionese.y"
                               { /* LT  */ }
-#line 2085 "parser_minionese.tab.c"
+#line 2059 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 104: /* expr: expr TOK_OP_GTE expr  */
-#line 704 "parser_minionese.y"
+  case 102: /* expr: expr TOK_OP_GTE expr  */
+#line 693 "AnaliseSintatica/parser_minionese.y"
                               { /* GTE */ }
-#line 2091 "parser_minionese.tab.c"
+#line 2065 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 105: /* expr: expr TOK_OP_LTE expr  */
-#line 705 "parser_minionese.y"
+  case 103: /* expr: expr TOK_OP_LTE expr  */
+#line 694 "AnaliseSintatica/parser_minionese.y"
                               { /* LTE */ }
-#line 2097 "parser_minionese.tab.c"
+#line 2071 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 106: /* expr: expr TOK_OP_ADD expr  */
-#line 706 "parser_minionese.y"
+  case 104: /* expr: expr TOK_OP_ADD expr  */
+#line 695 "AnaliseSintatica/parser_minionese.y"
                               { /* ADD */ }
-#line 2103 "parser_minionese.tab.c"
+#line 2077 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 107: /* expr: expr TOK_OP_SUB expr  */
-#line 707 "parser_minionese.y"
+  case 105: /* expr: expr TOK_OP_SUB expr  */
+#line 696 "AnaliseSintatica/parser_minionese.y"
                               { /* SUB */ }
-#line 2109 "parser_minionese.tab.c"
+#line 2083 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 108: /* expr: expr TOK_OP_MUL expr  */
-#line 708 "parser_minionese.y"
+  case 106: /* expr: expr TOK_OP_MUL expr  */
+#line 697 "AnaliseSintatica/parser_minionese.y"
                               { /* MUL */ }
-#line 2115 "parser_minionese.tab.c"
+#line 2089 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 109: /* expr: expr TOK_OP_DIV expr  */
-#line 709 "parser_minionese.y"
+  case 107: /* expr: expr TOK_OP_DIV expr  */
+#line 698 "AnaliseSintatica/parser_minionese.y"
                               { /* DIV */ }
-#line 2121 "parser_minionese.tab.c"
+#line 2095 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 110: /* expr: expr TOK_OP_MOD expr  */
-#line 710 "parser_minionese.y"
+  case 108: /* expr: expr TOK_OP_MOD expr  */
+#line 699 "AnaliseSintatica/parser_minionese.y"
                               { /* MOD */ }
-#line 2127 "parser_minionese.tab.c"
+#line 2101 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 111: /* expr: expr TOK_OP_POW expr  */
-#line 711 "parser_minionese.y"
+  case 109: /* expr: expr TOK_OP_POW expr  */
+#line 700 "AnaliseSintatica/parser_minionese.y"
                               { /* POW */ }
-#line 2133 "parser_minionese.tab.c"
+#line 2107 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 112: /* expr: TOK_OP_SUB expr  */
-#line 712 "parser_minionese.y"
+  case 110: /* expr: TOK_OP_SUB expr  */
+#line 701 "AnaliseSintatica/parser_minionese.y"
                                    { /* unário - */ }
-#line 2139 "parser_minionese.tab.c"
+#line 2113 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 113: /* expr: TOK_OP_ADD expr  */
-#line 713 "parser_minionese.y"
+  case 111: /* expr: TOK_OP_ADD expr  */
+#line 702 "AnaliseSintatica/parser_minionese.y"
                                    { /* unário + */ }
-#line 2145 "parser_minionese.tab.c"
+#line 2119 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 114: /* expr: variable TOK_OP_INC  */
-#line 714 "parser_minionese.y"
+  case 112: /* expr: variable TOK_OP_INC  */
+#line 703 "AnaliseSintatica/parser_minionese.y"
                               { /* INC */ }
-#line 2151 "parser_minionese.tab.c"
+#line 2125 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 115: /* expr: variable TOK_OP_DEC  */
-#line 715 "parser_minionese.y"
+  case 113: /* expr: variable TOK_OP_DEC  */
+#line 704 "AnaliseSintatica/parser_minionese.y"
                               { /* DEC */ }
-#line 2157 "parser_minionese.tab.c"
+#line 2131 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 121: /* input_expr: TOK_KW_INPUT TOK_PAREN_OPEN TOK_PAREN_CLOSE  */
-#line 726 "parser_minionese.y"
-        {
-            fprintf(stderr, "\033[0;37m Entrada de dados (me want banana)\033[0m\n");
-        }
-#line 2165 "parser_minionese.tab.c"
-    break;
-
-  case 122: /* variable: TOK_ID  */
-#line 734 "parser_minionese.y"
+  case 118: /* variable: TOK_ID  */
+#line 714 "AnaliseSintatica/parser_minionese.y"
         {
             /* Verifica se a variável foi declarada */
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, (yyvsp[0].str));
@@ -2180,11 +2139,11 @@ yyreduce:
                 registrar_erro(yylineno, "variável '%s' usada sem declaração", (yyvsp[0].str));
             }
         }
-#line 2177 "parser_minionese.tab.c"
+#line 2143 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 123: /* variable: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE  */
-#line 742 "parser_minionese.y"
+  case 119: /* variable: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE  */
+#line 722 "AnaliseSintatica/parser_minionese.y"
         {
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, (yyvsp[-3].str));
             if (!v) {
@@ -2193,56 +2152,56 @@ yyreduce:
                 registrar_erro(yylineno, "'%s' não é vetor", (yyvsp[-3].str));
             }
         }
-#line 2190 "parser_minionese.tab.c"
+#line 2156 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 124: /* variable: variable TOK_DOT TOK_ID  */
-#line 751 "parser_minionese.y"
+  case 120: /* variable: variable TOK_DOT TOK_ID  */
+#line 731 "AnaliseSintatica/parser_minionese.y"
         {
             /* Acesso a campo de struct — validação simplificada */
             fprintf(stderr, "\033[0;33m Acesso a campo de struct: .%s\033[0m\n", (yyvsp[0].str));
         }
-#line 2199 "parser_minionese.tab.c"
+#line 2165 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 125: /* literal: TOK_LIT_INT  */
-#line 758 "parser_minionese.y"
+  case 121: /* literal: TOK_LIT_INT  */
+#line 738 "AnaliseSintatica/parser_minionese.y"
                      { /* int literal  */ }
-#line 2205 "parser_minionese.tab.c"
+#line 2171 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 126: /* literal: TOK_LIT_FLOAT  */
-#line 759 "parser_minionese.y"
+  case 122: /* literal: TOK_LIT_FLOAT  */
+#line 739 "AnaliseSintatica/parser_minionese.y"
                      { /* float literal */ }
-#line 2211 "parser_minionese.tab.c"
+#line 2177 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 127: /* literal: TOK_LIT_STRING  */
-#line 760 "parser_minionese.y"
+  case 123: /* literal: TOK_LIT_STRING  */
+#line 740 "AnaliseSintatica/parser_minionese.y"
                      { /* string literal */ }
-#line 2217 "parser_minionese.tab.c"
+#line 2183 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 128: /* literal: TOK_LIT_TRUE  */
-#line 761 "parser_minionese.y"
+  case 124: /* literal: TOK_LIT_TRUE  */
+#line 741 "AnaliseSintatica/parser_minionese.y"
                      { /* bananana */ }
-#line 2223 "parser_minionese.tab.c"
+#line 2189 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 129: /* literal: TOK_LIT_FALSE  */
-#line 762 "parser_minionese.y"
+  case 125: /* literal: TOK_LIT_FALSE  */
+#line 742 "AnaliseSintatica/parser_minionese.y"
                      { /* bananonina */ }
-#line 2229 "parser_minionese.tab.c"
+#line 2195 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
-  case 130: /* literal: TOK_LIT_NULL  */
-#line 763 "parser_minionese.y"
+  case 126: /* literal: TOK_LIT_NULL  */
+#line 743 "AnaliseSintatica/parser_minionese.y"
                      { /* noo */ }
-#line 2235 "parser_minionese.tab.c"
+#line 2201 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
 
-#line 2239 "parser_minionese.tab.c"
+#line 2205 "AnaliseSintatica/parser_minionese.tab.c"
 
       default: break;
     }
@@ -2435,7 +2394,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 766 "parser_minionese.y"
+#line 746 "AnaliseSintatica/parser_minionese.y"
 
 
 /* ══════════════════════════════════════════════════════════════════
@@ -2497,20 +2456,31 @@ int main(int argc, char **argv) {
     } else {
         fprintf(stderr,
             "\033[1;31m\n"
-            "╔════════════════════════════════════════════════════════════════╗\n"
-            "║   Análise concluída com %d erro(s).                            ║   \n"
-            "╠════════════════════════════════════════════════════════════════╣\n",
+            "╔═════════════════════════════════════════════════════════════════════════╗\n"
+            "║   Análise concluída com %-2d erro(s).                                     ║\n"
+            "╠═════════════════════════════════════════════════════════════════════════╣\n",
             num_erros);
         int lim = num_erros < MAX_ERROS ? num_erros : MAX_ERROS;
-        for (int e = 0; e < lim; e++)
-            fprintf(stderr,
-                "║  Erro %2d → Linha %3d: %-39s║\n",
-                e + 1, lista_erros[e].linha, lista_erros[e].msg);
+        for (int e = 0; e < lim; e++) {
+            const char *msg = lista_erros[e].msg;
+            int bytes = strlen(msg);
+            int colunas = 0;
+            for (int i = 0; msg[i]; ) {
+                unsigned char c = msg[i];
+                if (c < 0x80)      { i += 1; }
+                else if (c < 0xE0) { i += 2; }
+                else if (c < 0xF0) { i += 3; }
+                else               { i += 4; }
+                colunas++;
+            }
+            int padding = 50 + (bytes - colunas);
+            fprintf(stderr, "║  Erro %2d → Linha %3d: %-*s║\n",
+                    e + 1, lista_erros[e].linha, padding, msg);
+        }
         fprintf(stderr,
-            "╚════════════════════════════════════════════════════════════════╝\n"
+            "╚═════════════════════════════════════════════════════════════════════════╝\n"
             "\033[0m");
     }
-
     tabela_liberar(escopo_atual);
     free(escopo_atual);
 
