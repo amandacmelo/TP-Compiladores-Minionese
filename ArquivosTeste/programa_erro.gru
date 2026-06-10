@@ -1,0 +1,29 @@
+plano secreto |========== CONSTANTES ==========|
+underwear stuart LIMITE muack 10,
+
+plano secreto |========== FUNCAO ==========|
+plano soma BORA: para tu stuart a & para tu stuart b :)
+    para tu stuart resultado muack a mas b,
+    TOMA resultado,
+:(
+
+plano secreto |========== MAIN ==========|
+missao :)
+    plano secreto |--- erro 1: variavel usada sem declaracao ---|
+    para tu stuart x muack 10,
+    para tu stuart y muack z mas 1,
+
+    plano secreto |--- erro 2: atribuicao em constante ---|
+    underwear stuart MAX muack 100,
+    MAX muack 200,
+
+    plano secreto |--- erro 3: variavel nao declarada na atribuicao ---|
+    fantasma muack 42,
+
+    plano secreto |--- erro 4: chamada de funcao nao declarada ---|
+    para tu stuart r muack !VAMOS! funcaoInexistente BORA: |x| ,
+
+    plano secreto |--- erro 5: vetor usado como variavel simples ---|
+    tropa stuart nums[3] muack |1 & 2 & 3|,
+    para tu stuart val muack nums mas 1,
+:(

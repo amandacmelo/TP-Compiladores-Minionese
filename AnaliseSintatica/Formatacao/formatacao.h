@@ -1,0 +1,22 @@
+#ifndef FORMATACAO_H
+#define FORMATACAO_H
+
+/* Definições de cores ANSI */
+#define C_KEYWORD   "\033[0;32m"         /* palavras-chave (VERDE) */
+#define C_RESET     "\033[0m"
+#define C_NUM       "\033[1;36m"         /* número da linha (ciano negrito) */
+#define C_BAR       "\033[0;38;5;213m"   /* separador | (ROSA) */
+#define C_LINE      "\033[0;37m"         /* conteúdo normal (branco/cinza) */
+#define C_TIPO     "\033[1;33m"         /* tipos (AMARELO) */
+#define C_STRING    "\033[0m"            /* strings (sem cor) */
+#define C_NUMEROS   "\033[0;36m"         /* números (ciano) */
+#define C_COMENTARIOS  "\033[0;90m"         /* comentários (cinza escuro) */
+#define C_OPERADORES "\033[0;38;5;214m"   /* operadores (LARANJA) */
+#define C_IDENTIFICADORES   "\033[0;38;5;55m"    /* identificadores (ROXO) */
+#define C_DELIMITADOR "\033[1;31m"          /* delimitadores < > [ ] (VERMELHO) */
+
+/* Funções públicas */
+void set_arquivo_fonte(const char *caminho);
+void imprimir_fonte_numerado(const char *caminho);
+
+#endif

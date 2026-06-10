@@ -1,5 +1,6 @@
+#line 2 "AnaliseLexica/lex.yy.c"
 
-#line 3 "lex.yy.c"
+#line 4 "AnaliseLexica/lex.yy.c"
 
 #define  YY_INT_ALIGNED short int
 
@@ -373,8 +374,8 @@ static void yynoreturn yy_fatal_error ( const char* msg  );
 	(yy_hold_char) = *yy_cp; \
 	*yy_cp = '\0'; \
 	(yy_c_buf_p) = yy_cp;
-#define YY_NUM_RULES 67
-#define YY_END_OF_BUFFER 68
+#define YY_NUM_RULES 66
+#define YY_END_OF_BUFFER 67
 /* This struct is not used in this scanner,
    but its presence is necessary. */
 struct yy_trans_info
@@ -382,41 +383,38 @@ struct yy_trans_info
 	flex_int32_t yy_verify;
 	flex_int32_t yy_nxt;
 	};
-static const flex_int16_t yy_accept[294] =
+static const flex_int16_t yy_accept[277] =
     {   0,
-        0,    0,   68,   66,    2,    1,   66,   66,   56,   66,
-       55,   63,   66,   57,   58,   65,   65,   65,   65,   60,
-       61,   65,   65,   65,   65,   65,   65,   65,   65,   65,
-       65,   65,   65,   65,   65,   65,   59,    2,    0,    0,
-       64,   63,    0,   54,   53,   65,   65,   65,   65,   65,
-       65,   65,   65,   65,   65,   52,   44,   65,   65,   65,
-       65,   65,   65,   65,   65,   65,   65,   65,   65,   65,
-       65,   65,   65,   65,   65,   65,   65,   65,   65,   65,
-       65,    0,   62,   65,   65,   65,   65,   65,   65,   65,
-       10,   65,    0,   65,   65,   65,   65,   65,   65,   38,
+        0,    0,   67,   65,    2,    1,   65,   65,   54,   53,
+       60,   62,   65,   55,   56,   64,   64,   64,   64,   58,
+       59,   64,   64,   64,   64,   64,   64,   64,   64,   64,
+       64,   64,   64,   64,   64,   64,   57,    2,    0,    0,
+       63,    0,   62,   52,   51,   64,   64,   64,   64,   64,
+       64,   64,   64,   64,   64,   50,   42,   64,   64,   64,
+       64,   64,   64,   64,   64,   64,   64,   64,   64,   64,
+       64,   64,   64,   64,   64,   64,   64,   64,   64,    0,
+       61,   64,   64,   64,   64,   64,   64,   64,    9,   64,
+        0,   64,   64,   64,   64,   64,   64,   36,   64,   64,
 
-        0,   65,   65,   65,   65,   65,   17,   65,   65,   65,
-       65,   65,   65,   65,   65,   65,   65,   65,   65,   65,
-       65,   65,   65,   11,    0,   28,   65,   29,   65,   65,
-       65,   65,   65,    0,   65,   65,   65,   65,   65,   65,
-       65,    0,   65,   65,   65,   65,   65,   65,   65,   65,
-       65,   65,   65,   65,   65,   65,   65,   65,   65,   65,
-       65,   65,   65,   65,   65,    0,   65,   48,   65,   65,
-       65,   50,    0,   65,   65,   65,    9,   65,   49,   65,
-        0,   39,   65,   65,   13,   18,   65,   65,    0,   27,
-       65,   65,   65,   43,   45,   65,   26,   65,   65,   20,
+       64,   64,   64,   16,   64,   64,   64,   64,   64,   64,
+       64,   64,   64,   64,   64,   64,   64,   64,   64,   10,
+        0,   64,   64,   27,   64,   64,   64,   64,   64,    0,
+       64,   64,   64,   64,   64,   64,   64,   64,   64,   64,
+       64,   64,   64,   64,   64,   64,   64,   64,   64,   64,
+       64,   64,   64,   64,   64,   64,   64,   64,   64,    0,
+       26,   64,   46,   64,   64,   64,   48,    0,   64,   64,
+       64,    8,   64,   47,   64,   37,   64,   64,   12,   17,
+       64,   64,    0,   25,   64,   64,   64,   41,   43,   24,
+       64,   64,   18,   64,   64,   64,   11,    0,   64,   64,
 
-       65,   65,   65,   12,    0,   65,   65,   65,   33,   65,
-        0,   51,   22,   34,   21,   36,    0,   65,   25,   65,
-       65,   65,    0,    0,   65,   65,    0,   19,    8,   46,
-       65,   47,   35,   30,   65,   65,   65,   65,    0,    0,
-       65,   65,   65,   32,    4,    0,   31,   65,    0,   65,
-       65,   15,   65,   65,    7,    0,   65,   65,   65,    0,
-       65,    6,   65,   65,   65,   14,    0,   65,   65,   41,
-        0,   65,   24,   23,   16,    0,   37,   65,    0,   65,
-        0,   65,    0,   42,    0,   40,    0,    0,    0,    5,
-        0,    3,    0
-
+       64,   31,   64,    0,   49,   20,   32,   19,   34,   64,
+       23,   64,   64,   64,    0,    0,   64,   64,    0,    7,
+       44,   64,   45,   33,   28,   64,   64,   64,   64,    0,
+       64,   64,   64,   30,    4,    0,   29,   64,    0,   64,
+       64,   14,   64,   64,    6,   64,   64,   64,    0,   64,
+        5,   64,   64,   64,   13,   64,   64,   39,    0,   64,
+       22,   21,   15,   35,   64,    0,   64,   64,    0,   40,
+       38,    0,    0,    0,    3,    0
     } ;
 
 static const YY_CHAR yy_ec[256] =
@@ -425,16 +423,16 @@ static const YY_CHAR yy_ec[256] =
         1,    1,    2,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    4,    5,    6,    1,    1,    1,    7,    1,    8,
-        9,    1,   10,   11,   10,   12,    1,   13,   13,   13,
-       13,   13,   13,   13,   13,   13,   13,   14,    1,   15,
-        1,   16,   17,    1,   18,   19,   20,   21,   20,   20,
-       20,   22,   20,   20,   20,   20,   23,   20,   24,   20,
-       20,   25,   26,   27,   20,   28,   20,   20,   20,   20,
-       29,    1,   30,    1,   20,    1,   31,   32,   33,   34,
+        9,    1,    1,   10,    1,   11,    1,   12,   12,   12,
+       12,   12,   12,   12,   12,   12,   12,   13,    1,   14,
+        1,   15,   16,    1,   17,   18,   19,   20,   19,   19,
+       19,   21,   19,   19,   19,   19,   22,   19,   23,   19,
+       19,   24,   25,   26,   19,   27,   19,   19,   19,   19,
+       28,    1,   29,    1,   19,    1,   30,   31,   32,   33,
 
-       35,   36,   37,   38,   39,   20,   40,   41,   42,   43,
-       44,   45,   20,   46,   47,   48,   49,   50,   51,   20,
-       52,   20,    1,   53,    1,    1,    1,    1,    1,    1,
+       34,   35,   36,   37,   38,   19,   39,   40,   41,   42,
+       43,   44,   19,   45,   46,   47,   48,   49,   50,   19,
+       51,   19,    1,   52,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
@@ -451,187 +449,177 @@ static const YY_CHAR yy_ec[256] =
         1,    1,    1,    1,    1
     } ;
 
-static const YY_CHAR yy_meta[54] =
+static const YY_CHAR yy_meta[53] =
     {   0,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-        1,    1,    2,    1,    1,    1,    1,    2,    2,    2,
-        2,    2,    2,    2,    2,    2,    2,    2,    1,    1,
+        1,    2,    1,    1,    1,    1,    2,    2,    2,    2,
+        2,    2,    2,    2,    2,    2,    2,    1,    1,    2,
         2,    2,    2,    2,    2,    2,    2,    2,    2,    2,
         2,    2,    2,    2,    2,    2,    2,    2,    2,    2,
-        2,    2,    1
+        2,    1
     } ;
 
-static const flex_int16_t yy_base[296] =
+static const flex_int16_t yy_base[279] =
     {   0,
-        0,    0,  318,  319,   52,  319,  289,  310,  319,  302,
-      319,   45,   51,  319,  319,    0,  290,  282,  288,  319,
-      319,  274,   24,   28,  269,  274,   32,   40,  264,   41,
-      272,   35,   35,  263,  270,   39,  319,   84,  286,  297,
-      319,   78,  289,  319,  319,    0,  276,  257,  276,  255,
-       50,  266,  264,  256,  290,    0,    0,  244,  251,  249,
-      240,   53,  285,   51,   20,  257,  243,   59,  255,  237,
-      249,  236,  241,  246,   53,  232,  235,  244,  244,  245,
-      236,  251,  260,  254,  240,  252,  234,  237,  222,  234,
-        0,  217,  222,  227,  231,  216,  221,  228,  221,  215,
+        0,    0,  299,  300,   51,  300,  271,  291,  300,  300,
+      300,   45,   50,  300,  300,    0,  273,  265,  271,  300,
+      300,  257,   24,   28,  252,  257,   32,   33,  247,   30,
+      255,   27,   42,  246,  253,   40,  300,   80,  269,  279,
+      300,  272,   74,  300,  300,    0,  259,  240,  259,  238,
+       46,  249,  247,  239,  272,    0,    0,  227,  234,  232,
+      223,   46,   47,   54,  241,  227,   59,  239,  221,  233,
+      220,  225,   53,  217,  220,  229,  229,  230,  221,  236,
+      245,  239,  225,  237,  219,  222,  207,  219,    0,  202,
+      207,  212,  216,  201,  206,  213,  206,  200,  192,  193,
 
-      205,  206,  207,  205,  218,  218,    0,  212,  218,  217,
-      204,   72,  212,  197,  213,  191,  197,  210,  209,  194,
-      203,  189,  205,  196,  210,    0,  212,    0,  185,  188,
-      189,  188,  190,  196,  190,  177,  193,  180,  180,  177,
-      189,  188,  171,  186,  177,  176,  174,  182,  160,  207,
-      166,  161,  165,  172,  162,  158,  170,  172,  156,  153,
-      169,  153,  154,  166,  157,  169,  145,    0,   70,  158,
-      161,    0,  158,  138,  145,  149,    0,  156,    0,  139,
-      142,  142,  139,  137,    0,    0,  143,  149,  131,  174,
-      133,  129,  171,    0,    0,  143,    0,  125,  141,    0,
+      191,  204,  204,    0,  198,  204,  203,  190,   68,  198,
+      183,  199,  184,  197,  196,  181,  190,  176,  192,  183,
+      197,  206,  198,    0,  171,  174,  175,  174,  176,  182,
+      176,  163,  179,  166,  166,  163,  175,  158,  173,  164,
+      163,  161,  169,  147,  193,  153,  148,  152,  159,  149,
+      145,  160,  144,  141,  157,  141,  142,  154,  145,  157,
+      300,  133,    0,   69,  146,  149,    0,  146,  126,  133,
+      137,    0,  144,    0,  127,  131,  128,  126,    0,    0,
+      132,  138,  120,  162,  122,  118,  159,    0,    0,    0,
+      115,  131,    0,  110,  114,  111,    0,  152,  116,  113,
 
-      120,  124,  121,    0,  163,  126,  123,  122,    0,  132,
-      125,    0,    0,    0,    0,    0,  114,  122,    0,  119,
-      128,  141,  108,  109,  138,  119,  110,    0,    0,    0,
-      117,    0,    0,  319,  125,  119,  110,  107,  103,  142,
-      102,  105,   95,  319,  319,  107,  319,   95,  109,  108,
-      107,    0,   94,  105,  319,  103,   85,  100,   93,   98,
-       91,  319,   83,   93,   96,    0,   95,   78,   93,    0,
-       77,   79,    0,    0,    0,   78,    0,   74,   84,   81,
-       86,   78,   64,    0,   68,    0,   66,   78,  104,  319,
-       53,  319,  319,  114,   71
-
+      112,    0,  122,  115,    0,    0,    0,    0,    0,  113,
+        0,  110,  119,  132,   99,  100,  129,  110,  101,    0,
+        0,  108,    0,    0,  300,  116,  110,  101,   98,   94,
+       94,   97,   87,  300,  300,   99,  300,   87,  101,  100,
+       99,    0,   86,   97,  300,   78,   93,   86,   91,   84,
+      300,   76,   86,   89,    0,   72,   87,    0,   71,   73,
+        0,    0,    0,    0,   66,   76,   73,   74,   60,    0,
+        0,   63,  101,   48,  300,  300,  112,   81
     } ;
 
-static const flex_int16_t yy_def[296] =
+static const flex_int16_t yy_def[279] =
     {   0,
-      293,    1,  293,  293,  293,  293,  293,  294,  293,  293,
-      293,  293,  293,  293,  293,  295,  295,  295,  295,  293,
-      293,  295,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  295,  295,  293,  293,  293,  294,
-      293,  293,  293,  293,  293,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  293,  293,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  293,  295,  295,  295,  295,  295,  295,  295,
+      276,    1,  276,  276,  276,  276,  276,  277,  276,  276,
+      276,  276,  276,  276,  276,  278,  278,  278,  278,  276,
+      276,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  276,  276,  276,  277,
+      276,  276,  276,  276,  276,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  276,
+      276,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      276,  278,  278,  278,  278,  278,  278,  278,  278,  278,
 
-      293,  295,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  293,  295,  295,  295,  295,  295,
-      295,  295,  295,  293,  295,  295,  295,  295,  295,  295,
-      295,  293,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  295,  295,  295,  295,  295,  295,
-      295,  295,  295,  295,  295,  293,  295,  295,  295,  295,
-      295,  295,  293,  295,  295,  295,  295,  295,  295,  295,
-      293,  295,  295,  295,  295,  295,  295,  295,  293,  295,
-      295,  295,  295,  295,  295,  295,  295,  295,  295,  295,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      276,  278,  278,  278,  278,  278,  278,  278,  278,  276,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  276,
+      276,  278,  278,  278,  278,  278,  278,  276,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  276,  278,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  278,  278,  278,  276,  278,  278,
 
-      295,  295,  295,  295,  293,  295,  295,  295,  295,  295,
-      293,  295,  295,  295,  295,  295,  293,  295,  295,  295,
-      295,  295,  293,  293,  295,  295,  293,  295,  295,  295,
-      295,  295,  295,  293,  295,  295,  295,  295,  293,  293,
-      295,  295,  295,  293,  293,  293,  293,  295,  293,  295,
-      295,  295,  295,  295,  293,  293,  295,  295,  295,  293,
-      295,  293,  295,  295,  295,  295,  293,  295,  295,  295,
-      293,  295,  295,  295,  295,  293,  295,  295,  293,  295,
-      293,  295,  293,  295,  293,  295,  293,  293,  293,  293,
-      293,  293,    0,  293,  293
-
+      278,  278,  278,  276,  278,  278,  278,  278,  278,  278,
+      278,  278,  278,  278,  276,  276,  278,  278,  276,  278,
+      278,  278,  278,  278,  276,  278,  278,  278,  278,  276,
+      278,  278,  278,  276,  276,  276,  276,  278,  276,  278,
+      278,  278,  278,  278,  276,  278,  278,  278,  276,  278,
+      276,  278,  278,  278,  278,  278,  278,  278,  276,  278,
+      278,  278,  278,  278,  278,  276,  278,  278,  276,  278,
+      278,  276,  276,  276,  276,    0,  276,  276
     } ;
 
-static const flex_int16_t yy_nxt[373] =
+static const flex_int16_t yy_nxt[353] =
     {   0,
         4,    5,    6,    5,    7,    8,    9,    4,    4,   10,
-       11,    4,   12,   13,   14,   15,    4,   16,   17,   16,
-       16,   18,   16,   16,   16,   16,   19,   16,   20,   21,
-       22,   23,   16,   16,   24,   25,   26,   16,   16,   27,
-       16,   28,   29,   16,   30,   31,   32,   33,   34,   35,
-       36,   16,   37,   38,   51,   38,   43,   42,   44,   45,
-      104,   54,   60,  105,   52,   76,   61,   53,   55,   56,
-       62,   68,   46,   73,   63,   57,   80,   81,   64,   74,
-       77,   69,   75,   65,   70,   38,   98,   38,   66,   43,
-       42,   71,   88,  102,   89,  108,  117,  103,   99,  100,
+       11,   12,   13,   14,   15,    4,   16,   17,   16,   16,
+       18,   16,   16,   16,   16,   19,   16,   20,   21,   22,
+       23,   16,   16,   24,   25,   26,   16,   16,   27,   16,
+       28,   29,   16,   30,   31,   32,   33,   34,   35,   36,
+       16,   37,   38,   51,   38,   42,   43,   44,   45,   67,
+       54,   60,   62,   52,   72,   61,   53,   55,   56,   68,
+       63,   74,   69,   73,   57,   64,   78,   79,   96,   70,
+       65,   38,   46,   38,   42,   43,   75,   86,   99,   87,
+       97,   98,  100,  101,  105,  113,  102,  147,  200,  275,
 
-      207,  118,  152,  109,  110,  292,  153,  291,  290,  289,
-      288,  287,  286,  208,   40,   40,  285,  284,  283,  282,
-      281,  280,  279,  278,  277,  276,  275,  274,  273,  272,
-      271,  270,  269,  268,  267,  266,  265,  264,  263,  262,
+      114,  148,  106,  107,  274,  273,  272,  271,  270,  269,
+      268,  201,   40,   40,  267,  266,  265,  264,  263,  262,
       261,  260,  259,  258,  257,  256,  255,  254,  253,  252,
       251,  250,  249,  248,  247,  246,  245,  244,  243,  242,
       241,  240,  239,  238,  237,  236,  235,  234,  233,  232,
       231,  230,  229,  228,  227,  226,  225,  224,  223,  222,
       221,  220,  219,  218,  217,  216,  215,  214,  213,  212,
-      211,  210,  209,  206,  205,  204,  203,  202,  201,  200,
-
+      211,  210,  209,  208,  207,  206,  205,  204,  203,  202,
       199,  198,  197,  196,  195,  194,  193,  192,  191,  190,
       189,  188,  187,  186,  185,  184,  183,  182,  181,  180,
+
       179,  178,  177,  176,  175,  174,  173,  172,  171,  170,
       169,  168,  167,  166,  165,  164,  163,  162,  161,  160,
-      159,  158,  157,  156,  155,  154,  151,  150,  149,  148,
-      147,  146,  145,  144,  143,  142,  141,  140,  139,  138,
+      159,  158,  157,  156,  155,  154,  153,  152,  151,  150,
+      149,  146,  145,  144,  143,  142,  141,  140,  139,  138,
       137,  136,  135,  134,  133,  132,  131,  130,  129,  128,
-      127,  126,   83,  125,  124,  123,  122,  121,  120,  119,
-      116,  115,  114,  113,  112,  111,  107,  106,  101,   97,
-       96,   95,   94,   93,   92,   91,   90,   87,   86,   85,
+      127,  126,  125,  124,  123,  122,   81,  121,  120,  119,
+      118,  117,  116,  115,  112,  111,  110,  109,  108,  104,
+      103,   95,   94,   93,   92,   91,   90,   89,   88,   85,
+       84,   83,   82,   81,   41,   80,   77,   76,   71,   66,
+       59,   58,   50,   49,   48,   47,   41,   39,  276,    3,
 
-       84,   83,   41,   82,   79,   78,   72,   67,   59,   58,
-       50,   49,   48,   47,   42,   41,   39,  293,    3,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276
     } ;
 
-static const flex_int16_t yy_chk[373] =
+static const flex_int16_t yy_chk[353] =
     {   0,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-        1,    1,    1,    5,   23,    5,   12,   12,   13,   13,
-       65,   24,   27,   65,   23,   33,   27,   23,   24,   24,
-       28,   30,  295,   32,   28,   24,   36,   36,   28,   32,
-       33,   30,   32,   28,   30,   38,   62,   38,   28,   42,
-       42,   30,   51,   64,   51,   68,   75,   64,   62,   62,
+        1,    1,    5,   23,    5,   12,   12,   13,   13,   30,
+       24,   27,   28,   23,   32,   27,   23,   24,   24,   30,
+       28,   33,   30,   32,   24,   28,   36,   36,   62,   30,
+       28,   38,  278,   38,   43,   43,   33,   51,   63,   51,
+       62,   62,   63,   64,   67,   73,   64,  109,  164,  274,
 
-      169,   75,  112,   68,   68,  291,  112,  289,  288,  287,
-      285,  283,  282,  169,  294,  294,  281,  280,  279,  278,
-      276,  272,  271,  269,  268,  267,  265,  264,  263,  261,
-      260,  259,  258,  257,  256,  254,  253,  251,  250,  249,
-      248,  246,  243,  242,  241,  240,  239,  238,  237,  236,
-      235,  231,  227,  226,  225,  224,  223,  222,  221,  220,
-      218,  217,  211,  210,  208,  207,  206,  205,  203,  202,
-      201,  199,  198,  196,  193,  192,  191,  190,  189,  188,
-      187,  184,  183,  182,  181,  180,  178,  176,  175,  174,
-      173,  171,  170,  167,  166,  165,  164,  163,  162,  161,
+       73,  109,   67,   67,  273,  272,  269,  268,  267,  266,
+      265,  164,  277,  277,  260,  259,  257,  256,  254,  253,
+      252,  250,  249,  248,  247,  246,  244,  243,  241,  240,
+      239,  238,  236,  233,  232,  231,  230,  229,  228,  227,
+      226,  222,  219,  218,  217,  216,  215,  214,  213,  212,
+      210,  204,  203,  201,  200,  199,  198,  196,  195,  194,
+      192,  191,  187,  186,  185,  184,  183,  182,  181,  178,
+      177,  176,  175,  173,  171,  170,  169,  168,  166,  165,
+      162,  160,  159,  158,  157,  156,  155,  154,  153,  152,
+      151,  150,  149,  148,  147,  146,  145,  144,  143,  142,
 
-      160,  159,  158,  157,  156,  155,  154,  153,  152,  151,
-      150,  149,  148,  147,  146,  145,  144,  143,  142,  141,
-      140,  139,  138,  137,  136,  135,  134,  133,  132,  131,
-      130,  129,  127,  125,  124,  123,  122,  121,  120,  119,
-      118,  117,  116,  115,  114,  113,  111,  110,  109,  108,
-      106,  105,  104,  103,  102,  101,  100,   99,   98,   97,
-       96,   95,   94,   93,   92,   90,   89,   88,   87,   86,
-       85,   84,   83,   82,   81,   80,   79,   78,   77,   76,
-       74,   73,   72,   71,   70,   69,   67,   66,   63,   61,
-       60,   59,   58,   55,   54,   53,   52,   50,   49,   48,
+      141,  140,  139,  138,  137,  136,  135,  134,  133,  132,
+      131,  130,  129,  128,  127,  126,  125,  123,  122,  121,
+      120,  119,  118,  117,  116,  115,  114,  113,  112,  111,
+      110,  108,  107,  106,  105,  103,  102,  101,  100,   99,
+       98,   97,   96,   95,   94,   93,   92,   91,   90,   88,
+       87,   86,   85,   84,   83,   82,   81,   80,   79,   78,
+       77,   76,   75,   74,   72,   71,   70,   69,   68,   66,
+       65,   61,   60,   59,   58,   55,   54,   53,   52,   50,
+       49,   48,   47,   42,   40,   39,   35,   34,   31,   29,
+       26,   25,   22,   19,   18,   17,    8,    7,    3,  276,
 
-       47,   43,   40,   39,   35,   34,   31,   29,   26,   25,
-       22,   19,   18,   17,   10,    8,    7,    3,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293,  293,  293,  293,  293,  293,  293,  293,  293,
-      293,  293
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276,  276,  276,  276,  276,  276,  276,  276,  276,
+      276,  276
     } ;
 
 /* Table of booleans, true if rule could match eol. */
-static const flex_int32_t yy_rule_can_match_eol[68] =
+static const flex_int32_t yy_rule_can_match_eol[67] =
     {   0,
 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
-    0, 0, 0, 0, 1, 0, 0, 0,     };
+    0, 0, 0, 1, 0, 0, 0,     };
 
 static yy_state_type yy_last_accepting_state;
 static char *yy_last_accepting_cpos;
@@ -647,123 +635,34 @@ int yy_flex_debug = 0;
 #define YY_MORE_ADJ 0
 #define YY_RESTORE_YY_MORE_OFFSET
 char *yytext;
-#line 1 "LexMinionese.l"
-#line 2 "LexMinionese.l"
-/*
- * LexMinionese.l — Analisador Léxico da Linguagem Minionese
- * Integrado com a Tabela de Símbolos.
- * Regras 100% intocadas; só este bloco %{ %} foi alterado.
- */
-
+#line 1 "AnaliseLexica/LexMinionese.l"
+#line 2 "AnaliseLexica/LexMinionese.l"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "tokens.h"
+#include "parser_minionese.tab.h"
 
-/* yylex() é gerado pelo Flex no mesmo lex.yy.c */
-extern int yylex(void);
-
-int linha  = 1;
 int coluna = 1;
+int num_tokens = 0;
 
-/* ── Buffer dinâmico de tokens ───────────────────────────────────── */
-static Token *_buf      = NULL;
-static int    _buf_tam  = 0;
-static int    _buf_used = 0;
-static int    _modo_buffer = 0;  /* 0 = imprime (stand-alone), 1 = acumula */
+static int emitir_token(int tok) { num_tokens++; return tok; }
 
-static void push_token(TipoToken tipo, const char *lexema, CategoriaSimbolo cat) {
-    if (_buf_used >= _buf_tam) {
-        _buf_tam = _buf_tam ? _buf_tam * 2 : 64;
-        _buf = realloc(_buf, _buf_tam * sizeof(Token));
-        if (!_buf) { fprintf(stderr, "[FATAL] sem memória\n"); exit(1); }
-    }
-    Token *t    = &_buf[_buf_used++];
-    t->tipo      = tipo;
-    t->lexema    = strdup(lexema);
-    t->categoria = cat;
-    t->linha     = linha;
-    t->coluna    = coluna;
-}
-
-/*
- * imprime_token() — chamada por todas as regras do .l.
- * Modo buffer: converte o nome do token para TipoToken/CategoriaSimbolo
- * e acumula no buffer. Modo normal: imprime como antes.
- */
-void imprime_token(const char *token, const char *lexema) {
-    if (!_modo_buffer) {
-        printf("%-20s | %s\n", token, lexema);
-        return;
-    }
-
-    TipoToken        tipo;
-    CategoriaSimbolo cat = TIPO_INVALIDO;
-
-    if      (strcmp(token, "ID")             == 0) tipo = TOKEN_IDENTIFICADOR;
-    else if (strcmp(token, "LIT_INT")        == 0) tipo = TOKEN_NUMERO;
-    else if (strcmp(token, "LIT_FLOAT")      == 0) tipo = TOKEN_NUMERO;
-    else if (strcmp(token, "LIT_STRING")     == 0) tipo = TOKEN_STRING;
-    else {
-        tipo = TOKEN_PALAVRA;
-        if      (strcmp(token, "TYPE_INT")     == 0) cat = TIPO_STUART;
-        else if (strcmp(token, "TYPE_LONG")    == 0) cat = TIPO_KEVIN;
-        else if (strcmp(token, "TYPE_SHORT")   == 0) cat = TIPO_BOB;
-        else if (strcmp(token, "TYPE_FLOAT")   == 0) cat = TIPO_WII;
-        else if (strcmp(token, "TYPE_DOUBLE")  == 0) cat = TIPO_WIIII;
-        else if (strcmp(token, "TYPE_BOOL")    == 0) cat = TIPO_MOODI;
-        else if (strcmp(token, "TYPE_STRING")  == 0) cat = TIPO_BLABLABLA;
-        else if (strcmp(token, "KW_ARRAY")     == 0) cat = TIPO_TROPA;
-        else if (strcmp(token, "KW_STRUCT")    == 0) cat = TIPO_GELATO;
-        else if (strcmp(token, "KW_FUNC_DECL") == 0) cat = TIPO_FUNCAO;
-        else if (strcmp(token, "KW_ENUM")      == 0) cat = TIPO_ENUM;
-        else if (strcmp(token, "KW_TYPEDEF")   == 0) cat = TIPO_TYPEDEF;
-        else if (strcmp(token, "KW_CONST")     == 0) cat = TIPO_CONSTANTE;
-    }
-
-    push_token(tipo, lexema, cat);
+static char *dup_lex(void) {
+    char *s = malloc(yyleng + 1);
+    if (!s) { fprintf(stderr, "[FATAL] sem memoria\n"); exit(1); }
+    memcpy(s, yytext, yyleng);
+    s[yyleng] = '\0';
+    return s;
 }
 
 void erro_lexico(const char *lexema) {
-    fprintf(stderr, "[ERRO LÉXICO] Linha %d, Coluna %d: símbolo não reconhecido '%s'\n",
-            linha, coluna, lexema);
+    fprintf(stderr,
+        "\033[1;31m[ERRO LEXICO] Linha %d, Coluna %d: simbolo nao reconhecido '%s'\033[0m\n",
+        yylineno, coluna, lexema);
 }
-
-/* ── API pública chamada pelo main.c ──────────────────────────────── */
-
-Token *scanner_tokenizar(const char *caminho, int *n_out) {
-    _modo_buffer = 1;
-    _buf_used    = 0;
-
-    if (caminho) {
-        FILE *f = fopen(caminho, "r");
-        if (!f) {
-            fprintf(stderr, "[ERRO] Não foi possível abrir '%s'\n", caminho);
-            *n_out = 0;
-            return NULL;
-        }
-        yyin = f;
-    }
-
-    yylex();
-
-    push_token(TOKEN_EOF, "", TIPO_INVALIDO);
-
-    if (caminho) fclose(yyin);
-
-    _modo_buffer = 0;
-    *n_out = _buf_used;
-    return _buf;
-}
-
-void scanner_liberar(Token *tokens, int n) {
-    for (int i = 0; i < n; i++) free(tokens[i].lexema);
-    free(tokens);
-    _buf = NULL; _buf_tam = 0; _buf_used = 0;
-}
-#line 765 "lex.yy.c"
-/* Definições (macros) */
-#line 767 "lex.yy.c"
+#line 665 "AnaliseLexica/lex.yy.c"
+#line 666 "AnaliseLexica/lex.yy.c"
 
 #define INITIAL 0
 
@@ -823,8 +722,6 @@ extern int yywrap ( void );
 #endif
 
 #ifndef YY_NO_UNPUT
-    
-    static void yyunput ( int c, char *buf_ptr  );
     
 #endif
 
@@ -980,13 +877,10 @@ YY_DECL
 		}
 
 	{
-#line 131 "LexMinionese.l"
+#line 39 "AnaliseLexica/LexMinionese.l"
 
 
-#line 134 "LexMinionese.l"
-    /* Espaços e quebras de linha */
-
-#line 990 "lex.yy.c"
+#line 884 "AnaliseLexica/lex.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -1013,13 +907,13 @@ yy_match:
 			while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 				{
 				yy_current_state = (int) yy_def[yy_current_state];
-				if ( yy_current_state >= 294 )
+				if ( yy_current_state >= 277 )
 					yy_c = yy_meta[yy_c];
 				}
 			yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
 			++yy_cp;
 			}
-		while ( yy_base[yy_current_state] != 319 );
+		while ( yy_base[yy_current_state] != 300 );
 
 yy_find_action:
 		yy_act = yy_accept[yy_current_state];
@@ -1056,388 +950,350 @@ do_action:	/* This label is used only to access EOF actions. */
 case 1:
 /* rule 1 can match eol */
 YY_RULE_SETUP
-#line 136 "LexMinionese.l"
-{ linha++; coluna = 1; }
+#line 41 "AnaliseLexica/LexMinionese.l"
+{ coluna = 1; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 137 "LexMinionese.l"
+#line 42 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; }
 	YY_BREAK
-/* Comentários */
 case 3:
 YY_RULE_SETUP
-#line 141 "LexMinionese.l"
+#line 44 "AnaliseLexica/LexMinionese.l"
 {
     coluna += yyleng;
-    {
-        int c;
-        while ((c = input()) != 0 && c != EOF && c != '|') {
-            if (c == '\n') {
-                linha++;
-                coluna = 1;
-            } else {
-                coluna++;
-            }
-        }
-
-        if (c == '|') {
-            coluna++;
-        } else {
-            fprintf(stderr, "[ERRO LÉXICO] Linha %d, Coluna %d: comentário não fechado\n", linha, coluna);
-        }
+    int c;
+    while ((c = input()) != 0 && c != EOF && c != '|') {
+        if (c == '\n') coluna = 1;
+        else           coluna++;
     }
+    if (c == '|') coluna++;
+    else fprintf(stderr,
+        "\033[1;31m[ERRO LEXICO] Linha %d: comentario nao fechado\033[0m\n", yylineno);
 }
 	YY_BREAK
-/* Devem vir ANTES das regras de identificador */
 case 4:
 YY_RULE_SETUP
-#line 165 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_DECL",    yytext); }
+#line 56 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_DECL);     }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 166 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_INPUT",   yytext); }
+#line 57 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_WHILE);    }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 167 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_WHILE",   yytext); }
+#line 58 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_GTE);      }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 168 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_GTE",     yytext); }
+#line 60 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_TYPE_INT);    }
 	YY_BREAK
-/* Tipos primitivos */
 case 8:
 YY_RULE_SETUP
-#line 172 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("TYPE_INT",    yytext); }
+#line 61 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_TYPE_LONG);   }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 173 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("TYPE_LONG",   yytext); }
+#line 62 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_TYPE_SHORT);  }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 174 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("TYPE_SHORT",  yytext); }
+#line 63 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_TYPE_FLOAT);  }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 175 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("TYPE_FLOAT",  yytext); }
+#line 64 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_TYPE_DOUBLE); }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 176 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("TYPE_DOUBLE", yytext); }
+#line 65 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_TYPE_BOOL);   }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 177 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("TYPE_BOOL",   yytext); }
+#line 66 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_TYPE_STRING); }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 178 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("TYPE_STRING", yytext); }
+#line 68 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_LIT_TRUE);    }
 	YY_BREAK
-/* Literais booleanos e nulo */
 case 15:
 YY_RULE_SETUP
-#line 183 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("LIT_TRUE",  yytext); }
+#line 69 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_LIT_FALSE);   }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 184 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("LIT_FALSE", yytext); }
+#line 70 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_LIT_NULL);    }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 185 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("LIT_NULL",  yytext); }
+#line 72 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_ASSIGN);   }
 	YY_BREAK
-/* Palavras-chave de estrutura e controle */
 case 18:
 YY_RULE_SETUP
-#line 190 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_ASSIGN",    yytext); }
+#line 73 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_ARRAY);    }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 191 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_PRINT",     yytext); }
+#line 74 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_TYPEDEF);  }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 192 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_ARRAY",     yytext); }
+#line 75 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_STRUCT);   }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 193 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_TYPEDEF",   yytext); }
+#line 76 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_ENUM);     }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 194 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_STRUCT",    yytext); }
+#line 77 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_CONST);    }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 195 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_ENUM",      yytext); }
+#line 78 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_MAIN);     }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 196 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_CONST",     yytext); }
+#line 79 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_BREAK);    }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 197 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_MAIN",      yytext); }
+#line 81 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_FUNC_DECL); }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 198 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_BREAK",     yytext); }
+#line 82 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_PARAM);     }
 	YY_BREAK
-/* Funções */
 case 27:
 YY_RULE_SETUP
-#line 204 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_FUNC_DECL", yytext); }
+#line 83 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_RETURN);    }
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 205 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_PARAM",     yytext); }
+#line 84 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_CALL);      }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 206 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_RETURN",    yytext); }
+#line 86 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_IF);       }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 207 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_CALL",      yytext); }
+#line 87 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_ELIF);     }
 	YY_BREAK
-/* Condicionais */
 case 31:
 YY_RULE_SETUP
-#line 213 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_IF",    yytext); }
+#line 88 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_ELSE);     }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 214 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_ELIF",  yytext); }
+#line 89 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_FOR);      }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 215 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_ELSE",  yytext); }
+#line 90 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_KW_FOREACH);  }
 	YY_BREAK
-/* Repetição */
 case 34:
 YY_RULE_SETUP
-#line 220 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_FOR",     yytext); }
+#line 92 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_INC);      }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 221 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("KW_FOREACH", yytext); }
+#line 93 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_DEC);      }
 	YY_BREAK
-/* Operadores unários */
 case 36:
 YY_RULE_SETUP
-#line 225 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_INC", yytext); }
+#line 95 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_ADD);      }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 226 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_DEC", yytext); }
+#line 96 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_SUB);      }
 	YY_BREAK
-/* Operadores aritméticos */
 case 38:
 YY_RULE_SETUP
-#line 230 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_ADD", yytext); }
+#line 97 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_MUL);      }
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 231 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_SUB", yytext); }
+#line 98 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_DIV);      }
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 232 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_MUL", yytext); }
+#line 99 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_POW);      }
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 233 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_DIV", yytext); }
+#line 100 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_MOD);      }
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 234 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_POW", yytext); }
+#line 102 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_AND);      }
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 235 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_MOD", yytext); }
+#line 103 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_OR);       }
 	YY_BREAK
-/* Operadores lógicos */
 case 44:
 YY_RULE_SETUP
-#line 239 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_AND", yytext); }
+#line 104 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_NOT);      }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 240 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_OR",  yytext); }
+#line 106 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_GT);       }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 241 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_NOT", yytext); }
+#line 107 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_LT);       }
 	YY_BREAK
-/* Operadores relacionais */
 case 47:
 YY_RULE_SETUP
-#line 247 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_GT",  yytext); }
+#line 108 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_EQ);       }
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 248 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_LT",  yytext); }
+#line 109 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_NEQ);      }
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 249 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_EQ",  yytext); }
+#line 110 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_LTE);      }
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 250 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_NEQ", yytext); }
+#line 111 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_OP_IN);       }
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 251 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_LTE", yytext); }
+#line 113 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_BLOCK_OPEN);   }
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 252 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("OP_IN",  yytext); }
+#line 114 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_BLOCK_CLOSE);  }
 	YY_BREAK
-/* Delimitadores e separadores */
 case 53:
 YY_RULE_SETUP
-#line 256 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("BLOCK_OPEN",   yytext); }
+#line 115 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_STMT_END);     }
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 257 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("BLOCK_CLOSE",  yytext); }
+#line 116 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_SEP);          }
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 258 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("STMT_END",     yytext); }
+#line 117 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_PAREN_OPEN);   }
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 259 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("SEP",          yytext); }
+#line 118 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_PAREN_CLOSE);  }
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 260 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("PAREN_OPEN",   yytext); }
+#line 119 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_PIPE);         }
 	YY_BREAK
 case 58:
 YY_RULE_SETUP
-#line 261 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("PAREN_CLOSE",  yytext); }
+#line 120 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_BRACKET_OPEN); }
 	YY_BREAK
 case 59:
 YY_RULE_SETUP
-#line 262 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("PIPE",         yytext); }
+#line 121 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_BRACKET_CLOSE);}
 	YY_BREAK
 case 60:
 YY_RULE_SETUP
-#line 263 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("BRACKET_OPEN", yytext); }
+#line 122 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; return emitir_token(TOK_DOT);          }
 	YY_BREAK
 case 61:
 YY_RULE_SETUP
-#line 264 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("BRACKET_CLOSE",yytext); }
+#line 124 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_FLOAT);  }
 	YY_BREAK
-/* Literais numéricos */
 case 62:
 YY_RULE_SETUP
-#line 270 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("LIT_FLOAT",  yytext); }
+#line 125 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_INT);    }
 	YY_BREAK
 case 63:
+/* rule 63 can match eol */
 YY_RULE_SETUP
-#line 271 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("LIT_INT",    yytext); }
+#line 126 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_STRING); }
 	YY_BREAK
-/* Literal string (entre aspas duplas) */
 case 64:
-/* rule 64 can match eol */
 YY_RULE_SETUP
-#line 276 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("LIT_STRING", yytext); }
+#line 127 "AnaliseLexica/LexMinionese.l"
+{ coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_ID);         }
 	YY_BREAK
-/* Identificadores */
 case 65:
 YY_RULE_SETUP
-#line 281 "LexMinionese.l"
-{ coluna += yyleng; imprime_token("ID", yytext); }
-	YY_BREAK
-/* Qualquer outro caractere: erro léxico */
-case 66:
-YY_RULE_SETUP
-#line 286 "LexMinionese.l"
+#line 129 "AnaliseLexica/LexMinionese.l"
 {
     unsigned char c = (unsigned char) yytext[0];
-    /* Se for byte de continuação UTF-8 (10xxxxxx),
-       não reportar novamente: já foi reportado
-       pelo byte líder que o precedeu. */
-    if ((c & 0xC0) == 0x80) {
-        coluna += yyleng;
-    } else {
-        erro_lexico(yytext);
-        coluna += yyleng;
-    }
+    if ((c & 0xC0) != 0x80) erro_lexico(yytext);
+    coluna += yyleng;
 }
 	YY_BREAK
-case 67:
+case 66:
 YY_RULE_SETUP
-#line 299 "LexMinionese.l"
+#line 135 "AnaliseLexica/LexMinionese.l"
 ECHO;
 	YY_BREAK
-#line 1441 "lex.yy.c"
+#line 1297 "AnaliseLexica/lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1734,7 +1590,7 @@ static int yy_get_next_buffer (void)
 		while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 			{
 			yy_current_state = (int) yy_def[yy_current_state];
-			if ( yy_current_state >= 294 )
+			if ( yy_current_state >= 277 )
 				yy_c = yy_meta[yy_c];
 			}
 		yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
@@ -1762,57 +1618,16 @@ static int yy_get_next_buffer (void)
 	while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 		{
 		yy_current_state = (int) yy_def[yy_current_state];
-		if ( yy_current_state >= 294 )
+		if ( yy_current_state >= 277 )
 			yy_c = yy_meta[yy_c];
 		}
 	yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
-	yy_is_jam = (yy_current_state == 293);
+	yy_is_jam = (yy_current_state == 276);
 
 		return yy_is_jam ? 0 : yy_current_state;
 }
 
 #ifndef YY_NO_UNPUT
-
-    static void yyunput (int c, char * yy_bp )
-{
-	char *yy_cp;
-    
-    yy_cp = (yy_c_buf_p);
-
-	/* undo effects of setting up yytext */
-	*yy_cp = (yy_hold_char);
-
-	if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
-		{ /* need to shift things up to make room */
-		/* +2 for EOB chars. */
-		int number_to_move = (yy_n_chars) + 2;
-		char *dest = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[
-					YY_CURRENT_BUFFER_LVALUE->yy_buf_size + 2];
-		char *source =
-				&YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[number_to_move];
-
-		while ( source > YY_CURRENT_BUFFER_LVALUE->yy_ch_buf )
-			*--dest = *--source;
-
-		yy_cp += (int) (dest - source);
-		yy_bp += (int) (dest - source);
-		YY_CURRENT_BUFFER_LVALUE->yy_n_chars =
-			(yy_n_chars) = (int) YY_CURRENT_BUFFER_LVALUE->yy_buf_size;
-
-		if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
-			YY_FATAL_ERROR( "flex scanner push-back overflow" );
-		}
-
-	*--yy_cp = (char) c;
-
-    if ( c == '\n' ){
-        --yylineno;
-    }
-
-	(yytext_ptr) = yy_bp;
-	(yy_hold_char) = *yy_cp;
-	(yy_c_buf_p) = yy_cp;
-}
 
 #endif
 
@@ -2454,7 +2269,9 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 299 "LexMinionese.l"
+#line 135 "AnaliseLexica/LexMinionese.l"
+
+
 
 
 
