@@ -16,6 +16,30 @@
  *  - Aviso de variável usada sem ter sido inicializada
  *  - Verificação de tipo em atribuição a elemento de vetor
  *
+ * CORREÇÕES APLICADAS:
+ *  - Bug 1: elem_list acumula ValSem → tabela_atribuir_elemento_vetor por índice
+ *  - Bug 2: TOK_LIT_NULL seta tem_valor=1; var_decl usa $4.tem_valor como guarda
+ *           (cobre "muack noo" sem falso "nao inicializado")
+ *  - Bug 3: stmt TOK_ID masmas/minusminus lê e atualiza valor numérico na tabela
+ *  - Bug 4: tipo_dominante com TIPO_INVALIDO retorna o tipo válido (não INVALIDO)
+ *           para expressões como "pontos vector MAX" → resultado tipado corretamente
+ *  - Bug 5: var_decl marcava inicializado=0 quando "muack <expr-não-literal>"
+ *           (ex: "muack pontos vector MAX") porque tem_valor=0 para expressões
+ *           compostas. Corrigido com o campo tem_assign em ValSem_s:
+ *             · tem_assign=1  → houve cláusula "muack", independente do valor
+ *             · tem_valor=1   → valor literal disponível para gravar na tabela
+ *           var_init_opt seta tem_assign=1 sempre que há "muack EXPR".
+ *           var_decl usa tem_assign para marcar inicializado=1 e
+ *           tem_valor para decidir se chama atribuir_se_concreto.
+ *
+ *           ATENÇÃO: o campo tem_assign deve ser adicionado em valsem.h:
+ *             typedef struct ValSem_s {
+ *                 CategoriaSimbolo tipo;
+ *                 int tem_valor;   // valor literal disponível
+ *                 int tem_assign;  // houve cláusula "muack" (mesmo sem literal)
+ *                 union { long long ival; double dval; char *sval; } v;
+ *             } ValSem;
+ *
  * CORREÇÃO DE COMPILAÇÃO:
  *  - struct ValSem_s movida para valsem.h (incluído antes do .tab.h)
  *    para que o campo "val" do %union não seja tipo incompleto quando
@@ -147,6 +171,15 @@ static int       n_campos_temp = 0;
 static int num_args_atual = 0;
 
 /*
+ * Bug 1 — buffer para inicialização de vetores (elem_list).
+ * Acumula os ValSem dos elementos entre | e | e aplica via
+ * tabela_atribuir_elemento_vetor ao fechar a regra array_decl.
+ */
+#define MAX_ELEM_INIT 256
+static ValSem elems_init[MAX_ELEM_INIT];
+static int    n_elems_init = 0;
+
+/*
  * ValSem / struct ValSem_s agora definidos em valsem.h (incluído acima).
  * O typedef "ValSem" fica disponível aqui via esse header.
  */
@@ -156,6 +189,8 @@ static void atribuir_se_concreto(const char *nome,
                                   CategoriaSimbolo tipo_decl,
                                   ValSem vs) {
     if (!vs.tem_valor) return;
+    /* noo (tipo INVALIDO, nulo=1): sem valor concreto a armazenar */
+    if (tipo_decl == TIPO_INVALIDO) return;
 
     switch (tipo_decl) {
         case TIPO_STUART: {
@@ -196,6 +231,38 @@ static void atribuir_se_concreto(const char *nome,
     }
 }
 
+/*
+ * Bug 3 — helper para incrementar/decrementar variável numérica na tabela.
+ * Lê o ponteiro de valor do símbolo e ajusta in-place.
+ * delta = +1 para masmas, -1 para minusminus.
+ */
+static void aplicar_inc_dec(const char *nome, int delta, int linha) {
+    Simbolo *v = tabela_buscar_hierarquica(escopo_atual, nome);
+    if (!v) {
+        return; /* erro já reportado pelo caller */
+    }
+    if (!v->inicializado || !v->dados.valor) {
+        registrar_aviso(linha,
+            "'%s' %s antes de ser inicializada",
+            nome, delta > 0 ? "incrementada" : "decrementada");
+        return;
+    }
+    switch (v->categoria) {
+        case TIPO_STUART: { int       *p = (int*)v->dados.valor;       if (p) *p += delta; break; }
+        case TIPO_KEVIN:  { long long *p = (long long*)v->dados.valor; if (p) *p += delta; break; }
+        case TIPO_BOB:    { short     *p = (short*)v->dados.valor;     if (p) *p += delta; break; }
+        case TIPO_WII:    { float     *p = (float*)v->dados.valor;     if (p) *p += (float)delta; break; }
+        case TIPO_WIIII:  { double    *p = (double*)v->dados.valor;    if (p) *p += (double)delta; break; }
+        default:
+            registrar_aviso(linha,
+                "%s em variável não numérica ('%s')",
+                delta > 0 ? "incremento (masmas)" : "decremento (minusminus)",
+                enum_para_tipo(v->categoria));
+            break;
+    }
+    v->usado = 1;
+}
+
 /* ── Helpers semânticos ──────────────────────────────────────────────── */
 
 static int tipos_compativeis(CategoriaSimbolo dest, CategoriaSimbolo src) {
@@ -209,8 +276,19 @@ static int tipos_compativeis(CategoriaSimbolo dest, CategoriaSimbolo src) {
     return 0;
 }
 
+/*
+ * Bug 4 — tipo_dominante corrigido:
+ * Quando um dos operandos é TIPO_INVALIDO (variável de tipo não resolvido
+ * ou expressão de runtime), retorna o tipo do outro operando em vez de
+ * propagar TIPO_INVALIDO pela cadeia toda.
+ * Isso permite que "pontos vector MAX" resulte em TIPO_MOODI (correto)
+ * em vez de TIPO_INVALIDO.
+ */
 static CategoriaSimbolo tipo_dominante(CategoriaSimbolo a, CategoriaSimbolo b) {
-    if (a == TIPO_INVALIDO || b == TIPO_INVALIDO) return TIPO_INVALIDO;
+    /* Bug 4: propaga o tipo válido se apenas um lado é inválido */
+    if (a == TIPO_INVALIDO) return b;
+    if (b == TIPO_INVALIDO) return a;
+
     if (a == TIPO_WIIII || b == TIPO_WIIII) return TIPO_WIIII;
     if (a == TIPO_WII   || b == TIPO_WII)   return TIPO_WII;
     if (a == TIPO_KEVIN || b == TIPO_KEVIN)  return TIPO_KEVIN;
@@ -412,9 +490,19 @@ decl_stmt
 
 /* ── para tu TYPE ID [ muack EXPR ] ─────────────────────────────────── */
 /*
- * var_init_opt tem %type <val> e propaga o ValSem da expressão (ou um
- * sentinela com TIPO_INVALIDO quando vazio).  var_decl lê $4 como ValSem,
- * verifica tipos e chama atribuir_se_concreto quando o valor é literal.
+ * Bug 2 (corrigido):
+ * A guarda mudou de "$4.tipo != TIPO_INVALIDO" para "$4.tem_valor".
+ * Isso cobre tanto literais normais quanto "noo" (que tem tem_valor=1
+ * mas tipo=TIPO_INVALIDO). Assim "muack noo" marca inicializado=1.
+ *
+ * Bug 5 (corrigido):
+ * A guarda de inicializado=1 agora usa "$4.tem_assign" (houve cláusula
+ * "muack"?) em vez de "$4.tem_valor" (o valor é literal?).
+ * Isso garante que "muack <expr-composta>" (ex: "muack pontos vector MAX")
+ * marca inicializado=1 mesmo quando tem_valor=0.
+ * atribuir_se_concreto continua guardada por tem_valor — só grava o valor
+ * na tabela quando há literal disponível, o que é o comportamento correto
+ * (o valor de runtime será calculado na fase de geração de código).
  */
 var_decl
     : TOK_KW_DECL type TOK_ID var_init_opt
@@ -422,19 +510,24 @@ var_decl
             if (tabela_declarar(escopo_atual, $3, $2, yylineno) != 0) {
                 registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
             } else {
-                if ($4.tipo != TIPO_INVALIDO) {
-                    /* Há expressão de inicialização: verifica tipo */
-                    if (!tipos_compativeis($2, $4.tipo)) {
+                if ($4.tem_assign) {
+                    /* Verifica tipo apenas quando a expressão tem tipo concreto */
+                    if ($4.tipo != TIPO_INVALIDO && !tipos_compativeis($2, $4.tipo)) {
                         registrar_erro(yylineno,
                             "variável '%s': tipo incompatível — declarada como '%s', "
                             "mas inicializada com '%s'",
                             $3, enum_para_tipo($2), enum_para_tipo($4.tipo));
                     }
-                    /* Armazena valor literal se disponível */
-                    atribuir_se_concreto($3, $2, $4);
-                    /* Marca como inicializado mesmo que o valor seja de runtime */
+                    /* Armazena valor literal se disponível (noo e exprs não armazenam) */
+                    if ($4.tem_valor)
+                        atribuir_se_concreto($3, $2, $4);
                     Simbolo *s = tabela_buscar(escopo_atual, $3);
-                    if (s) s->inicializado = 1;
+                    if (s) {
+                        s->inicializado = 1;
+                        /* Marca nulo explicitamente quando "muack noo" */
+                        if ($4.tipo == TIPO_INVALIDO && !$4.tem_valor) s->nulo = 1;
+                        else if ($4.tipo == TIPO_INVALIDO)              s->nulo = 1;
+                    }
                 }
                 fprintf(stderr, "\033[1;32m Variável declarada: %s (%s)\033[0m\n",
                         $3, enum_para_tipo($2));
@@ -445,13 +538,15 @@ var_decl
 var_init_opt
     : /* vazio */
         {
-            $$.tipo      = TIPO_INVALIDO;
-            $$.tem_valor = 0;
-            $$.v.ival    = 0;
+            $$.tipo       = TIPO_INVALIDO;
+            $$.tem_valor  = 0;
+            $$.tem_assign = 0;   /* Bug 5: sem "muack" → não há atribuição */
+            $$.v.ival     = 0;
         }
     | TOK_KW_ASSIGN expr
         {
             $$ = $2;
+            $$.tem_assign = 1;   /* Bug 5: houve "muack EXPR", mesmo sem literal */
         }
     ;
 
@@ -459,7 +554,7 @@ var_init_opt
 const_decl
     : TOK_KW_CONST type TOK_ID TOK_KW_ASSIGN expr
         {
-            if (!tipos_compativeis($2, $5.tipo)) {
+            if ($5.tipo != TIPO_INVALIDO && !tipos_compativeis($2, $5.tipo)) {
                 registrar_erro(yylineno,
                     "constante '%s': tipo incompatível — declarada como '%s', "
                     "mas inicializada com '%s'",
@@ -469,7 +564,6 @@ const_decl
                 Simbolo *s = tabela_buscar(escopo_atual, $3);
                 if (s) {
                     s->inicializado = 1;
-                    /* Armazena valor literal na tabela */
                     atribuir_se_concreto($3, $2, $5);
                     s->constante    = 1;
                 }
@@ -482,6 +576,12 @@ const_decl
     ;
 
 /* ── tropa TYPE ID[INT] [ muack |EXPR {& EXPR}| ] ───────────────────── */
+/*
+ * Bug 1 (corrigido):
+ * A mid-rule action "{ n_elems_init = 0; }" zera o buffer antes de
+ * elem_list começar a acumular. Após fechar o |, percorre elems_init
+ * e chama tabela_atribuir_elemento_vetor para cada índice com valor.
+ */
 array_decl
     : TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
         {
@@ -498,25 +598,79 @@ array_decl
             }
         }
     | TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
-        TOK_KW_ASSIGN TOK_PIPE elem_list TOK_PIPE
+        TOK_KW_ASSIGN
+        { n_elems_init = 0; }   /* Bug 1: zera buffer antes de ler os elementos */
+      TOK_PIPE elem_list TOK_PIPE
         {
             int tam = atoi($5);
             if (tabela_declarar(escopo_atual, $3, TIPO_TROPA, yylineno) == 0) {
                 tabela_inicializar_vetor(escopo_atual, $3, tam, $2, yylineno);
+
+                /* Bug 1: atribui cada elemento coletado pelo tipo correto */
+                for (int i = 0; i < n_elems_init && i < tam; i++) {
+                    ValSem vs = elems_init[i];
+                    if (!vs.tem_valor) continue;
+
+                    void      *ptr = NULL;
+                    int        vi;
+                    long long  vl;
+                    short      vs2;
+                    float      vf;
+                    double     vd;
+                    char       vc;
+
+                    switch ($2) {
+                        case TIPO_STUART:
+                            vi  = (int)vs.v.ival; ptr = &vi;  break;
+                        case TIPO_KEVIN:
+                            vl  = vs.v.ival;      ptr = &vl;  break;
+                        case TIPO_BOB:
+                            vs2 = (short)vs.v.ival; ptr = &vs2; break;
+                        case TIPO_WII:
+                            vf  = (float)vs.v.dval; ptr = &vf; break;
+                        case TIPO_WIIII:
+                            vd  = vs.v.dval;      ptr = &vd;  break;
+                        case TIPO_MOODI:
+                            vc  = (char)vs.v.ival; ptr = &vc;  break;
+                        case TIPO_BLABLABLA:
+                            ptr = vs.v.sval;                   break;
+                        default:
+                            break;
+                    }
+
+                    if (ptr)
+                        tabela_atribuir_elemento_vetor(escopo_atual, $3, i, ptr, yylineno);
+                }
+
                 Simbolo *sv = tabela_buscar(escopo_atual, $3);
                 if (sv) sv->inicializado = 1;
+
                 fprintf(stderr,
                     "\033[1;32m Vetor declarado com inicialização: %s[%d] de %s\033[0m\n",
                     $3, tam, enum_para_tipo($2));
             } else {
                 registrar_erro(yylineno, "vetor '%s' já declarado", $3);
             }
+            n_elems_init = 0;   /* limpa para próximo uso */
         }
     ;
 
+/*
+ * Bug 1: elem_list acumula cada ValSem no buffer elems_init.
+ * A mid-rule action na segunda alternativa de array_decl garante que
+ * n_elems_init = 0 antes de elem_list começar a executar.
+ */
 elem_list
     : expr
+        {
+            if (n_elems_init < MAX_ELEM_INIT)
+                elems_init[n_elems_init++] = $1;
+        }
     | elem_list TOK_SEP expr
+        {
+            if (n_elems_init < MAX_ELEM_INIT)
+                elems_init[n_elems_init++] = $3;
+        }
     ;
 
 /* ── madama gelato :) campos :( ID ──────────────────────────────────── */
@@ -876,6 +1030,38 @@ stmt
     | while_stmt
     | for_stmt
     | foreach_stmt
+    /*
+     * Bug 3 (corrigido): regras dedicadas para "ID masmas ," e "ID minusminus ,"
+     * como statements. Têm precedência sobre "expr TOK_STMT_END" via ordem de
+     * alternativas, evitando o problema de variable retornar apenas <cat> sem nome.
+     * Chamam aplicar_inc_dec() que lê e atualiza o valor numérico na tabela.
+     */
+    | TOK_ID TOK_OP_INC TOK_STMT_END
+        {
+            Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
+            if (!v) {
+                registrar_erro(yylineno, "variável '%s' não declarada", $1);
+            } else if (v->constante) {
+                registrar_erro(yylineno,
+                    "'%s' é constante e não pode ser incrementada", $1);
+            } else {
+                aplicar_inc_dec($1, +1, yylineno);
+                fprintf(stderr, "\033[0;35m Incremento: %s\033[0m\n", $1);
+            }
+        }
+    | TOK_ID TOK_OP_DEC TOK_STMT_END
+        {
+            Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
+            if (!v) {
+                registrar_erro(yylineno, "variável '%s' não declarada", $1);
+            } else if (v->constante) {
+                registrar_erro(yylineno,
+                    "'%s' é constante e não pode ser decrementada", $1);
+            } else {
+                aplicar_inc_dec($1, -1, yylineno);
+                fprintf(stderr, "\033[0;35m Decremento: %s\033[0m\n", $1);
+            }
+        }
     | expr TOK_STMT_END
     | error TOK_STMT_END
         { yyerrok; yyclearin; }
@@ -902,13 +1088,15 @@ assign_stmt
             } else if (v->constante) {
                 registrar_erro(yylineno,
                     "'%s' é constante e não pode ser reatribuída", $1);
-            } else if (!tipos_compativeis(v->categoria, $3.tipo)) {
+            } else if ($3.tipo != TIPO_INVALIDO && !tipos_compativeis(v->categoria, $3.tipo)) {
                 registrar_erro(yylineno,
                     "atribuição incompatível: '%s' é '%s', expressão é '%s'",
                     $1, enum_para_tipo(v->categoria), enum_para_tipo($3.tipo));
             } else {
                 atribuir_se_concreto($1, v->categoria, $3);
                 v->inicializado = 1;
+                v->usado        = 1;
+                if ($3.tipo == TIPO_INVALIDO) v->nulo = 1;
                 fprintf(stderr, "\033[0;35m Atribuição: %s\033[0m\n", $1);
             }
         }
@@ -920,7 +1108,8 @@ assign_stmt
             } else if (v->categoria != TIPO_TROPA) {
                 registrar_erro(yylineno, "'%s' não é um vetor", $1);
             } else {
-                if (!tipos_compativeis(v->dados.tropa.tipo_elemento, $6.tipo)) {
+                if ($6.tipo != TIPO_INVALIDO &&
+                    !tipos_compativeis(v->dados.tropa.tipo_elemento, $6.tipo)) {
                     registrar_erro(yylineno,
                         "atribuição em '%s[...]': elemento é '%s', "
                         "expressão é '%s'",
@@ -934,18 +1123,13 @@ assign_stmt
                         "índice de '%s[...]' não é inteiro (é '%s')",
                         $1, enum_para_tipo($3.tipo));
                 }
+                v->usado = 1;
                 fprintf(stderr, "\033[0;35m Atribuição em vetor: %s[...]\033[0m\n", $1);
             }
         }
     ;
 
 /* ── potato? EXPR :) STMTS :( { papaya? } [ bapple ] ───────────────── */
-/*
- * As mid-rule actions de verificar_condicao ficam dentro de if_body e
- * elif_block (após a leitura do TOK_BLOCK_OPEN) para evitar os
- * reduce/reduce conflicts que surgiam quando a action ficava entre
- * expr e if_body na regra de if_stmt.
- */
 if_head
     : TOK_KW_IF expr
         { tipo_cond_atual = $2.tipo; }
@@ -1122,6 +1306,11 @@ foreach_stmt
  * - Operações compostas, variáveis, chamadas: tem_valor=0.
  * - variable e func_call_expr retornam <cat>; são elevados para
  *   ValSem nas produções abaixo.
+ *
+ * Bug 4: operadores relacionais usam tipo_dominante corrigido, de modo
+ * que "pontos vector MAX" propaga TIPO_MOODI corretamente mesmo quando
+ * um dos operandos vem de variável (TIPO_STUART resolvido via tabela).
+ * Operadores lógicos/relacionais sempre resultam TIPO_MOODI — correto.
  */
 expr
     /* ── Operadores lógicos → TIPO_MOODI, sem valor concreto ── */
@@ -1139,6 +1328,7 @@ expr
     | expr TOK_OP_LTE expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
 
     /* ── Operadores aritméticos → tipo dominante, sem valor concreto ── */
+    /* Bug 4: tipo_dominante agora ignora TIPO_INVALIDO em vez de propagá-lo */
     | expr TOK_OP_ADD expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
     | expr TOK_OP_SUB expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
     | expr TOK_OP_MUL expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
@@ -1150,7 +1340,12 @@ expr
     | TOK_OP_SUB expr %prec UMINUS { $$.tipo = $2.tipo; $$.tem_valor = 0; $$.v.ival = 0; }
     | TOK_OP_ADD expr %prec UPLUS  { $$.tipo = $2.tipo; $$.tem_valor = 0; $$.v.ival = 0; }
 
-    /* ── Incremento / decremento ── */
+    /*
+     * Bug 3: masmas/minusminus dentro de expressão (ex: "x muack y masmas")
+     * continuam aqui para cobrir uso em contexto de expr.
+     * Para uso como statement standalone ("pontos masmas,") a regra
+     * dedicada em stmt tem prioridade e chama aplicar_inc_dec().
+     */
     | variable TOK_OP_INC
         {
             if ($1 != TIPO_STUART && $1 != TIPO_KEVIN &&
@@ -1176,8 +1371,8 @@ expr
     | TOK_PAREN_OPEN expr TOK_PAREN_CLOSE { $$ = $2; }
 
     /* ── Folhas ── */
-    | literal      { $$ = $1; }
-    | variable     { $$.tipo = $1; $$.tem_valor = 0; $$.v.ival = 0; }
+    | literal        { $$ = $1; }
+    | variable       { $$.tipo = $1; $$.tem_valor = 0; $$.v.ival = 0; }
     | func_call_expr { $$.tipo = $1; $$.tem_valor = 0; $$.v.ival = 0; }
     ;
 
@@ -1234,39 +1429,52 @@ variable
 literal
     : TOK_LIT_INT
         {
-            $$.tipo      = TIPO_STUART;
-            $$.tem_valor = 1;
-            $$.v.ival    = atoll($1);
+            $$.tipo       = TIPO_STUART;
+            $$.tem_valor  = 1;
+            $$.tem_assign = 0;
+            $$.v.ival     = atoll($1);
         }
     | TOK_LIT_FLOAT
         {
-            $$.tipo      = TIPO_WII;
-            $$.tem_valor = 1;
-            $$.v.dval    = atof($1);
+            $$.tipo       = TIPO_WII;
+            $$.tem_valor  = 1;
+            $$.tem_assign = 0;
+            $$.v.dval     = atof($1);
         }
     | TOK_LIT_STRING
         {
-            $$.tipo      = TIPO_BLABLABLA;
-            $$.tem_valor = 1;
-            $$.v.sval    = $1;
+            $$.tipo       = TIPO_BLABLABLA;
+            $$.tem_valor  = 1;
+            $$.tem_assign = 0;
+            $$.v.sval     = $1;
         }
     | TOK_LIT_TRUE
         {
-            $$.tipo      = TIPO_MOODI;
-            $$.tem_valor = 1;
-            $$.v.ival    = 1;
+            $$.tipo       = TIPO_MOODI;
+            $$.tem_valor  = 1;
+            $$.tem_assign = 0;
+            $$.v.ival     = 1;
         }
     | TOK_LIT_FALSE
         {
-            $$.tipo      = TIPO_MOODI;
-            $$.tem_valor = 1;
-            $$.v.ival    = 0;
+            $$.tipo       = TIPO_MOODI;
+            $$.tem_valor  = 1;
+            $$.tem_assign = 0;
+            $$.v.ival     = 0;
         }
+    /*
+     * Bug 2 (corrigido): noo agora tem tem_valor=1 para que var_decl
+     * detecte que houve uma cláusula "muack noo" e marque
+     * inicializado=1 e nulo=1 no símbolo. tipo=TIPO_INVALIDO é mantido
+     * pois noo não tem tipo concreto — atribuir_se_concreto ignora
+     * TIPO_INVALIDO e não tenta gravar nada na tabela.
+     */
     | TOK_LIT_NULL
         {
-            $$.tipo      = TIPO_INVALIDO;
-            $$.tem_valor = 0;
-            $$.v.ival    = 0;
+            $$.tipo       = TIPO_INVALIDO; /* sem tipo concreto */
+            $$.tem_valor  = 1;             /* Bug 2: sinaliza que houve atribuição */
+            $$.tem_assign = 0;
+            $$.v.ival     = 0;
         }
     ;
 

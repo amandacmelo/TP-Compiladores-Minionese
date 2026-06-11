@@ -38,12 +38,9 @@
  */
 struct ValSem_s {
     CategoriaSimbolo tipo;
-    int              tem_valor;   /* 1 = literal concreto; 0 = runtime */
-    union {
-        long long  ival;          /* TIPO_STUART, KEVIN, BOB, MOODI     */
-        double     dval;          /* TIPO_WII, WIIII                    */
-        char      *sval;          /* TIPO_BLABLABLA — ponteiro do lexer */
-    } v;
+    int tem_valor;   // valor literal disponível para gravar na tabela
+    int tem_assign;  // houve cláusula "muack" (mesmo sem literal)
+    union { long long ival; double dval; char *sval; } v;
 };
 
 /* Permite usar "ValSem" como nome curto no código C do parser */
