@@ -62,6 +62,7 @@
  * caso contrário o campo "val" do %union terá tipo incompleto.
  */
 #include "TabelaDeSimbolos/tipo.h"
+#include "codegen.h"
 #include "valsem.h"
 #include "TabelaDeSimbolos/tabela.h"
 #include "tokens.h"
@@ -136,6 +137,12 @@ static int loop_depth = 0;
 static CategoriaSimbolo tipo_cond_atual = TIPO_INVALIDO;
 static int block_stmt_count[64];
 static int block_stmt_depth = -1;
+static char label_else_atual[LUGAR_MAX] = "";
+static char label_fim_if_atual[LUGAR_MAX] = "";
+static char label_while_inicio[LUGAR_MAX] = "";
+static char label_while_fim[LUGAR_MAX] = "";
+static char label_for_inicio[LUGAR_MAX] = "";
+static char label_for_fim[LUGAR_MAX] = "";
 
 static void push_stmt_block(void) {
     if (block_stmt_depth < 63)
@@ -433,7 +440,7 @@ static void fechar_escopo(void) {
 
 /* ── Tipos dos não-terminais com valor semântico ─────────────────────── */
 %type <cat> type primitive_type
-%type <cat> variable func_call_expr
+%type <val> variable func_call_expr
 %type <val> expr literal var_init_opt
 
 /* ── Precedência de operadores (menor → maior prioridade) ────────────── */
@@ -521,6 +528,7 @@ var_decl
                     /* Armazena valor literal se disponível (noo e exprs não armazenam) */
                     if ($4.tem_valor)
                         atribuir_se_concreto($3, $2, $4);
+                    emitir(IC_ASSIGN, $3, $4.lugar, "", "");
                     Simbolo *s = tabela_buscar(escopo_atual, $3);
                     if (s) {
                         s->inicializado = 1;
@@ -565,6 +573,7 @@ const_decl
                 if (s) {
                     s->inicializado = 1;
                     atribuir_se_concreto($3, $2, $5);
+                    emitir(IC_ASSIGN, $3, $5.lugar, "", "");
                     s->constante    = 1;
                 }
                 fprintf(stderr, "\033[1;35m Constante declarada: %s (%s)\033[0m\n",
@@ -844,6 +853,7 @@ func_decl
             if (tabela_declarar(escopo_atual, $2, TIPO_FUNCAO, yylineno) == 0) {
                 func_corrente = $2;
                 fprintf(stderr, "\033[1;36m Função declarada: %s\033[0m\n", $2);
+                emitir(IC_LABEL, $2, "", "", "");
             } else {
                 registrar_erro(yylineno, "função '%s' já declarada", $2);
                 func_corrente = NULL;
@@ -882,9 +892,10 @@ return_opt
                         enum_para_tipo($2.tipo));
                 }
             }
+            emitir(IC_RETURN, "", $2.lugar, "", "");
         }
     | TOK_KW_RETURN TOK_STMT_END
-        { /* retorno void */ }
+        { emitir(IC_RETURN, "", "", "", ""); }
     ;
 
 params
@@ -960,10 +971,10 @@ func_call_expr
             Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
             if (!f) {
                 registrar_erro(yylineno, "função '%s' não declarada", $2);
-                $$ = TIPO_INVALIDO;
+                $$.tipo = TIPO_INVALIDO;
             } else if (f->categoria != TIPO_FUNCAO) {
                 registrar_erro(yylineno, "'%s' não é uma função", $2);
-                $$ = TIPO_INVALIDO;
+                $$.tipo = TIPO_INVALIDO;
             } else {
                 if (num_args_atual != f->dados.func.n_params) {
                     registrar_erro(yylineno,
@@ -971,14 +982,22 @@ func_call_expr
                         "recebido %d",
                         $2, f->dados.func.n_params, num_args_atual);
                 }
-                $$ = (f->dados.func.tipo_retorno != NULL)
-                     ? *f->dados.func.tipo_retorno
-                     : TIPO_INVALIDO;
+                $$.tipo = (f->dados.func.tipo_retorno != NULL)
+                        ? *f->dados.func.tipo_retorno
+                        : TIPO_INVALIDO;
                 f->usado = 1;
                 fprintf(stderr,
                     "\033[0;37m Chamada de função: %s(%d arg(s))\033[0m\n",
                     $2, num_args_atual);
             }
+            char *t = novo_temp();
+            char buf_args[32];
+            snprintf(buf_args, sizeof(buf_args), "%d", num_args_atual);
+            emitir(IC_CALL, t, $2, "", buf_args);
+            $$.tem_valor  = 0;
+            $$.tem_assign = 0;
+            $$.v.ival     = 0;
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
             num_args_atual = 0;
         }
     ;
@@ -995,7 +1014,10 @@ arg_list
 
 arg
     : expr
-        { num_args_atual++; }
+        {
+            emitir(IC_PARAM, "", $1.lugar, "", "");
+            num_args_atual++;
+        }
     ;
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -1046,6 +1068,7 @@ stmt
                     "'%s' é constante e não pode ser incrementada", $1);
             } else {
                 aplicar_inc_dec($1, +1, yylineno);
+                emitir(IC_BINOP, $1, $1, "mas", "1");
                 fprintf(stderr, "\033[0;35m Incremento: %s\033[0m\n", $1);
             }
         }
@@ -1059,6 +1082,7 @@ stmt
                     "'%s' é constante e não pode ser decrementada", $1);
             } else {
                 aplicar_inc_dec($1, -1, yylineno);
+                emitir(IC_BINOP, $1, $1, "minus", "1");
                 fprintf(stderr, "\033[0;35m Decremento: %s\033[0m\n", $1);
             }
         }
@@ -1094,6 +1118,7 @@ assign_stmt
                     $1, enum_para_tipo(v->categoria), enum_para_tipo($3.tipo));
             } else {
                 atribuir_se_concreto($1, v->categoria, $3);
+                emitir(IC_ASSIGN, $1, $3.lugar, "", "");
                 v->inicializado = 1;
                 v->usado        = 1;
                 if ($3.tipo == TIPO_INVALIDO) v->nulo = 1;
@@ -1124,6 +1149,7 @@ assign_stmt
                         $1, enum_para_tipo($3.tipo));
                 }
                 v->usado = 1;
+                emitir(IC_INDEX_W, $1, $3.lugar, "", $6.lugar);
                 fprintf(stderr, "\033[0;35m Atribuição em vetor: %s[...]\033[0m\n", $1);
             }
         }
@@ -1132,18 +1158,36 @@ assign_stmt
 /* ── potato? EXPR :) STMTS :( { papaya? } [ bapple ] ───────────────── */
 if_head
     : TOK_KW_IF expr
-        { tipo_cond_atual = $2.tipo; }
+        {
+            tipo_cond_atual = $2.tipo;
+            label_fim_if_atual[0] = '\0';
+            char *Lf = novo_label();
+            snprintf(label_else_atual, LUGAR_MAX, "%s", Lf);
+            emitir(IC_IF_GOTO, Lf, $2.lugar, "", "");
+        }
     ;
 
 if_stmt
     : if_head if_body
-        { fprintf(stderr, "\033[0;36m if simples processado\033[0m\n"); }
+        {
+            emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if simples processado\033[0m\n");
+        }
     | if_head if_body elif_list
-        { fprintf(stderr, "\033[0;36m if com elif(s) processado\033[0m\n"); }
+        {
+            emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if com elif(s) processado\033[0m\n");
+        }
     | if_head if_body else_block
-        { fprintf(stderr, "\033[0;36m if com else processado\033[0m\n"); }
+        {
+            emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if com else processado\033[0m\n");
+        }
     | if_head if_body elif_list else_block
-        { fprintf(stderr, "\033[0;36m if com elif(s) e else processado\033[0m\n"); }
+        {
+            emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if com elif(s) e else processado\033[0m\n");
+        }
     ;
 
 if_body
@@ -1158,6 +1202,12 @@ if_body
             int n = pop_stmt_block();
             if (n == 0) registrar_aviso(yylineno, "if com corpo vazio");
             fechar_escopo();
+            if (label_fim_if_atual[0] == '\0') {
+                char *Lfim = novo_label();
+                snprintf(label_fim_if_atual, LUGAR_MAX, "%s", Lfim);
+            }
+            emitir(IC_GOTO, label_fim_if_atual, "", "", "");
+            emitir(IC_LABEL, label_else_atual, "", "", "");
         }
     ;
 
@@ -1171,6 +1221,9 @@ elif_block
         {
             tipo_cond_atual = $2.tipo;
             verificar_condicao(tipo_cond_atual, yylineno);
+            char *Lf = novo_label();
+            emitir(IC_IF_GOTO, Lf, $2.lugar, "", "");
+            snprintf(label_else_atual, LUGAR_MAX, "%s", Lf);
             criar_novo_escopo();
             push_stmt_block();
         }
@@ -1179,6 +1232,8 @@ elif_block
             int n = pop_stmt_block();
             if (n == 0) registrar_aviso(yylineno, "elif com corpo vazio");
             fechar_escopo();
+            emitir(IC_GOTO, label_fim_if_atual, "", "", "");
+            emitir(IC_LABEL, label_else_atual, "", "", "");
         }
     ;
 
@@ -1196,7 +1251,15 @@ else_block
 /* ── pwede na EXPR :) STMTS :( ─────────────────────────────────────── */
 while_stmt
     : TOK_KW_WHILE expr
-        { tipo_cond_atual = $2.tipo; }
+        {
+            tipo_cond_atual = $2.tipo;
+            char *Linicio = novo_label();
+            snprintf(label_while_inicio, LUGAR_MAX, "%s", Linicio);
+            emitir(IC_LABEL, Linicio, "", "", "");
+            char *Lfim = novo_label();
+            snprintf(label_while_fim, LUGAR_MAX, "%s", Lfim);
+            emitir(IC_IF_GOTO, Lfim, $2.lugar, "", "");
+        }
       TOK_BLOCK_OPEN
         {
             verificar_condicao(tipo_cond_atual, yylineno);
@@ -1210,6 +1273,8 @@ while_stmt
             fechar_escopo();
             if (n == 0) registrar_aviso(yylineno, "while com corpo vazio");
             loop_depth--;
+            emitir(IC_GOTO, label_while_inicio, "", "", "");
+            emitir(IC_LABEL, label_while_fim, "", "", "");
             fprintf(stderr, "\033[1;30m while processado\033[0m\n");
         }
     ;
@@ -1223,10 +1288,17 @@ for_stmt
             int inicio = atoi($4);
             int fim    = atoi($6);
             int passo  = atoi($8);
+            char buf_inicio[32];
+            char buf_fim[32];
+            char buf_passo[32];
+            snprintf(buf_inicio, sizeof(buf_inicio), "%d", inicio);
+            snprintf(buf_fim, sizeof(buf_fim), "%d", fim);
+            snprintf(buf_passo, sizeof(buf_passo), "%d", passo);
             if (passo == 0)
                 registrar_aviso(yylineno, "for com passo 0 (loop infinito)");
             else if (inicio == fim)
                 registrar_aviso(yylineno, "for com início igual ao fim (corpo nunca executa)");
+            emitir(IC_ASSIGN, $2, buf_inicio, "", "");
             criar_novo_escopo();
             push_stmt_block();
             loop_depth++;
@@ -1236,13 +1308,24 @@ for_stmt
                     it->inicializado = 1;
                     it->usado        = 1;
                 }
-                tabela_atribuir(escopo_atual, $2, &inicio);
             }
+            char *Linicio = novo_label();
+            char *Lfim    = novo_label();
+            snprintf(label_for_inicio, LUGAR_MAX, "%s", Linicio);
+            snprintf(label_for_fim,    LUGAR_MAX, "%s", Lfim);
+            emitir(IC_LABEL, Linicio, "", "", "");
+            char *tcond = novo_temp();
+            const char *op_cond = (passo >= 0) ? "<" : "vector";
+            emitir(IC_BINOP, tcond, $2, op_cond, buf_fim);
+            emitir(IC_IF_GOTO, Lfim, tcond, "", "");
         }
       stmts TOK_BLOCK_CLOSE
         {
             int n = pop_stmt_block();
             if (n == 0) registrar_aviso(yylineno, "for com corpo vazio");
+            emitir(IC_BINOP, $2, $2, "+", $8);
+            emitir(IC_GOTO, label_for_inicio, "", "", "");
+            emitir(IC_LABEL, label_for_fim, "", "", "");
             fprintf(stderr, "\033[1;30m for: %s em %s..%s (step %s)\033[0m\n",
                     $2, $4, $6, $8);
             fechar_escopo();
@@ -1312,33 +1395,35 @@ foreach_stmt
  * um dos operandos vem de variável (TIPO_STUART resolvido via tabela).
  * Operadores lógicos/relacionais sempre resultam TIPO_MOODI — correto.
  */
+
+        /* ── Operadores lógicos → TIPO_MOODI, sem valor concreto ── */
 expr
-    /* ── Operadores lógicos → TIPO_MOODI, sem valor concreto ── */
-    : expr TOK_OP_OR  expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | expr TOK_OP_AND expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | expr TOK_OP_IN  expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | TOK_OP_NOT expr       { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
+    
+    : expr TOK_OP_OR  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "||", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_AND expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "&&", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_IN  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "em", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | TOK_OP_NOT expr       { char *t = novo_temp(); emitir(IC_UNOP, t, $2.lugar, "!", ""); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
 
     /* ── Operadores relacionais → TIPO_MOODI ── */
-    | expr TOK_OP_EQ  expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | expr TOK_OP_NEQ expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | expr TOK_OP_GT  expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | expr TOK_OP_LT  expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | expr TOK_OP_GTE expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
-    | expr TOK_OP_LTE expr  { $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.v.ival = 0; }
+    | expr TOK_OP_EQ  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "==", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_NEQ expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "!=", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_GT  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, ">", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_LT  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "<", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_GTE expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, ">=", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_LTE expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "<=", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
 
     /* ── Operadores aritméticos → tipo dominante, sem valor concreto ── */
     /* Bug 4: tipo_dominante agora ignora TIPO_INVALIDO em vez de propagá-lo */
-    | expr TOK_OP_ADD expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
-    | expr TOK_OP_SUB expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
-    | expr TOK_OP_MUL expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
-    | expr TOK_OP_DIV expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
-    | expr TOK_OP_MOD expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
-    | expr TOK_OP_POW expr  { $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.v.ival=0; }
+    | expr TOK_OP_ADD expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "+", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_SUB expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "-", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_MUL expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "*", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_DIV expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "/", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_MOD expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "%", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | expr TOK_OP_POW expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "**", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
 
     /* ── Unários ── */
-    | TOK_OP_SUB expr %prec UMINUS { $$.tipo = $2.tipo; $$.tem_valor = 0; $$.v.ival = 0; }
-    | TOK_OP_ADD expr %prec UPLUS  { $$.tipo = $2.tipo; $$.tem_valor = 0; $$.v.ival = 0; }
+    | TOK_OP_SUB expr %prec UMINUS { char *t = novo_temp(); emitir(IC_UNOP, t, $2.lugar, "-", ""); $$.tipo = $2.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    | TOK_OP_ADD expr %prec UPLUS  { char *t = novo_temp(); emitir(IC_UNOP, t, $2.lugar, "+", ""); $$.tipo = $2.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
 
     /*
      * Bug 3: masmas/minusminus dentro de expressão (ex: "x muack y masmas")
@@ -1348,23 +1433,31 @@ expr
      */
     | variable TOK_OP_INC
         {
-            if ($1 != TIPO_STUART && $1 != TIPO_KEVIN &&
-                $1 != TIPO_BOB   && $1 != TIPO_WII   && $1 != TIPO_WIIII) {
+            if ($1.tipo != TIPO_STUART && $1.tipo != TIPO_KEVIN &&
+                $1.tipo != TIPO_BOB   && $1.tipo != TIPO_WII   && $1.tipo != TIPO_WIIII) {
                 registrar_aviso(yylineno,
                     "incremento (masmas) em variável não numérica ('%s')",
-                    enum_para_tipo($1));
+                    enum_para_tipo($1.tipo));
             }
-            $$.tipo = $1; $$.tem_valor = 0; $$.v.ival = 0;
+            char *t = novo_temp();
+            emitir(IC_ASSIGN, t, $1.lugar, "", "");
+            emitir(IC_BINOP, $1.lugar, $1.lugar, "++", "1");
+            $$.tipo = $1.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0;
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
         }
     | variable TOK_OP_DEC
         {
-            if ($1 != TIPO_STUART && $1 != TIPO_KEVIN &&
-                $1 != TIPO_BOB   && $1 != TIPO_WII   && $1 != TIPO_WIIII) {
+            if ($1.tipo != TIPO_STUART && $1.tipo != TIPO_KEVIN &&
+                $1.tipo != TIPO_BOB   && $1.tipo != TIPO_WII   && $1.tipo != TIPO_WIIII) {
                 registrar_aviso(yylineno,
                     "decremento (minusminus) em variável não numérica ('%s')",
-                    enum_para_tipo($1));
+                    enum_para_tipo($1.tipo));
             }
-            $$.tipo = $1; $$.tem_valor = 0; $$.v.ival = 0;
+            char *t = novo_temp();
+            emitir(IC_ASSIGN, t, $1.lugar, "", "");
+            emitir(IC_BINOP, $1.lugar, $1.lugar, "--", "1");
+            $$.tipo = $1.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0;
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
         }
 
     /* ── Agrupamento ── */
@@ -1372,8 +1465,8 @@ expr
 
     /* ── Folhas ── */
     | literal        { $$ = $1; }
-    | variable       { $$.tipo = $1; $$.tem_valor = 0; $$.v.ival = 0; }
-    | func_call_expr { $$.tipo = $1; $$.tem_valor = 0; $$.v.ival = 0; }
+    | variable       { $$ = $1; }
+    | func_call_expr { $$ = $1; }
     ;
 
 /* ── ID | ID[EXPR] | VAR.ID ─────────────────────────────────────────── */
@@ -1384,25 +1477,29 @@ variable
             if (!v) {
                 registrar_erro(yylineno,
                     "variável '%s' usada sem declaração", $1);
-                $$ = TIPO_INVALIDO;
+                $$.tipo = TIPO_INVALIDO;
             } else {
                 if (!v->inicializado && v->categoria != TIPO_FUNCAO) {
                     registrar_aviso(yylineno,
                         "'%s' usada antes de ser inicializada", $1);
                 }
                 v->usado = 1;
-                $$ = v->categoria;
+                $$.tipo = v->categoria;
             }
+            $$.tem_valor  = 0;
+            $$.tem_assign = 0;
+            $$.v.ival     = 0;
+            snprintf($$.lugar, LUGAR_MAX, "%s", $1);
         }
     | TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE
         {
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
             if (!v) {
                 registrar_erro(yylineno, "vetor '%s' não declarado", $1);
-                $$ = TIPO_INVALIDO;
+                $$.tipo = TIPO_INVALIDO;
             } else if (v->categoria != TIPO_TROPA) {
                 registrar_erro(yylineno, "'%s' não é vetor", $1);
-                $$ = TIPO_INVALIDO;
+                $$.tipo = TIPO_INVALIDO;
             } else {
                 if ($3.tipo != TIPO_STUART && $3.tipo != TIPO_KEVIN &&
                     $3.tipo != TIPO_BOB   && $3.tipo != TIPO_INVALIDO) {
@@ -1411,17 +1508,44 @@ variable
                         $1, enum_para_tipo($3.tipo));
                 }
                 v->usado = 1;
-                $$ = v->dados.tropa.tipo_elemento;
+                $$.tipo = v->dados.tropa.tipo_elemento;
+                char *t = novo_temp();
+                emitir(IC_INDEX_R, t, $1, "", $3.lugar);
+                snprintf($$.lugar, LUGAR_MAX, "%s", t);
             }
+            $$.tem_valor  = 0;
+            $$.tem_assign = 0;
+            $$.v.ival     = 0;
         }
     | variable TOK_DOT TOK_ID
         {
-            if ($1 != TIPO_GELATO && $1 != TIPO_INVALIDO) {
+            if ($1.tipo != TIPO_GELATO && $1.tipo != TIPO_INVALIDO) {
                 registrar_erro(yylineno,
                     "acesso a campo '.%s' em variável que não é struct", $3);
             }
             fprintf(stderr, "\033[0;33m Acesso a campo de struct: .%s\033[0m\n", $3);
-            $$ = TIPO_INVALIDO;
+            $$.tipo = TIPO_INVALIDO;
+            $$.tem_valor  = 0;
+            $$.tem_assign = 0;
+            $$.v.ival     = 0;
+            {
+                char base[LUGAR_MAX];
+                size_t base_len;
+                size_t campo_len;
+                size_t campo_max;
+
+                strncpy(base, $1.lugar, LUGAR_MAX - 2);
+                base[LUGAR_MAX - 2] = '\0';
+                base_len  = strlen(base);
+                campo_len = strlen($3);
+                campo_max = LUGAR_MAX - base_len - 2;
+                if (campo_max > campo_len) campo_max = campo_len;
+
+                memcpy($$.lugar, base, base_len);
+                $$.lugar[base_len] = '.';
+                memcpy($$.lugar + base_len + 1, $3, campo_max);
+                $$.lugar[base_len + 1 + campo_max] = '\0';
+            }
         }
     ;
 
@@ -1433,6 +1557,7 @@ literal
             $$.tem_valor  = 1;
             $$.tem_assign = 0;
             $$.v.ival     = atoll($1);
+            snprintf($$.lugar, LUGAR_MAX, "%s", $1);
         }
     | TOK_LIT_FLOAT
         {
@@ -1440,6 +1565,7 @@ literal
             $$.tem_valor  = 1;
             $$.tem_assign = 0;
             $$.v.dval     = atof($1);
+            snprintf($$.lugar, LUGAR_MAX, "%s", $1);
         }
     | TOK_LIT_STRING
         {
@@ -1447,6 +1573,7 @@ literal
             $$.tem_valor  = 1;
             $$.tem_assign = 0;
             $$.v.sval     = $1;
+            snprintf($$.lugar, LUGAR_MAX, "%s", $1);
         }
     | TOK_LIT_TRUE
         {
@@ -1454,6 +1581,7 @@ literal
             $$.tem_valor  = 1;
             $$.tem_assign = 0;
             $$.v.ival     = 1;
+            snprintf($$.lugar, LUGAR_MAX, "%s", "1");
         }
     | TOK_LIT_FALSE
         {
@@ -1461,6 +1589,7 @@ literal
             $$.tem_valor  = 1;
             $$.tem_assign = 0;
             $$.v.ival     = 0;
+            snprintf($$.lugar, LUGAR_MAX, "%s", "0");
         }
     /*
      * Bug 2 (corrigido): noo agora tem tem_valor=1 para que var_decl
@@ -1475,6 +1604,7 @@ literal
             $$.tem_valor  = 1;             /* Bug 2: sinaliza que houve atribuição */
             $$.tem_assign = 0;
             $$.v.ival     = 0;
+            snprintf($$.lugar, LUGAR_MAX, "%s", "noo");
         }
     ;
 
@@ -1493,6 +1623,7 @@ int main(int argc, char **argv) {
         "\033[0m"
     );
 
+    codegen_init();
     iniciar_escopo_global();
 
     if (argc >= 2) {
@@ -1524,6 +1655,10 @@ int main(int argc, char **argv) {
 
     /* Imprime a tabela de símbolos do escopo global ao final */
     tabela_imprimir(escopo_atual);
+
+    if (num_erros == 0 && resultado == 0) {
+        codegen_imprimir(stdout);
+    }
 
     /* ── Resumo de erros ── */
     if (num_erros == 0 && resultado == 0) {
@@ -1595,6 +1730,7 @@ int main(int argc, char **argv) {
 
     tabela_liberar(escopo_atual);
     free(escopo_atual);
+    codegen_liberar();
 
     return (num_erros > 0 || resultado != 0) ? 1 : 0;
 }

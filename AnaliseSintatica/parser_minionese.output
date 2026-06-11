@@ -355,7 +355,7 @@ Nonterminals, with rules where they appear
     param (93)
         on left: 55 56
         on right: 53 54
-    func_call_expr <cat> (94)
+    func_call_expr <val> (94)
         on left: 58
         on right: 127
     $@5 (95)
@@ -442,7 +442,7 @@ Nonterminals, with rules where they appear
     expr <val> (122)
         on left: 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127
         on right: 16 17 21 22 49 56 63 77 80 81 82 92 97 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 124 129
-    variable <cat> (123)
+    variable <val> (123)
         on left: 128 129 130
         on right: 122 123 126 130
     literal <val> (124)

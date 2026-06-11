@@ -25,6 +25,7 @@
 #ifndef VALSEM_H
 #define VALSEM_H
 
+#include "codegen.h"            /* LUGAR_MAX */
 #include "TabelaDeSimbolos/tipo.h"   /* CategoriaSimbolo */
 
 /*
@@ -40,6 +41,7 @@ struct ValSem_s {
     CategoriaSimbolo tipo;
     int tem_valor;   // valor literal disponível para gravar na tabela
     int tem_assign;  // houve cláusula "muack" (mesmo sem literal)
+    char lugar[LUGAR_MAX];
     union { long long ival; double dval; char *sval; } v;
 };
 

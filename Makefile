@@ -13,6 +13,7 @@ DIR_LEX  = AnaliseLexica
 DIR_SIN  = AnaliseSintatica
 DIR_COR  = AnaliseSintatica/Formatacao
 DIR_TAB  = TabelaDeSimbolos
+DIR_CODE = CodTresEnd
 
 LEX_SRC  = $(DIR_LEX)/LexMinionese.l
 YACC_SRC = $(DIR_SIN)/parser_minionese.y
@@ -20,8 +21,8 @@ LEX_OUT  = $(DIR_LEX)/lex.yy.c
 YACC_OUT = $(DIR_SIN)/parser_minionese.tab.c
 YACC_HDR = $(DIR_SIN)/parser_minionese.tab.h
 
-SOURCES = $(DIR_TAB)/tabela.c $(DIR_COR)/formatacao.c $(YACC_OUT) $(LEX_OUT)
-HEADERS = $(DIR_TAB)/tabela.h $(DIR_TAB)/tipo.h $(DIR_TAB)/tokens.h $(DIR_COR)/formatacao.h
+SOURCES = $(DIR_TAB)/tabela.c $(DIR_COR)/formatacao.c $(DIR_CODE)/codegen.c $(YACC_OUT) $(LEX_OUT)
+HEADERS = $(DIR_TAB)/tabela.h $(DIR_TAB)/tipo.h $(DIR_TAB)/tokens.h $(DIR_COR)/formatacao.h $(DIR_CODE)/codegen.h
 
 ifeq ($(OS),Windows_NT)
     RM    = del /Q
@@ -50,7 +51,7 @@ $(LEX_OUT): $(LEX_SRC) $(YACC_HDR) $(HEADERS)
 
 # 3. Compila tudo junto
 $(TARGET): $(SOURCES) $(HEADERS) | output
-	$(CC) $(CFLAGS) -I. -I$(DIR_SIN) -I$(DIR_TAB) -I$(DIR_COR) $(SOURCES) -o $@ -lfl
+	$(CC) $(CFLAGS) -I. -I$(DIR_SIN) -I$(DIR_TAB) -I$(DIR_COR) -I$(DIR_CODE) $(SOURCES) -o $@ -lfl
 
 # make run ARG=programa.gru
 run: all
@@ -76,4 +77,5 @@ help:
 	@echo "  $(DIR_SIN)/   -> parser (.y, .tab.c, .tab.h)"
 	@echo "  $(DIR_COR)/   -> utilitarios de cores"
 	@echo "  $(DIR_TAB)/   -> tabela de simbolos, tipos, tokens"
+	@echo "  $(DIR_CODE)/  -> geracao de codigo intermediario"
 	@echo "  output/        -> binario gerado"
