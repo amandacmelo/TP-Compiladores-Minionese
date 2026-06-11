@@ -3,7 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "tokens.h"
-#include "parser_minionese.tab.h"
+#include "AnaliseSintatica/valsem.h"
+#include "AnaliseSintatica/parser_minionese.tab.h"
 
 int coluna = 1;
 int num_tokens = 0;

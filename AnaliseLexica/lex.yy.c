@@ -641,7 +641,8 @@ char *yytext;
 #include <stdlib.h>
 #include <string.h>
 #include "tokens.h"
-#include "parser_minionese.tab.h"
+#include "AnaliseSintatica/valsem.h"
+#include "AnaliseSintatica/parser_minionese.tab.h"
 
 int coluna = 1;
 int num_tokens = 0;
@@ -661,8 +662,8 @@ void erro_lexico(const char *lexema) {
         "\033[1;31m[ERRO LEXICO] Linha %d, Coluna %d: simbolo nao reconhecido '%s'\033[0m\n",
         yylineno, coluna, lexema);
 }
-#line 665 "AnaliseLexica/lex.yy.c"
 #line 666 "AnaliseLexica/lex.yy.c"
+#line 667 "AnaliseLexica/lex.yy.c"
 
 #define INITIAL 0
 
@@ -877,10 +878,10 @@ YY_DECL
 		}
 
 	{
-#line 39 "AnaliseLexica/LexMinionese.l"
+#line 40 "AnaliseLexica/LexMinionese.l"
 
 
-#line 884 "AnaliseLexica/lex.yy.c"
+#line 885 "AnaliseLexica/lex.yy.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -950,17 +951,17 @@ do_action:	/* This label is used only to access EOF actions. */
 case 1:
 /* rule 1 can match eol */
 YY_RULE_SETUP
-#line 41 "AnaliseLexica/LexMinionese.l"
+#line 42 "AnaliseLexica/LexMinionese.l"
 { coluna = 1; }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 42 "AnaliseLexica/LexMinionese.l"
+#line 43 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 44 "AnaliseLexica/LexMinionese.l"
+#line 45 "AnaliseLexica/LexMinionese.l"
 {
     coluna += yyleng;
     int c;
@@ -975,313 +976,313 @@ YY_RULE_SETUP
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 56 "AnaliseLexica/LexMinionese.l"
+#line 57 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_DECL);     }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 57 "AnaliseLexica/LexMinionese.l"
+#line 58 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_WHILE);    }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 58 "AnaliseLexica/LexMinionese.l"
+#line 59 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_GTE);      }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 60 "AnaliseLexica/LexMinionese.l"
+#line 61 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_TYPE_INT);    }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 61 "AnaliseLexica/LexMinionese.l"
+#line 62 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_TYPE_LONG);   }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 62 "AnaliseLexica/LexMinionese.l"
+#line 63 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_TYPE_SHORT);  }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 63 "AnaliseLexica/LexMinionese.l"
+#line 64 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_TYPE_FLOAT);  }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 64 "AnaliseLexica/LexMinionese.l"
+#line 65 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_TYPE_DOUBLE); }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 65 "AnaliseLexica/LexMinionese.l"
+#line 66 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_TYPE_BOOL);   }
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 66 "AnaliseLexica/LexMinionese.l"
+#line 67 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_TYPE_STRING); }
 	YY_BREAK
 case 14:
 YY_RULE_SETUP
-#line 68 "AnaliseLexica/LexMinionese.l"
+#line 69 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_LIT_TRUE);    }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 69 "AnaliseLexica/LexMinionese.l"
+#line 70 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_LIT_FALSE);   }
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 70 "AnaliseLexica/LexMinionese.l"
+#line 71 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_LIT_NULL);    }
 	YY_BREAK
 case 17:
 YY_RULE_SETUP
-#line 72 "AnaliseLexica/LexMinionese.l"
+#line 73 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_ASSIGN);   }
 	YY_BREAK
 case 18:
 YY_RULE_SETUP
-#line 73 "AnaliseLexica/LexMinionese.l"
+#line 74 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_ARRAY);    }
 	YY_BREAK
 case 19:
 YY_RULE_SETUP
-#line 74 "AnaliseLexica/LexMinionese.l"
+#line 75 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_TYPEDEF);  }
 	YY_BREAK
 case 20:
 YY_RULE_SETUP
-#line 75 "AnaliseLexica/LexMinionese.l"
+#line 76 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_STRUCT);   }
 	YY_BREAK
 case 21:
 YY_RULE_SETUP
-#line 76 "AnaliseLexica/LexMinionese.l"
+#line 77 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_ENUM);     }
 	YY_BREAK
 case 22:
 YY_RULE_SETUP
-#line 77 "AnaliseLexica/LexMinionese.l"
+#line 78 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_CONST);    }
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 78 "AnaliseLexica/LexMinionese.l"
+#line 79 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_MAIN);     }
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 79 "AnaliseLexica/LexMinionese.l"
+#line 80 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_BREAK);    }
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 81 "AnaliseLexica/LexMinionese.l"
+#line 82 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_FUNC_DECL); }
 	YY_BREAK
 case 26:
 YY_RULE_SETUP
-#line 82 "AnaliseLexica/LexMinionese.l"
+#line 83 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_PARAM);     }
 	YY_BREAK
 case 27:
 YY_RULE_SETUP
-#line 83 "AnaliseLexica/LexMinionese.l"
+#line 84 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_RETURN);    }
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 84 "AnaliseLexica/LexMinionese.l"
+#line 85 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_CALL);      }
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 86 "AnaliseLexica/LexMinionese.l"
+#line 87 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_IF);       }
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 87 "AnaliseLexica/LexMinionese.l"
+#line 88 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_ELIF);     }
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 88 "AnaliseLexica/LexMinionese.l"
+#line 89 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_ELSE);     }
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 89 "AnaliseLexica/LexMinionese.l"
+#line 90 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_FOR);      }
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 90 "AnaliseLexica/LexMinionese.l"
+#line 91 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_KW_FOREACH);  }
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 92 "AnaliseLexica/LexMinionese.l"
+#line 93 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_INC);      }
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 93 "AnaliseLexica/LexMinionese.l"
+#line 94 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_DEC);      }
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 95 "AnaliseLexica/LexMinionese.l"
+#line 96 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_ADD);      }
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 96 "AnaliseLexica/LexMinionese.l"
+#line 97 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_SUB);      }
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 97 "AnaliseLexica/LexMinionese.l"
+#line 98 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_MUL);      }
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 98 "AnaliseLexica/LexMinionese.l"
+#line 99 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_DIV);      }
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 99 "AnaliseLexica/LexMinionese.l"
+#line 100 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_POW);      }
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 100 "AnaliseLexica/LexMinionese.l"
+#line 101 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_MOD);      }
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 102 "AnaliseLexica/LexMinionese.l"
+#line 103 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_AND);      }
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 103 "AnaliseLexica/LexMinionese.l"
+#line 104 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_OR);       }
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 104 "AnaliseLexica/LexMinionese.l"
+#line 105 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_NOT);      }
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 106 "AnaliseLexica/LexMinionese.l"
+#line 107 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_GT);       }
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 107 "AnaliseLexica/LexMinionese.l"
+#line 108 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_LT);       }
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 108 "AnaliseLexica/LexMinionese.l"
+#line 109 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_EQ);       }
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 109 "AnaliseLexica/LexMinionese.l"
+#line 110 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_NEQ);      }
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 110 "AnaliseLexica/LexMinionese.l"
+#line 111 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_LTE);      }
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 111 "AnaliseLexica/LexMinionese.l"
+#line 112 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_OP_IN);       }
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 113 "AnaliseLexica/LexMinionese.l"
+#line 114 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_BLOCK_OPEN);   }
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 114 "AnaliseLexica/LexMinionese.l"
+#line 115 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_BLOCK_CLOSE);  }
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 115 "AnaliseLexica/LexMinionese.l"
+#line 116 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_STMT_END);     }
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 116 "AnaliseLexica/LexMinionese.l"
+#line 117 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_SEP);          }
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 117 "AnaliseLexica/LexMinionese.l"
+#line 118 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_PAREN_OPEN);   }
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 118 "AnaliseLexica/LexMinionese.l"
+#line 119 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_PAREN_CLOSE);  }
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 119 "AnaliseLexica/LexMinionese.l"
+#line 120 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_PIPE);         }
 	YY_BREAK
 case 58:
 YY_RULE_SETUP
-#line 120 "AnaliseLexica/LexMinionese.l"
+#line 121 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_BRACKET_OPEN); }
 	YY_BREAK
 case 59:
 YY_RULE_SETUP
-#line 121 "AnaliseLexica/LexMinionese.l"
+#line 122 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_BRACKET_CLOSE);}
 	YY_BREAK
 case 60:
 YY_RULE_SETUP
-#line 122 "AnaliseLexica/LexMinionese.l"
+#line 123 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; return emitir_token(TOK_DOT);          }
 	YY_BREAK
 case 61:
 YY_RULE_SETUP
-#line 124 "AnaliseLexica/LexMinionese.l"
+#line 125 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_FLOAT);  }
 	YY_BREAK
 case 62:
 YY_RULE_SETUP
-#line 125 "AnaliseLexica/LexMinionese.l"
+#line 126 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_INT);    }
 	YY_BREAK
 case 63:
 /* rule 63 can match eol */
 YY_RULE_SETUP
-#line 126 "AnaliseLexica/LexMinionese.l"
+#line 127 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_STRING); }
 	YY_BREAK
 case 64:
 YY_RULE_SETUP
-#line 127 "AnaliseLexica/LexMinionese.l"
+#line 128 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_ID);         }
 	YY_BREAK
 case 65:
 YY_RULE_SETUP
-#line 129 "AnaliseLexica/LexMinionese.l"
+#line 130 "AnaliseLexica/LexMinionese.l"
 {
     unsigned char c = (unsigned char) yytext[0];
     if ((c & 0xC0) != 0x80) erro_lexico(yytext);
@@ -1290,10 +1291,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 66:
 YY_RULE_SETUP
-#line 135 "AnaliseLexica/LexMinionese.l"
+#line 136 "AnaliseLexica/LexMinionese.l"
 ECHO;
 	YY_BREAK
-#line 1297 "AnaliseLexica/lex.yy.c"
+#line 1298 "AnaliseLexica/lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -2269,7 +2270,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 135 "AnaliseLexica/LexMinionese.l"
+#line 136 "AnaliseLexica/LexMinionese.l"
 
 
 
