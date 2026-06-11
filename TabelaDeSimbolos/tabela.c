@@ -449,7 +449,7 @@ void tabela_imprimir(TabelaHash *t) {
                     break;
                 case TIPO_BLABLABLA:
                     if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
-                    snprintf(vbuf, sizeof(vbuf), "\"%s\"", (char *)atual->dados.valor);
+                    snprintf(vbuf, sizeof(vbuf), "%s", (char *)atual->dados.valor);
                     _tb_linha(nome_buf, cor, tipo, GR, vbuf); break;
  
                 case TIPO_CONSTANTE:

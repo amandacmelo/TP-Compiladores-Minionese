@@ -1273,16 +1273,24 @@ case 63:
 /* rule 63 can match eol */
 YY_RULE_SETUP
 #line 127 "AnaliseLexica/LexMinionese.l"
-{ coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_STRING); }
+{
+    coluna += yyleng;
+    /* remove as aspas: copia yytext+1 com tamanho yyleng-2 */
+    char *s = malloc(yyleng - 1);
+    strncpy(s, yytext + 1, yyleng - 2);
+    s[yyleng - 2] = '\0';
+    yylval.str = s;
+    return emitir_token(TOK_LIT_STRING);
+}
 	YY_BREAK
 case 64:
 YY_RULE_SETUP
-#line 128 "AnaliseLexica/LexMinionese.l"
+#line 137 "AnaliseLexica/LexMinionese.l"
 { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_ID);         }
 	YY_BREAK
 case 65:
 YY_RULE_SETUP
-#line 130 "AnaliseLexica/LexMinionese.l"
+#line 139 "AnaliseLexica/LexMinionese.l"
 {
     unsigned char c = (unsigned char) yytext[0];
     if ((c & 0xC0) != 0x80) erro_lexico(yytext);
@@ -1291,10 +1299,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 66:
 YY_RULE_SETUP
-#line 136 "AnaliseLexica/LexMinionese.l"
+#line 145 "AnaliseLexica/LexMinionese.l"
 ECHO;
 	YY_BREAK
-#line 1298 "AnaliseLexica/lex.yy.c"
+#line 1306 "AnaliseLexica/lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -2270,7 +2278,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 136 "AnaliseLexica/LexMinionese.l"
+#line 145 "AnaliseLexica/LexMinionese.l"
 
 
 

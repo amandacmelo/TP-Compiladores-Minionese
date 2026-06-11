@@ -16,6 +16,17 @@
  *  - Aviso de variável usada sem ter sido inicializada
  *  - Verificação de tipo em atribuição a elemento de vetor
  *
+ * ALTERADO — Constant folding e propagação de valor da tabela:
+ *  - Regras aritméticas (expr OP expr) agora calculam o valor em tempo de
+ *    compilação quando ambos os operandos têm tem_valor=1, preenchendo
+ *    $$.v.ival / $$.v.dval e setando $$.tem_valor=1. Isso permite que
+ *    atribuir_se_concreto grave o resultado na tabela de símbolos.
+ *  - Regra unária (- e + expr) também faz folding quando o operando tem valor.
+ *  - Regra variable : TOK_ID agora lê o valor atual da tabela de símbolos
+ *    quando o símbolo está inicializado, propagando tem_valor=1. Isso estende
+ *    o folding para expressões que envolvem variáveis já conhecidas (ex: x+1
+ *    quando x foi declarado com literal).
+ *
  * CORREÇÕES APLICADAS:
  *  - Bug 1: elem_list acumula ValSem → tabela_atribuir_elemento_vetor por índice
  *  - Bug 2: TOK_LIT_NULL seta tem_valor=1; var_decl usa $4.tem_valor como guarda
@@ -1399,31 +1410,271 @@ foreach_stmt
         /* ── Operadores lógicos → TIPO_MOODI, sem valor concreto ── */
 expr
     
-    : expr TOK_OP_OR  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "||", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_AND expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "&&", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_IN  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "em", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | TOK_OP_NOT expr       { char *t = novo_temp(); emitir(IC_UNOP, t, $2.lugar, "!", ""); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    /* ── Operadores lógicos → TIPO_MOODI ── */
+    /* ALTERADO: folding lógico quando ambos os operandos têm tem_valor=1 */
+    : expr TOK_OP_OR expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "||", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding || */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival || $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_AND expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "&&", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding && */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival && $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_IN expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "em", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            $$.tem_valor = 0; $$.v.ival = 0; /* sem folding para 'em' (range) */
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | TOK_OP_NOT expr
+        {
+            char *t = novo_temp();
+            emitir(IC_UNOP, t, $2.lugar, "!", "");
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($2.tem_valor) { /* ALTERADO: folding ! */
+                $$.tem_valor = 1;
+                $$.v.ival = $2.v.ival ? 0 : 1;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
 
     /* ── Operadores relacionais → TIPO_MOODI ── */
-    | expr TOK_OP_EQ  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "==", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_NEQ expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "!=", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_GT  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, ">", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_LT  expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "<", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_GTE expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, ">=", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_LTE expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "<=", $3.lugar); $$.tipo = TIPO_MOODI; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    /* ALTERADO: folding relacional quando ambos os operandos têm tem_valor=1 */
+    | expr TOK_OP_EQ expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "==", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding == */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival == $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_NEQ expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "!=", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding != */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival != $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_GT expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, ">", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding > */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival > $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_LT expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "<", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding < */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival < $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_GTE expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, ">=", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding >= */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival >= $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_LTE expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "<=", $3.lugar);
+            $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding <= */
+                $$.tem_valor = 1;
+                $$.v.ival = ($1.v.ival <= $3.v.ival) ? 1 : 0;
+            } else { $$.tem_valor = 0; $$.v.ival = 0; }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
 
-    /* ── Operadores aritméticos → tipo dominante, sem valor concreto ── */
+    /* ── Operadores aritméticos → tipo dominante ── */
     /* Bug 4: tipo_dominante agora ignora TIPO_INVALIDO em vez de propagá-lo */
-    | expr TOK_OP_ADD expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "+", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_SUB expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "-", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_MUL expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "*", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_DIV expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "/", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_MOD expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "%", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | expr TOK_OP_POW expr  { char *t = novo_temp(); emitir(IC_BINOP, t, $1.lugar, "**", $3.lugar); $$.tipo = tipo_dominante($1.tipo,$3.tipo); $$.tem_valor=0; $$.tem_assign=0; $$.v.ival=0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    /* ALTERADO: constant folding — calcula em compile-time quando ambos têm tem_valor=1 */
+    | expr TOK_OP_ADD expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "+", $3.lugar);
+            $$.tipo = tipo_dominante($1.tipo, $3.tipo);
+            $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding + */
+                $$.tem_valor = 1;
+                if ($$.tipo == TIPO_WII || $$.tipo == TIPO_WIIII)
+                    $$.v.dval = $1.v.dval + $3.v.dval;
+                else
+                    $$.v.ival = $1.v.ival + $3.v.ival;
+                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival); /* atualiza nome do temp com valor */
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_SUB expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "-", $3.lugar);
+            $$.tipo = tipo_dominante($1.tipo, $3.tipo);
+            $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding - */
+                $$.tem_valor = 1;
+                if ($$.tipo == TIPO_WII || $$.tipo == TIPO_WIIII)
+                    $$.v.dval = $1.v.dval - $3.v.dval;
+                else
+                    $$.v.ival = $1.v.ival - $3.v.ival;
+                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_MUL expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "*", $3.lugar);
+            $$.tipo = tipo_dominante($1.tipo, $3.tipo);
+            $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding * */
+                $$.tem_valor = 1;
+                if ($$.tipo == TIPO_WII || $$.tipo == TIPO_WIIII)
+                    $$.v.dval = $1.v.dval * $3.v.dval;
+                else
+                    $$.v.ival = $1.v.ival * $3.v.ival;
+                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_DIV expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "/", $3.lugar);
+            $$.tipo = tipo_dominante($1.tipo, $3.tipo);
+            $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding / */
+                $$.tem_valor = 1;
+                if ($$.tipo == TIPO_WII || $$.tipo == TIPO_WIIII) {
+                    $$.v.dval = ($3.v.dval != 0.0) ? ($1.v.dval / $3.v.dval) : 0.0;
+                } else {
+                    $$.v.ival = ($3.v.ival != 0) ? ($1.v.ival / $3.v.ival) : 0;
+                }
+                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_MOD expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "%", $3.lugar);
+            $$.tipo = tipo_dominante($1.tipo, $3.tipo);
+            $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding % */
+                $$.tem_valor = 1;
+                $$.v.ival = ($3.v.ival != 0) ? ($1.v.ival % $3.v.ival) : 0;
+                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | expr TOK_OP_POW expr
+        {
+            char *t = novo_temp();
+            emitir(IC_BINOP, t, $1.lugar, "**", $3.lugar);
+            $$.tipo = tipo_dominante($1.tipo, $3.tipo);
+            $$.tem_assign = 0;
+            if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding ** */
+                $$.tem_valor = 1;
+                /* pow() inteiro simples por iteração para evitar #include <math.h> */
+                if ($$.tipo == TIPO_WII || $$.tipo == TIPO_WIIII) {
+                    double base = $1.v.dval, exp = $3.v.dval;
+                    double r = 1.0;
+                    long long ei = (long long)exp;
+                    for (long long i = 0; i < (ei < 0 ? -ei : ei); i++) r *= base;
+                    $$.v.dval = (ei < 0 && base != 0.0) ? (1.0 / r) : r;
+                } else {
+                    long long base = $1.v.ival, exp = $3.v.ival;
+                    long long r = 1;
+                    for (long long i = 0; i < (exp < 0 ? 0 : exp); i++) r *= base;
+                    $$.v.ival = r;
+                    snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
+                }
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
 
     /* ── Unários ── */
-    | TOK_OP_SUB expr %prec UMINUS { char *t = novo_temp(); emitir(IC_UNOP, t, $2.lugar, "-", ""); $$.tipo = $2.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
-    | TOK_OP_ADD expr %prec UPLUS  { char *t = novo_temp(); emitir(IC_UNOP, t, $2.lugar, "+", ""); $$.tipo = $2.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0; snprintf($$.lugar, LUGAR_MAX, "%s", t); }
+    /* ALTERADO: folding unário quando o operando tem valor */
+    | TOK_OP_SUB expr %prec UMINUS
+        {
+            char *t = novo_temp();
+            emitir(IC_UNOP, t, $2.lugar, "-", "");
+            $$.tipo = $2.tipo; $$.tem_assign = 0;
+            if ($2.tem_valor) { /* ALTERADO: folding unário - */
+                $$.tem_valor = 1;
+                if ($2.tipo == TIPO_WII || $2.tipo == TIPO_WIIII)
+                    $$.v.dval = -$2.v.dval;
+                else
+                    $$.v.ival = -$2.v.ival;
+                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
+    | TOK_OP_ADD expr %prec UPLUS
+        {
+            char *t = novo_temp();
+            emitir(IC_UNOP, t, $2.lugar, "+", "");
+            $$.tipo = $2.tipo; $$.tem_assign = 0;
+            if ($2.tem_valor) { /* ALTERADO: folding unário + (identidade) */
+                $$.tem_valor = 1;
+                $$.v = $2.v;
+                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
+            } else {
+                $$.tem_valor = 0; $$.v.ival = 0;
+            }
+            snprintf($$.lugar, LUGAR_MAX, "%s", t);
+        }
 
     /*
      * Bug 3: masmas/minusminus dentro de expressão (ex: "x muack y masmas")
@@ -1486,9 +1737,43 @@ variable
                 v->usado = 1;
                 $$.tipo = v->categoria;
             }
+            /* ALTERADO: propaga valor da tabela de símbolos quando disponível.
+             * Isso permite constant folding em expressões como "x + 1" quando
+             * x foi declarado e inicializado com um literal concreto.          */
             $$.tem_valor  = 0;
             $$.tem_assign = 0;
             $$.v.ival     = 0;
+            if (v && v->inicializado && v->dados.valor) {
+                switch (v->categoria) {
+                    case TIPO_STUART:
+                        $$.tem_valor = 1;
+                        $$.v.ival    = (long long)(*(int*)v->dados.valor);
+                        break;
+                    case TIPO_KEVIN:
+                        $$.tem_valor = 1;
+                        $$.v.ival    = *(long long*)v->dados.valor;
+                        break;
+                    case TIPO_BOB:
+                        $$.tem_valor = 1;
+                        $$.v.ival    = (long long)(*(short*)v->dados.valor);
+                        break;
+                    case TIPO_WII:
+                        $$.tem_valor = 1;
+                        $$.v.dval    = (double)(*(float*)v->dados.valor);
+                        break;
+                    case TIPO_WIIII:
+                        $$.tem_valor = 1;
+                        $$.v.dval    = *(double*)v->dados.valor;
+                        break;
+                    case TIPO_MOODI:
+                        $$.tem_valor = 1;
+                        $$.v.ival    = (long long)(*(char*)v->dados.valor);
+                        break;
+                    default:
+                        /* Tipos compostos (gelato, tropa, etc.) não propagam valor */
+                        break;
+                }
+            }
             snprintf($$.lugar, LUGAR_MAX, "%s", $1);
         }
     | TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE

@@ -124,7 +124,16 @@ WS      [ \t\r]+
 
 {FLOAT}             { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_FLOAT);  }
 {INT}               { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_INT);    }
-{STR}               { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_STRING); }
+{STR}  {
+    coluna += yyleng;
+    /* remove as aspas: copia yytext+1 com tamanho yyleng-2 */
+    char *s = malloc(yyleng - 1);
+    strncpy(s, yytext + 1, yyleng - 2);
+    s[yyleng - 2] = '\0';
+    yylval.str = s;
+    return emitir_token(TOK_LIT_STRING);
+}
+
 {ID}                { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_ID);         }
 
 .                   {
