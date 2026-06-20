@@ -1,0 +1,17 @@
+missao :)
+    plano secreto | Declaracao simples sem atribuicao |
+    para tu stuart x,
+
+    plano secreto | Declaracao com atribuicao: y = 5 |
+    para tu stuart y muack 5,
+
+    plano secreto | Promocao implicita: bob -> stuart: a = 2 |
+    para tu bob b muack 2,
+    para tu stuart a muack b,
+
+    plano secreto | Promocao implicita: stuart -> wiiii: j = 3 |
+    para tu wiiii j muack 3,
+
+    plano secreto | String com string: nome = "minion" |
+    para tu blablabla nome muack "minion",
+:(

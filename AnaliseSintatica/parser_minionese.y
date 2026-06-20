@@ -20,7 +20,7 @@
  *  - Regras aritméticas (expr OP expr) agora calculam o valor em tempo de
  *    compilação quando ambos os operandos têm tem_valor=1, preenchendo
  *    $$.v.ival / $$.v.dval e setando $$.tem_valor=1. Isso permite que
- *    atribuir_se_concreto grave o resultado na tabela de símbolos.
+ *    atribuir o resultado na tabela de símbolos.
  *  - Regra unária (- e + expr) também faz folding quando o operando tem valor.
  *  - Regra variable : TOK_ID agora lê o valor atual da tabela de símbolos
  *    quando o símbolo está inicializado, propagando tem_valor=1. Isso estende
@@ -283,15 +283,34 @@ static void aplicar_inc_dec(const char *nome, int delta, int linha) {
 
 /* ── Helpers semânticos ──────────────────────────────────────────────── */
 
+/* Retorna a "altura" do tipo na hierarquia de promoção numérica.
+ * Tipos maiores aceitam tipos menores (promoção implícita),
+ * mas tipos menores NÃO aceitam tipos maiores (sem truncamento implícito).
+ * Hierarquia: bob(0) < stuart(1) < kevin(2) < wii(3) < wiiii(4)
+ * Tipos não-numéricos retornam -1.
+ */
+static int nivel_numerico(CategoriaSimbolo t) {
+    switch (t) {
+        case TIPO_BOB:    return 0;
+        case TIPO_STUART: return 1;
+        case TIPO_KEVIN:  return 2;
+        case TIPO_WII:    return 3;
+        case TIPO_WIIII:  return 4;
+        default:          return -1;
+    }
+}
+
 static int tipos_compativeis(CategoriaSimbolo dest, CategoriaSimbolo src) {
-    if (src == TIPO_INVALIDO) return 1;
-    if (dest == src)          return 1;
-    int num_d = (dest == TIPO_STUART || dest == TIPO_KEVIN || dest == TIPO_BOB ||
-                 dest == TIPO_WII    || dest == TIPO_WIIII);
-    int num_s = (src  == TIPO_STUART || src  == TIPO_KEVIN || src  == TIPO_BOB ||
-                 src  == TIPO_WII    || src  == TIPO_WIIII);
-    if (num_d && num_s) return 1;
-    return 0;
+    if (src == TIPO_INVALIDO) return 1;  /* src desconhecido: não gera erro */
+    if (dest == src)          return 1;  /* mesmo tipo: sempre ok */
+
+    int nd = nivel_numerico(dest);
+    int ns = nivel_numerico(src);
+
+    /* Ambos numéricos: só aceita se src cabe em dest (promoção, não truncamento) */
+    if (nd >= 0 && ns >= 0) return ns <= nd;
+
+    return 0;  /* tipos de categorias diferentes: incompatível */
 }
 
 /*
@@ -530,16 +549,20 @@ var_decl
             } else {
                 if ($4.tem_assign) {
                     /* Verifica tipo apenas quando a expressão tem tipo concreto */
-                    if ($4.tipo != TIPO_INVALIDO && !tipos_compativeis($2, $4.tipo)) {
+                    int tipo_ok = ($4.tipo == TIPO_INVALIDO || tipos_compativeis($2, $4.tipo));
+                    if (!tipo_ok) {
                         registrar_erro(yylineno,
                             "variável '%s': tipo incompatível — declarada como '%s', "
                             "mas inicializada com '%s'",
                             $3, enum_para_tipo($2), enum_para_tipo($4.tipo));
                     }
                     /* Armazena valor literal se disponível (noo e exprs não armazenam) */
-                    if ($4.tem_valor)
-                        atribuir_se_concreto($3, $2, $4);
-                    emitir(IC_ASSIGN, $3, $4.lugar, "", "");
+                    /* Pula atribuição e TAC se tipos incompatíveis — evita segfault */
+                    if (tipo_ok) {
+                        if ($4.tem_valor)
+                            atribuir_se_concreto($3, $2, $4);
+                        emitir(IC_ASSIGN, $3, $4.lugar, "", "");
+                    }
                     Simbolo *s = tabela_buscar(escopo_atual, $3);
                     if (s) {
                         s->inicializado = 1;
@@ -1079,7 +1102,7 @@ stmt
                     "'%s' é constante e não pode ser incrementada", $1);
             } else {
                 aplicar_inc_dec($1, +1, yylineno);
-                emitir(IC_BINOP, $1, $1, "mas", "1");
+                emitir(IC_BINOP, $1, $1, "+", "1");
                 fprintf(stderr, "\033[0;35m Incremento: %s\033[0m\n", $1);
             }
         }
@@ -1093,7 +1116,7 @@ stmt
                     "'%s' é constante e não pode ser decrementada", $1);
             } else {
                 aplicar_inc_dec($1, -1, yylineno);
-                emitir(IC_BINOP, $1, $1, "minus", "1");
+                emitir(IC_BINOP, $1, $1, "-", "1");
                 fprintf(stderr, "\033[0;35m Decremento: %s\033[0m\n", $1);
             }
         }
@@ -1414,6 +1437,8 @@ expr
     /* ALTERADO: folding lógico quando ambos os operandos têm tem_valor=1 */
     : expr TOK_OP_OR expr
         {
+            if ($1.tipo != TIPO_MOODI || $3.tipo != TIPO_MOODI)
+                registrar_erro(yylineno, "operador 'silas' (or) exige operandos moodi");
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "||", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1425,6 +1450,8 @@ expr
         }
     | expr TOK_OP_AND expr
         {
+            if ($1.tipo != TIPO_MOODI || $3.tipo != TIPO_MOODI)
+                registrar_erro(yylineno, "operador 'et' (and) exige operandos moodi");
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "&&", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1444,6 +1471,8 @@ expr
         }
     | TOK_OP_NOT expr
         {
+            if ($2.tipo != TIPO_MOODI)
+                registrar_erro(yylineno, "operador 'tatata' (not) exige operando moodi");
             char *t = novo_temp();
             emitir(IC_UNOP, t, $2.lugar, "!", "");
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1458,6 +1487,10 @@ expr
     /* ALTERADO: folding relacional quando ambos os operandos têm tem_valor=1 */
     | expr TOK_OP_EQ expr
         {
+            if (!((nivel_numerico($1.tipo) >= 0 && nivel_numerico($3.tipo) >= 0)
+                  || ($1.tipo == $3.tipo && $1.tipo != TIPO_INVALIDO)))
+                registrar_erro(yylineno, "operador relacional entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "==", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1469,6 +1502,10 @@ expr
         }
     | expr TOK_OP_NEQ expr
         {
+            if (!((nivel_numerico($1.tipo) >= 0 && nivel_numerico($3.tipo) >= 0)
+                  || ($1.tipo == $3.tipo && $1.tipo != TIPO_INVALIDO)))
+                registrar_erro(yylineno, "operador relacional entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "!=", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1480,6 +1517,10 @@ expr
         }
     | expr TOK_OP_GT expr
         {
+            if (!((nivel_numerico($1.tipo) >= 0 && nivel_numerico($3.tipo) >= 0)
+                  || ($1.tipo == $3.tipo && $1.tipo != TIPO_INVALIDO)))
+                registrar_erro(yylineno, "operador relacional entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, ">", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1491,6 +1532,10 @@ expr
         }
     | expr TOK_OP_LT expr
         {
+            if (!((nivel_numerico($1.tipo) >= 0 && nivel_numerico($3.tipo) >= 0)
+                  || ($1.tipo == $3.tipo && $1.tipo != TIPO_INVALIDO)))
+                registrar_erro(yylineno, "operador relacional entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "<", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1502,6 +1547,10 @@ expr
         }
     | expr TOK_OP_GTE expr
         {
+            if (!((nivel_numerico($1.tipo) >= 0 && nivel_numerico($3.tipo) >= 0)
+                  || ($1.tipo == $3.tipo && $1.tipo != TIPO_INVALIDO)))
+                registrar_erro(yylineno, "operador relacional entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, ">=", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1513,6 +1562,10 @@ expr
         }
     | expr TOK_OP_LTE expr
         {
+            if (!((nivel_numerico($1.tipo) >= 0 && nivel_numerico($3.tipo) >= 0)
+                  || ($1.tipo == $3.tipo && $1.tipo != TIPO_INVALIDO)))
+                registrar_erro(yylineno, "operador relacional entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "<=", $3.lugar);
             $$.tipo = TIPO_MOODI; $$.tem_assign = 0;
@@ -1528,6 +1581,9 @@ expr
     /* ALTERADO: constant folding — calcula em compile-time quando ambos têm tem_valor=1 */
     | expr TOK_OP_ADD expr
         {
+            if (nivel_numerico($1.tipo) < 0 || nivel_numerico($3.tipo) < 0)
+                registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "+", $3.lugar);
             $$.tipo = tipo_dominante($1.tipo, $3.tipo);
@@ -1546,6 +1602,9 @@ expr
         }
     | expr TOK_OP_SUB expr
         {
+            if (nivel_numerico($1.tipo) < 0 || nivel_numerico($3.tipo) < 0)
+                registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "-", $3.lugar);
             $$.tipo = tipo_dominante($1.tipo, $3.tipo);
@@ -1564,6 +1623,9 @@ expr
         }
     | expr TOK_OP_MUL expr
         {
+            if (nivel_numerico($1.tipo) < 0 || nivel_numerico($3.tipo) < 0)
+                registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "*", $3.lugar);
             $$.tipo = tipo_dominante($1.tipo, $3.tipo);
@@ -1582,6 +1644,9 @@ expr
         }
     | expr TOK_OP_DIV expr
         {
+            if (nivel_numerico($1.tipo) < 0 || nivel_numerico($3.tipo) < 0)
+                registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "/", $3.lugar);
             $$.tipo = tipo_dominante($1.tipo, $3.tipo);
@@ -1601,6 +1666,9 @@ expr
         }
     | expr TOK_OP_MOD expr
         {
+            if (nivel_numerico($1.tipo) < 0 || nivel_numerico($3.tipo) < 0)
+                registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "%", $3.lugar);
             $$.tipo = tipo_dominante($1.tipo, $3.tipo);
@@ -1616,6 +1684,9 @@ expr
         }
     | expr TOK_OP_POW expr
         {
+            if (nivel_numerico($1.tipo) < 0 || nivel_numerico($3.tipo) < 0)
+                registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
+                    enum_para_tipo($1.tipo), enum_para_tipo($3.tipo));
             char *t = novo_temp();
             emitir(IC_BINOP, t, $1.lugar, "**", $3.lugar);
             $$.tipo = tipo_dominante($1.tipo, $3.tipo);

@@ -1,0 +1,23 @@
+missao :)
+    para tu stuart a muack 8,
+    para tu stuart b muack 4,
+    para tu blablabla texto muack "banana",
+
+    plano secreto | ERRO 1: operacao aritmetica com string |
+    para tu stuart r1 muack a mas texto,
+
+    plano secreto | ERRO 2: operacao relacional entre tipos incompativeis |
+    para tu moodi cmp1 muack a vector texto,
+
+    plano secreto | ERRO 3: operacao logica com inteiro (nao moodi) |
+    para tu moodi l1 muack a et b,
+
+    plano secreto | ERRO 4: negacao logica em inteiro |
+    para tu moodi l2 muack tatata a,
+
+    plano secreto | ERRO 5: incremento em string |
+    texto masmas,
+
+    plano secreto | ERRO 6: variavel nao declarada em expressao |
+    para tu stuart r2 muack a mas z,
+:(

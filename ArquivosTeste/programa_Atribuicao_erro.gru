@@ -1,0 +1,41 @@
+plano secreto |========== TESTE 1: Declaracao simples sem atribuicao ==========|
+plano secreto | Esperado: OK - variavel 'x' entra na tabela de simbolos sem valor |
+
+missao :)
+    para tu stuart x,
+
+    plano secreto |========== TESTE 2: Declaracao com atribuicao ==========|
+    plano secreto | Esperado: OK - variavel 'y' entra na tabela com valor 5 |
+    plano secreto | TAC esperado: y = 5 |
+
+    para tu stuart y muack 5,
+
+    plano secreto |========== TESTE 3: Uso de variavel nao declarada ==========|
+    plano secreto | Esperado: ERRO SEMANTICO - 'z' nao foi declarada |
+
+    para tu stuart w muack z,
+
+    plano secreto |========== TESTE 4: Redeclaracao na mesma escopo ==========|
+    plano secreto | Esperado: ERRO SEMANTICO - 'y' ja foi declarada neste escopo |
+
+    para tu stuart y muack 99,
+
+    plano secreto |========== TESTE 5: Atribuicao com tipo incompativel ==========|
+    plano secreto | Esperado: ERRO SEMANTICO ou WARNING - 'k' e stuart (int) mas recebe 3.14 (float) |
+
+    para tu stuart k muack 3.14,
+    para tu wiiii j muack 3,
+
+    plano secreto |========== TESTE 6: Atribuicao com strings ==========|
+    plano secreto | TESTE 1: string recebendo int - Esperado: ERRO SEMANTICO |
+    para tu blablabla s muack 42,
+
+    plano secreto | TESTE 2: int recebendo string - Esperado: ERRO SEMANTICO |
+    para tu stuart n muack "banana",
+
+    plano secreto | TESTE 3: string recebendo float - Esperado: ERRO SEMANTICO |
+    para tu blablabla t muack 3.14,
+
+    plano secreto | TESTE 4: string recebendo string - Esperado: OK |
+    para tu blablabla nome muack "minion",
+:(

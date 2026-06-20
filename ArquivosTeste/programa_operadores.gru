@@ -1,0 +1,42 @@
+missao :)
+    para tu stuart a muack 8,
+    para tu stuart b muack 4,
+
+    plano secreto |========== ARITMETICOS ==========|
+    para tu stuart r_soma   muack a mas b,
+    para tu stuart r_sub    muack a minus b,
+    para tu stuart r_mult   muack a moltiplicare b,
+    para tu stuart r_div    muack a paghahati b,
+    para tu stuart r_mod    muack a resto b,
+    para tu stuart r_pot    muack a potensering b,
+
+    plano secreto |========== CONSTANT FOLDING ==========|
+    para tu stuart cf_soma  muack 5 mas 3,
+    para tu stuart cf_sub   muack 10 minus 4,
+    para tu stuart cf_mult  muack 3 moltiplicare 7,
+    para tu stuart cf_div   muack 20 paghahati 4,
+    para tu stuart cf_mod   muack 10 resto 3,
+    para tu stuart cf_pot   muack 2 potensering 8,
+
+    plano secreto |========== EXPRESSOES COMPOSTAS ==========|
+    para tu stuart comp1 muack a mas b moltiplicare 2,
+    para tu stuart comp2 muack < a mas b > moltiplicare 2,
+
+    plano secreto |========== UNARIOS ==========|
+    a masmas,
+    b minusminus,
+
+    plano secreto |========== RELACIONAIS ==========|
+    para tu moodi cmp_gt  muack a vector b,
+    para tu moodi cmp_lt  muack a agnes b,
+    para tu moodi cmp_eq  muack a margo b,
+    para tu moodi cmp_neq muack a edith b,
+    para tu moodi cmp_gte muack a el macho b,
+    para tu moodi cmp_lte muack a fluffy b,
+
+    plano secreto |========== LOGICOS ==========|
+    para tu moodi l_e   muack bananana et bananana,
+    para tu moodi l_ou  muack bananana silas bananonina,
+    para tu moodi l_neg muack tatata bananonina,
+    para tu moodi l_comp muack < a vector b > et < a edith b >,
+:(
