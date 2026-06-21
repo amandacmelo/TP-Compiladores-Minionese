@@ -653,6 +653,13 @@ array_decl
                 for (int i = 0; i < n_elems_init && i < tam; i++) {
                     ValSem vs = elems_init[i];
                     if (!vs.tem_valor) continue;
+                    if (vs.tipo != TIPO_INVALIDO && !tipos_compativeis($2, vs.tipo)) {
+                        registrar_erro(yylineno,
+                            "vetor '%s': elemento %d tem tipo incompatível — "
+                            "esperado '%s', encontrado '%s'",
+                            $3, i, enum_para_tipo($2), enum_para_tipo(vs.tipo));
+                        continue; /* pula a atribuição para não corromper memória */
+                    }
 
                     void      *ptr = NULL;
                     int        vi;
@@ -1189,6 +1196,18 @@ assign_stmt
             } else if (v->categoria != TIPO_TROPA) {
                 registrar_erro(yylineno, "'%s' não é um vetor", $1);
             } else {
+               if ($3.tem_valor &&
+                    ($3.tipo == TIPO_STUART || $3.tipo == TIPO_KEVIN || $3.tipo == TIPO_BOB)) {
+                    if ($3.v.ival < 0) {
+                        registrar_erro(yylineno,
+                            "índice negativo em '%s[%lld]'",
+                            $1, $3.v.ival);
+                    } else if ($3.v.ival >= v->dados.tropa.tamanho) {
+                        registrar_erro(yylineno,
+                            "índice %lld fora dos limites em '%s[%d]'",
+                            $3.v.ival, $1, v->dados.tropa.tamanho);
+                    }
+                }
                 if ($6.tipo != TIPO_INVALIDO &&
                     !tipos_compativeis(v->dados.tropa.tipo_elemento, $6.tipo)) {
                     registrar_erro(yylineno,
@@ -1200,7 +1219,7 @@ assign_stmt
                 }
                 if ($3.tipo != TIPO_STUART && $3.tipo != TIPO_KEVIN &&
                     $3.tipo != TIPO_BOB   && $3.tipo != TIPO_INVALIDO) {
-                    registrar_aviso(yylineno,
+                    registrar_erro(yylineno,
                         "índice de '%s[...]' não é inteiro (é '%s')",
                         $1, enum_para_tipo($3.tipo));
                 }
@@ -1881,9 +1900,21 @@ variable
             } else {
                 if ($3.tipo != TIPO_STUART && $3.tipo != TIPO_KEVIN &&
                     $3.tipo != TIPO_BOB   && $3.tipo != TIPO_INVALIDO) {
-                    registrar_aviso(yylineno,
+                    registrar_erro(yylineno,
                         "índice de '%s[...]' não é inteiro (é '%s')",
                         $1, enum_para_tipo($3.tipo));
+                }
+                if ($3.tem_valor &&
+                    ($3.tipo == TIPO_STUART || $3.tipo == TIPO_KEVIN || $3.tipo == TIPO_BOB)) {
+                    if ($3.v.ival < 0) {
+                        registrar_erro(yylineno,
+                            "índice negativo em '%s[%lld]'",
+                            $1, $3.v.ival);
+                    } else if ($3.v.ival >= v->dados.tropa.tamanho) {
+                        registrar_erro(yylineno,
+                            "índice %lld fora dos limites em '%s[%d]'",
+                            $3.v.ival, $1, v->dados.tropa.tamanho);
+                    }
                 }
                 v->usado = 1;
                 $$.tipo = v->dados.tropa.tipo_elemento;
