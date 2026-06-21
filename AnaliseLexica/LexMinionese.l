@@ -20,9 +20,12 @@ static char *dup_lex(void) {
 }
 
 void erro_lexico(const char *lexema) {
+    char msg[256];
+    snprintf(msg, sizeof(msg), "simbolo nao reconhecido '%s'", lexema);
     fprintf(stderr,
-        "\033[1;31m[ERRO LEXICO] Linha %d, Coluna %d: simbolo nao reconhecido '%s'\033[0m\n",
-        yylineno, coluna, lexema);
+        "\033[1;31m[ERRO LEXICO] Linha %d, Coluna %d: %s\033[0m\n",
+        yylineno, coluna, msg);
+    registrar_erro_lexico(yylineno, msg);
 }
 %}
 
@@ -50,8 +53,11 @@ WS      [ \t\r]+
         else           coluna++;
     }
     if (c == '|') coluna++;
-    else fprintf(stderr,
-        "\033[1;31m[ERRO LEXICO] Linha %d: comentario nao fechado\033[0m\n", yylineno);
+    else {
+        fprintf(stderr,
+            "\033[1;31m[ERRO LEXICO] Linha %d: comentario nao fechado\033[0m\n", yylineno);
+        registrar_erro_lexico(yylineno, "comentario nao fechado");
+    }
 }
 
 "para tu"           { coluna += yyleng; return emitir_token(TOK_KW_DECL);     }

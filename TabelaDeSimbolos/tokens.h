@@ -45,4 +45,6 @@ static inline CategoriaSimbolo palavra_para_tipo(const char *lexema) {
     return TIPO_INVALIDO;
 }
 
+void registrar_erro_lexico(int linha, const char *msg);
+
 #endif /* TOKENS_H */

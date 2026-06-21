@@ -91,7 +91,7 @@ static int num_avisos = 0;
 
 /* ── Registro de erros / avisos para o resumo final ─────────────────── */
 #define MAX_ERROS 64
-typedef struct { int linha; char msg[256]; } EntradaErro;
+typedef struct { int linha; char tipo[16]; char msg[256]; } EntradaErro;
 static EntradaErro lista_erros [MAX_ERROS];
 
 typedef struct { int linha; char msg[256]; } EntradaAviso;
@@ -105,16 +105,26 @@ void yyerror(const char *msg) {
         yylineno, msg);
     if (num_erros < MAX_ERROS) {
         lista_erros[num_erros].linha = yylineno;
+        snprintf(lista_erros[num_erros].tipo, 16, "[Sintatico]");
         snprintf(lista_erros[num_erros].msg, 256, "%s", msg);
     }
     num_erros++;
 }
 
+void registrar_erro_lexico(int linha, const char *msg) {
+    if (num_erros < MAX_ERROS) {
+        snprintf(lista_erros[num_erros].tipo, 16, "[Lexico]");
+        snprintf(lista_erros[num_erros].msg, 256, "%s", msg);
+        lista_erros[num_erros].linha = linha;
+    }
+    num_erros++;
+}
 static void registrar_erro(int linha, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     if (num_erros < MAX_ERROS) {
         lista_erros[num_erros].linha = linha;
+        snprintf(lista_erros[num_erros].tipo, 16, "[Semantico]");
         vsnprintf(lista_erros[num_erros].msg, 256, fmt, ap);
     }
     va_end(ap);
@@ -337,7 +347,7 @@ static CategoriaSimbolo tipo_dominante(CategoriaSimbolo a, CategoriaSimbolo b) {
 static void verificar_condicao(CategoriaSimbolo t, int linha) {
     if (t == TIPO_INVALIDO) return;
     if (t != TIPO_MOODI) {
-        registrar_aviso(linha,
+        registrar_erro(linha,
             "condição é do tipo '%s'; esperado 'moodi' (booleano)",
             enum_para_tipo(t));
     }
@@ -1160,7 +1170,7 @@ break_stmt
     : TOK_KW_BREAK TOK_STMT_END
         {
             if (loop_depth == 0)
-                registrar_aviso(yylineno, "break (stopa) fora de loop");
+                registrar_erro(yylineno, "break (stopa) fora de loop");
             else
                 fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
         }
@@ -1424,7 +1434,7 @@ foreach_stmt
                 registrar_erro(yylineno,
                     "'%s' não declarado para foreach", $4);
             } else if (iter->categoria != TIPO_TROPA) {
-                registrar_aviso(yylineno,
+                registrar_erro(yylineno,
                     "'%s' não é vetor — foreach pode não funcionar", $4);
             } else {
                 iter->usado = 1;
@@ -1799,7 +1809,7 @@ expr
         {
             if ($1.tipo != TIPO_STUART && $1.tipo != TIPO_KEVIN &&
                 $1.tipo != TIPO_BOB   && $1.tipo != TIPO_WII   && $1.tipo != TIPO_WIIII) {
-                registrar_aviso(yylineno,
+                registrar_erro(yylineno,
                     "incremento (masmas) em variável não numérica ('%s')",
                     enum_para_tipo($1.tipo));
             }
@@ -1813,7 +1823,7 @@ expr
         {
             if ($1.tipo != TIPO_STUART && $1.tipo != TIPO_KEVIN &&
                 $1.tipo != TIPO_BOB   && $1.tipo != TIPO_WII   && $1.tipo != TIPO_WIIII) {
-                registrar_aviso(yylineno,
+                registrar_erro(yylineno,
                     "decremento (minusminus) em variável não numérica ('%s')",
                     enum_para_tipo($1.tipo));
             }
@@ -1844,7 +1854,7 @@ variable
                 $$.tipo = TIPO_INVALIDO;
             } else {
                 if (!v->inicializado && v->categoria != TIPO_FUNCAO) {
-                    registrar_aviso(yylineno,
+                    registrar_erro(yylineno,
                         "'%s' usada antes de ser inicializada", $1);
                 }
                 v->usado = 1;
@@ -2082,29 +2092,71 @@ int main(int argc, char **argv) {
     } else {
         fprintf(stderr,
             "\033[1;31m\n"
-            "╔═══════════════════════════════════════════════════════════════════════════════════╗\n"
-            "║   Análise concluída com %-2d erro(s).                                               ║\n"
-            "╠═══════════════════════════════════════════════════════════════════════════════════╣\n",
+            "╔════════════════════════════════════════════════════════════════════════════════╗\n"
+            "║   Análise concluída com %-2d erro(s).                                            ║\n"
+            "╠════════════════════════════════════════════════════════════════════════════════╣\n",
             num_erros);
         int lim = num_erros < MAX_ERROS ? num_erros : MAX_ERROS;
         for (int e = 0; e < lim; e++) {
             const char *msg = lista_erros[e].msg;
-            int bytes = (int)strlen(msg);
-            int colunas = 0;
-            for (int i = 0; msg[i]; ) {
-                unsigned char c = msg[i];
-                if      (c < 0x80) { i += 1; }
-                else if (c < 0xE0) { i += 2; }
-                else if (c < 0xF0) { i += 3; }
-                else               { i += 4; }
-                colunas++;
+            int len = (int)strlen(msg);
+            int offset = 0;
+            int primeira = 1;
+            while (offset < len || primeira) {
+                int MAX_COL = primeira ? 45 : 78;
+                char chunk[256] = "";
+                int chunk_cols = 0;
+                int chunk_bytes = 0;
+                int i = offset;
+                int last_space_i = offset;
+                int last_space_bytes = 0;
+                int last_space_cols = 0;
+                while (i < len && chunk_cols < MAX_COL) {
+                    unsigned char c = msg[i];
+                    int sz = (c < 0x80) ? 1 : (c < 0xE0) ? 2 : (c < 0xF0) ? 3 : 4;
+                    if (chunk_cols + 1 > MAX_COL) break;
+                    if (c == ' ') {
+                        last_space_i = i + sz;
+                        last_space_bytes = chunk_bytes + sz;
+                        last_space_cols = chunk_cols + 1;
+                    }
+                    memcpy(chunk + chunk_bytes, msg + i, sz);
+                    chunk_bytes += sz;
+                    chunk_cols++;
+                    i += sz;
+                }
+                if (i < len && last_space_i > offset) {
+                    i = last_space_i;
+                    chunk_bytes = last_space_bytes;
+                    chunk_cols = last_space_cols;
+                }
+                chunk[chunk_bytes] = '\0';
+                if (primeira) {
+                    int padding = 45 + (chunk_bytes - chunk_cols);
+                    fprintf(stderr, "║  Erro %2d %-11s → linha %3d: %-*s║\n",
+                            e + 1, lista_erros[e].tipo,
+                            lista_erros[e].linha, padding, chunk);
+                    primeira = 0;
+                } else {
+                    int cbytes = (int)strlen(chunk);
+                    int ccols = 0;
+                    for (int ci = 0; chunk[ci]; ) {
+                        unsigned char cc = chunk[ci];
+                        if      (cc < 0x80) { ci += 1; }
+                        else if (cc < 0xE0) { ci += 2; }
+                        else if (cc < 0xF0) { ci += 3; }
+                        else                { ci += 4; }
+                        ccols++;
+                    }
+                    int cont_padding = 78 + (cbytes - ccols);
+                    fprintf(stderr, "║  %-*s║\n", cont_padding, chunk);
+                }
+                offset = i;
+                if (offset >= len) break;
             }
-            int padding = 50 + (bytes - colunas);
-            fprintf(stderr, "║  Erro %2d → Próximo à linha %3d: %-*s║\n",
-                    e + 1, lista_erros[e].linha, padding, msg);
         }
         fprintf(stderr,
-            "╚═══════════════════════════════════════════════════════════════════════════════════╝\n"
+            "╚════════════════════════════════════════════════════════════════════════════════╝\n"
             "\033[0m");
     }
 
