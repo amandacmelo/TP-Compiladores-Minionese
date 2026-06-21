@@ -1,62 +1,4 @@
 %{
-/*
- * parser_minionese.y — Analisador Sintático + Semântico da Linguagem Minionese
- *
- * Análise semântica implementada:
- *  - Propagação de tipo E VALOR em todas as expressões
- *  - tabela_atribuir chamado para literais concretos em var_decl e const_decl
- *  - Verificação de compatibilidade de tipos em atribuições e inicializações
- *  - Verificação de tipo da condição em if/elif/while (deve ser moodi)
- *  - Registro de campos de struct (gelato) na tabela de símbolos
- *  - Registro de valores de enum (HanaDulSae) na tabela de símbolos
- *  - Registro de parâmetros vinculados à entrada da função no escopo pai
- *  - Verificação de aridade em chamadas de função
- *  - Verificação de tipo de retorno contra o tipo declarado da função
- *  - Aviso de variável declarada mas nunca usada (ao fechar cada escopo)
- *  - Aviso de variável usada sem ter sido inicializada
- *  - Verificação de tipo em atribuição a elemento de vetor
- *
- * ALTERADO — Constant folding e propagação de valor da tabela:
- *  - Regras aritméticas (expr OP expr) agora calculam o valor em tempo de
- *    compilação quando ambos os operandos têm tem_valor=1, preenchendo
- *    $$.v.ival / $$.v.dval e setando $$.tem_valor=1. Isso permite que
- *    atribuir o resultado na tabela de símbolos.
- *  - Regra unária (- e + expr) também faz folding quando o operando tem valor.
- *  - Regra variable : TOK_ID agora lê o valor atual da tabela de símbolos
- *    quando o símbolo está inicializado, propagando tem_valor=1. Isso estende
- *    o folding para expressões que envolvem variáveis já conhecidas (ex: x+1
- *    quando x foi declarado com literal).
- *
- * CORREÇÕES APLICADAS:
- *  - Bug 1: elem_list acumula ValSem → tabela_atribuir_elemento_vetor por índice
- *  - Bug 2: TOK_LIT_NULL seta tem_valor=1; var_decl usa $4.tem_valor como guarda
- *           (cobre "muack noo" sem falso "nao inicializado")
- *  - Bug 3: stmt TOK_ID masmas/minusminus lê e atualiza valor numérico na tabela
- *  - Bug 4: tipo_dominante com TIPO_INVALIDO retorna o tipo válido (não INVALIDO)
- *           para expressões como "pontos vector MAX" → resultado tipado corretamente
- *  - Bug 5: var_decl marcava inicializado=0 quando "muack <expr-não-literal>"
- *           (ex: "muack pontos vector MAX") porque tem_valor=0 para expressões
- *           compostas. Corrigido com o campo tem_assign em ValSem_s:
- *             · tem_assign=1  → houve cláusula "muack", independente do valor
- *             · tem_valor=1   → valor literal disponível para gravar na tabela
- *           var_init_opt seta tem_assign=1 sempre que há "muack EXPR".
- *           var_decl usa tem_assign para marcar inicializado=1 e
- *           tem_valor para decidir se chama atribuir_se_concreto.
- *
- *           ATENÇÃO: o campo tem_assign deve ser adicionado em valsem.h:
- *             typedef struct ValSem_s {
- *                 CategoriaSimbolo tipo;
- *                 int tem_valor;   // valor literal disponível
- *                 int tem_assign;  // houve cláusula "muack" (mesmo sem literal)
- *                 union { long long ival; double dval; char *sval; } v;
- *             } ValSem;
- *
- * CORREÇÃO DE COMPILAÇÃO:
- *  - struct ValSem_s movida para valsem.h (incluído antes do .tab.h)
- *    para que o campo "val" do %union não seja tipo incompleto quando
- *    o lexer incluir parser_minionese.tab.h.
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -222,11 +164,7 @@ static int       n_campos_temp = 0;
 
 static int num_args_atual = 0;
 static char *func_chamada_atual = NULL;
-/*
- * Bug 1 — buffer para inicialização de vetores (elem_list).
- * Acumula os ValSem dos elementos entre | e | e aplica via
- * tabela_atribuir_elemento_vetor ao fechar a regra array_decl.
- */
+
 #define MAX_ELEM_INIT 256
 static ValSem elems_init[MAX_ELEM_INIT];
 static int    n_elems_init = 0;
@@ -283,11 +221,6 @@ static void atribuir_se_concreto(const char *nome,
     }
 }
 
-/*
- * Bug 3 — helper para incrementar/decrementar variável numérica na tabela.
- * Lê o ponteiro de valor do símbolo e ajusta in-place.
- * delta = +1 para masmas, -1 para minusminus.
- */
 static void aplicar_inc_dec(const char *nome, int delta, int linha) {
     Simbolo *v = tabela_buscar_hierarquica(escopo_atual, nome);
     if (!v) {
@@ -347,16 +280,7 @@ static int tipos_compativeis(CategoriaSimbolo dest, CategoriaSimbolo src) {
     return 0;  /* tipos de categorias diferentes: incompatível */
 }
 
-/*
- * Bug 4 — tipo_dominante corrigido:
- * Quando um dos operandos é TIPO_INVALIDO (variável de tipo não resolvido
- * ou expressão de runtime), retorna o tipo do outro operando em vez de
- * propagar TIPO_INVALIDO pela cadeia toda.
- * Isso permite que "pontos vector MAX" resulte em TIPO_MOODI (correto)
- * em vez de TIPO_INVALIDO.
- */
 static CategoriaSimbolo tipo_dominante(CategoriaSimbolo a, CategoriaSimbolo b) {
-    /* Bug 4: propaga o tipo válido se apenas um lado é inválido */
     if (a == TIPO_INVALIDO) return b;
     if (b == TIPO_INVALIDO) return a;
 
@@ -560,21 +484,6 @@ decl_stmt
     ;
 
 /* ── para tu TYPE ID [ muack EXPR ] ─────────────────────────────────── */
-/*
- * Bug 2 (corrigido):
- * A guarda mudou de "$4.tipo != TIPO_INVALIDO" para "$4.tem_valor".
- * Isso cobre tanto literais normais quanto "noo" (que tem tem_valor=1
- * mas tipo=TIPO_INVALIDO). Assim "muack noo" marca inicializado=1.
- *
- * Bug 5 (corrigido):
- * A guarda de inicializado=1 agora usa "$4.tem_assign" (houve cláusula
- * "muack"?) em vez de "$4.tem_valor" (o valor é literal?).
- * Isso garante que "muack <expr-composta>" (ex: "muack pontos vector MAX")
- * marca inicializado=1 mesmo quando tem_valor=0.
- * atribuir_se_concreto continua guardada por tem_valor — só grava o valor
- * na tabela quando há literal disponível, o que é o comportamento correto
- * (o valor de runtime será calculado na fase de geração de código).
- */
 var_decl
     : TOK_KW_DECL type TOK_ID var_init_opt
         {
@@ -639,13 +548,13 @@ var_init_opt
         {
             $$.tipo       = TIPO_INVALIDO;
             $$.tem_valor  = 0;
-            $$.tem_assign = 0;   /* Bug 5: sem "muack" → não há atribuição */
+            $$.tem_assign = 0;  
             $$.v.ival     = 0;
         }
     | TOK_KW_ASSIGN expr
         {
             $$ = $2;
-            $$.tem_assign = 1;   /* Bug 5: houve "muack EXPR", mesmo sem literal */
+            $$.tem_assign = 1;  
         }
     ;
 
@@ -676,12 +585,6 @@ const_decl
     ;
 
 /* ── tropa TYPE ID[INT] [ muack |EXPR {& EXPR}| ] ───────────────────── */
-/*
- * Bug 1 (corrigido):
- * A mid-rule action "{ n_elems_init = 0; }" zera o buffer antes de
- * elem_list começar a acumular. Após fechar o |, percorre elems_init
- * e chama tabela_atribuir_elemento_vetor para cada índice com valor.
- */
 array_decl
     : TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
         {
@@ -699,14 +602,13 @@ array_decl
         }
     | TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
         TOK_KW_ASSIGN
-        { n_elems_init = 0; }   /* Bug 1: zera buffer antes de ler os elementos */
+        { n_elems_init = 0; }
       TOK_PIPE elem_list TOK_PIPE
         {
             int tam = atoi($5);
             if (tabela_declarar(escopo_atual, $3, TIPO_TROPA, yylineno) == 0) {
                 tabela_inicializar_vetor(escopo_atual, $3, tam, $2, yylineno);
 
-                /* Bug 1: atribui cada elemento coletado pelo tipo correto */
                 for (int i = 0; i < n_elems_init && i < tam; i++) {
                     ValSem vs = elems_init[i];
                     if (!vs.tem_valor) continue;
@@ -761,12 +663,6 @@ array_decl
             n_elems_init = 0;   /* limpa para próximo uso */
         }
     ;
-
-/*
- * Bug 1: elem_list acumula cada ValSem no buffer elems_init.
- * A mid-rule action na segunda alternativa de array_decl garante que
- * n_elems_init = 0 antes de elem_list começar a executar.
- */
 elem_list
     : expr
         {
@@ -1219,12 +1115,7 @@ stmt
     | for_stmt
     | foreach_stmt
     | return_opt
-    /*
-     * Bug 3 (corrigido): regras dedicadas para "ID masmas ," e "ID minusminus ,"
-     * como statements. Têm precedência sobre "expr TOK_STMT_END" via ordem de
-     * alternativas, evitando o problema de variable retornar apenas <cat> sem nome.
-     * Chamam aplicar_inc_dec() que lê e atualiza o valor numérico na tabela.
-     */
+    
     | TOK_ID TOK_OP_INC TOK_STMT_END
         {
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, $1);
@@ -1562,19 +1453,6 @@ foreach_stmt
    EXPRESSÕES — com propagação de tipo E valor
    ══════════════════════════════════════════════════════════════════════ */
 
-/*
- * expr retorna ValSem (campo <val> do union).
- * - Literais: tem_valor=1, v preenchido com o valor concreto.
- * - Operações compostas, variáveis, chamadas: tem_valor=0.
- * - variable e func_call_expr retornam <cat>; são elevados para
- *   ValSem nas produções abaixo.
- *
- * Bug 4: operadores relacionais usam tipo_dominante corrigido, de modo
- * que "pontos vector MAX" propaga TIPO_MOODI corretamente mesmo quando
- * um dos operandos vem de variável (TIPO_STUART resolvido via tabela).
- * Operadores lógicos/relacionais sempre resultam TIPO_MOODI — correto.
- */
-
         /* ── Operadores lógicos → TIPO_MOODI, sem valor concreto ── */
 expr
     
@@ -1629,7 +1507,6 @@ expr
         }
 
     /* ── Operadores relacionais → TIPO_MOODI ── */
-    /* ALTERADO: folding relacional quando ambos os operandos têm tem_valor=1 */
     | expr TOK_OP_EQ expr
         {
             if (!((nivel_numerico($1.tipo) >= 0 && nivel_numerico($3.tipo) >= 0)
@@ -1720,10 +1597,6 @@ expr
             } else { $$.tem_valor = 0; $$.v.ival = 0; }
             snprintf($$.lugar, LUGAR_MAX, "%s", t);
         }
-
-    /* ── Operadores aritméticos → tipo dominante ── */
-    /* Bug 4: tipo_dominante agora ignora TIPO_INVALIDO em vez de propagá-lo */
-    /* ALTERADO: constant folding — calcula em compile-time quando ambos têm tem_valor=1 */
     | expr TOK_OP_ADD expr
         {
             if (nivel_numerico($1.tipo) < 0 || nivel_numerico($3.tipo) < 0)
@@ -1908,12 +1781,6 @@ expr
             snprintf($$.lugar, LUGAR_MAX, "%s", t);
         }
 
-    /*
-     * Bug 3: masmas/minusminus dentro de expressão (ex: "x muack y masmas")
-     * continuam aqui para cobrir uso em contexto de expr.
-     * Para uso como statement standalone ("pontos masmas,") a regra
-     * dedicada em stmt tem prioridade e chama aplicar_inc_dec().
-     */
     | variable TOK_OP_INC
         {
             if ($1.tipo != TIPO_STUART && $1.tipo != TIPO_KEVIN &&
@@ -2153,17 +2020,11 @@ literal
             $$.v.ival     = 0;
             snprintf($$.lugar, LUGAR_MAX, "%s", "0");
         }
-    /*
-     * Bug 2 (corrigido): noo agora tem tem_valor=1 para que var_decl
-     * detecte que houve uma cláusula "muack noo" e marque
-     * inicializado=1 e nulo=1 no símbolo. tipo=TIPO_INVALIDO é mantido
-     * pois noo não tem tipo concreto — atribuir_se_concreto ignora
-     * TIPO_INVALIDO e não tenta gravar nada na tabela.
-     */
+    
     | TOK_LIT_NULL
         {
-            $$.tipo       = TIPO_INVALIDO; /* sem tipo concreto */
-            $$.tem_valor  = 1;             /* Bug 2: sinaliza que houve atribuição */
+            $$.tipo       = TIPO_INVALIDO; 
+            $$.tem_valor  = 1;            
             $$.tem_assign = 0;
             $$.v.ival     = 0;
             snprintf($$.lugar, LUGAR_MAX, "%s", "noo");
