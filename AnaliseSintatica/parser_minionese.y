@@ -187,7 +187,7 @@ static CampoTemp campos_temp[MAX_CAMPOS_STRUCT];
 static int       n_campos_temp = 0;
 
 static int num_args_atual = 0;
-
+static char *func_chamada_atual = NULL;
 /*
  * Bug 1 — buffer para inicialização de vetores (elem_list).
  * Acumula os ValSem dos elementos entre | e | e aplica via
@@ -999,7 +999,10 @@ param
 /* ── !VAMOS! ID BORA | ARGS | ───────────────────────────────────────── */
 func_call_expr
     : TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE
-        { num_args_atual = 0; }
+        { 
+            num_args_atual = 0;
+            func_chamada_atual = $2;
+        }
       args TOK_PIPE
         {
             Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
@@ -1032,7 +1035,8 @@ func_call_expr
             $$.tem_assign = 0;
             $$.v.ival     = 0;
             snprintf($$.lugar, LUGAR_MAX, "%s", t);
-            num_args_atual = 0;
+            num_args_atual    = 0;
+            func_chamada_atual = NULL;
         }
     ;
 
@@ -1049,11 +1053,29 @@ arg_list
 arg
     : expr
         {
+            if (func_chamada_atual) {
+                Simbolo *f = tabela_buscar_hierarquica(escopo_atual, func_chamada_atual);
+                if (f && f->categoria == TIPO_FUNCAO &&
+                    num_args_atual < f->dados.func.n_params) {
+                    /* percorre a lista encadeada até o índice correto */
+                    Simbolo *p = f->dados.func.params;
+                    for (int i = 0; i < num_args_atual && p != NULL; i++)
+                        p = p->proximo;
+                    if (p && $1.tipo != TIPO_INVALIDO &&
+                        !tipos_compativeis(p->categoria, $1.tipo)) {
+                        registrar_erro(yylineno,
+                            "argumento %d de '%s': esperado '%s', recebido '%s'",
+                            num_args_atual + 1,
+                            func_chamada_atual,
+                            enum_para_tipo(p->categoria),
+                            enum_para_tipo($1.tipo));
+                    }
+                }
+            }
             emitir(IC_PARAM, "", $1.lugar, "", "");
             num_args_atual++;
         }
     ;
-
 /* ══════════════════════════════════════════════════════════════════════
    MAIN
    ══════════════════════════════════════════════════════════════════════ */
