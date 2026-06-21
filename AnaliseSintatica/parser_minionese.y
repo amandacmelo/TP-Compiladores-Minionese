@@ -91,7 +91,7 @@ static int num_avisos = 0;
 
 /* ── Registro de erros / avisos para o resumo final ─────────────────── */
 #define MAX_ERROS 64
-typedef struct { int linha; char msg[256]; } EntradaErro;
+typedef struct { int linha; char tipo[16]; char msg[256]; } EntradaErro;
 static EntradaErro lista_erros [MAX_ERROS];
 
 typedef struct { int linha; char msg[256]; } EntradaAviso;
@@ -105,16 +105,26 @@ void yyerror(const char *msg) {
         yylineno, msg);
     if (num_erros < MAX_ERROS) {
         lista_erros[num_erros].linha = yylineno;
+        snprintf(lista_erros[num_erros].tipo, 16, "[Sintatico]");
         snprintf(lista_erros[num_erros].msg, 256, "%s", msg);
     }
     num_erros++;
 }
 
+void registrar_erro_lexico(int linha, const char *msg) {
+    if (num_erros < MAX_ERROS) {
+        snprintf(lista_erros[num_erros].tipo, 16, "[Lexico]");
+        snprintf(lista_erros[num_erros].msg, 256, "%s", msg);
+        lista_erros[num_erros].linha = linha;
+    }
+    num_erros++;
+}
 static void registrar_erro(int linha, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     if (num_erros < MAX_ERROS) {
         lista_erros[num_erros].linha = linha;
+        snprintf(lista_erros[num_erros].tipo, 16, "[Semantico]");
         vsnprintf(lista_erros[num_erros].msg, 256, fmt, ap);
     }
     va_end(ap);
@@ -187,7 +197,7 @@ static CampoTemp campos_temp[MAX_CAMPOS_STRUCT];
 static int       n_campos_temp = 0;
 
 static int num_args_atual = 0;
-
+static char *func_chamada_atual = NULL;
 /*
  * Bug 1 — buffer para inicialização de vetores (elem_list).
  * Acumula os ValSem dos elementos entre | e | e aplica via
@@ -653,6 +663,13 @@ array_decl
                 for (int i = 0; i < n_elems_init && i < tam; i++) {
                     ValSem vs = elems_init[i];
                     if (!vs.tem_valor) continue;
+                    if (vs.tipo != TIPO_INVALIDO && !tipos_compativeis($2, vs.tipo)) {
+                        registrar_erro(yylineno,
+                            "vetor '%s': elemento %d tem tipo incompatível — "
+                            "esperado '%s', encontrado '%s'",
+                            $3, i, enum_para_tipo($2), enum_para_tipo(vs.tipo));
+                        continue; /* pula a atribuição para não corromper memória */
+                    }
 
                     void      *ptr = NULL;
                     int        vi;
@@ -907,7 +924,7 @@ func_decl
             criar_novo_escopo();
         }
       TOK_KW_PARAM params
-      TOK_BLOCK_OPEN stmts return_opt TOK_BLOCK_CLOSE
+      TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
         {
             fprintf(stderr, "\033[1;36m Função '%s' processada\033[0m\n",
                     func_corrente ? func_corrente : "?");
@@ -1011,7 +1028,10 @@ param
 /* ── !VAMOS! ID BORA | ARGS | ───────────────────────────────────────── */
 func_call_expr
     : TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE
-        { num_args_atual = 0; }
+        { 
+            num_args_atual = 0;
+            func_chamada_atual = $2;
+        }
       args TOK_PIPE
         {
             Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
@@ -1044,7 +1064,8 @@ func_call_expr
             $$.tem_assign = 0;
             $$.v.ival     = 0;
             snprintf($$.lugar, LUGAR_MAX, "%s", t);
-            num_args_atual = 0;
+            num_args_atual    = 0;
+            func_chamada_atual = NULL;
         }
     ;
 
@@ -1061,11 +1082,29 @@ arg_list
 arg
     : expr
         {
+            if (func_chamada_atual) {
+                Simbolo *f = tabela_buscar_hierarquica(escopo_atual, func_chamada_atual);
+                if (f && f->categoria == TIPO_FUNCAO &&
+                    num_args_atual < f->dados.func.n_params) {
+                    /* percorre a lista encadeada até o índice correto */
+                    Simbolo *p = f->dados.func.params;
+                    for (int i = 0; i < num_args_atual && p != NULL; i++)
+                        p = p->proximo;
+                    if (p && $1.tipo != TIPO_INVALIDO &&
+                        !tipos_compativeis(p->categoria, $1.tipo)) {
+                        registrar_erro(yylineno,
+                            "argumento %d de '%s': esperado '%s', recebido '%s'",
+                            num_args_atual + 1,
+                            func_chamada_atual,
+                            enum_para_tipo(p->categoria),
+                            enum_para_tipo($1.tipo));
+                    }
+                }
+            }
             emitir(IC_PARAM, "", $1.lugar, "", "");
             num_args_atual++;
         }
     ;
-
 /* ══════════════════════════════════════════════════════════════════════
    MAIN
    ══════════════════════════════════════════════════════════════════════ */
@@ -1098,6 +1137,7 @@ stmt
     | while_stmt
     | for_stmt
     | foreach_stmt
+    | return_opt
     /*
      * Bug 3 (corrigido): regras dedicadas para "ID masmas ," e "ID minusminus ,"
      * como statements. Têm precedência sobre "expr TOK_STMT_END" via ordem de
@@ -1179,6 +1219,18 @@ assign_stmt
             } else if (v->categoria != TIPO_TROPA) {
                 registrar_erro(yylineno, "'%s' não é um vetor", $1);
             } else {
+               if ($3.tem_valor &&
+                    ($3.tipo == TIPO_STUART || $3.tipo == TIPO_KEVIN || $3.tipo == TIPO_BOB)) {
+                    if ($3.v.ival < 0) {
+                        registrar_erro(yylineno,
+                            "índice negativo em '%s[%lld]'",
+                            $1, $3.v.ival);
+                    } else if ($3.v.ival >= v->dados.tropa.tamanho) {
+                        registrar_erro(yylineno,
+                            "índice %lld fora dos limites em '%s[%d]'",
+                            $3.v.ival, $1, v->dados.tropa.tamanho);
+                    }
+                }
                 if ($6.tipo != TIPO_INVALIDO &&
                     !tipos_compativeis(v->dados.tropa.tipo_elemento, $6.tipo)) {
                     registrar_erro(yylineno,
@@ -1190,7 +1242,7 @@ assign_stmt
                 }
                 if ($3.tipo != TIPO_STUART && $3.tipo != TIPO_KEVIN &&
                     $3.tipo != TIPO_BOB   && $3.tipo != TIPO_INVALIDO) {
-                    registrar_aviso(yylineno,
+                    registrar_erro(yylineno,
                         "índice de '%s[...]' não é inteiro (é '%s')",
                         $1, enum_para_tipo($3.tipo));
                 }
@@ -1769,7 +1821,7 @@ expr
         {
             if ($1.tipo != TIPO_STUART && $1.tipo != TIPO_KEVIN &&
                 $1.tipo != TIPO_BOB   && $1.tipo != TIPO_WII   && $1.tipo != TIPO_WIIII) {
-                registrar_aviso(yylineno,
+                registrar_erro(yylineno,
                     "incremento (masmas) em variável não numérica ('%s')",
                     enum_para_tipo($1.tipo));
             }
@@ -1783,7 +1835,7 @@ expr
         {
             if ($1.tipo != TIPO_STUART && $1.tipo != TIPO_KEVIN &&
                 $1.tipo != TIPO_BOB   && $1.tipo != TIPO_WII   && $1.tipo != TIPO_WIIII) {
-                registrar_aviso(yylineno,
+                registrar_erro(yylineno,
                     "decremento (minusminus) em variável não numérica ('%s')",
                     enum_para_tipo($1.tipo));
             }
@@ -1814,7 +1866,7 @@ variable
                 $$.tipo = TIPO_INVALIDO;
             } else {
                 if (!v->inicializado && v->categoria != TIPO_FUNCAO) {
-                    registrar_aviso(yylineno,
+                    registrar_erro(yylineno,
                         "'%s' usada antes de ser inicializada", $1);
                 }
                 v->usado = 1;
@@ -1871,9 +1923,21 @@ variable
             } else {
                 if ($3.tipo != TIPO_STUART && $3.tipo != TIPO_KEVIN &&
                     $3.tipo != TIPO_BOB   && $3.tipo != TIPO_INVALIDO) {
-                    registrar_aviso(yylineno,
+                    registrar_erro(yylineno,
                         "índice de '%s[...]' não é inteiro (é '%s')",
                         $1, enum_para_tipo($3.tipo));
+                }
+                if ($3.tem_valor &&
+                    ($3.tipo == TIPO_STUART || $3.tipo == TIPO_KEVIN || $3.tipo == TIPO_BOB)) {
+                    if ($3.v.ival < 0) {
+                        registrar_erro(yylineno,
+                            "índice negativo em '%s[%lld]'",
+                            $1, $3.v.ival);
+                    } else if ($3.v.ival >= v->dados.tropa.tamanho) {
+                        registrar_erro(yylineno,
+                            "índice %lld fora dos limites em '%s[%d]'",
+                            $3.v.ival, $1, v->dados.tropa.tamanho);
+                    }
                 }
                 v->usado = 1;
                 $$.tipo = v->dados.tropa.tipo_elemento;
@@ -2040,29 +2104,71 @@ int main(int argc, char **argv) {
     } else {
         fprintf(stderr,
             "\033[1;31m\n"
-            "╔═══════════════════════════════════════════════════════════════════════════════════╗\n"
-            "║   Análise concluída com %-2d erro(s).                                               ║\n"
-            "╠═══════════════════════════════════════════════════════════════════════════════════╣\n",
+            "╔════════════════════════════════════════════════════════════════════════════════╗\n"
+            "║   Análise concluída com %-2d erro(s).                                            ║\n"
+            "╠════════════════════════════════════════════════════════════════════════════════╣\n",
             num_erros);
         int lim = num_erros < MAX_ERROS ? num_erros : MAX_ERROS;
         for (int e = 0; e < lim; e++) {
             const char *msg = lista_erros[e].msg;
-            int bytes = (int)strlen(msg);
-            int colunas = 0;
-            for (int i = 0; msg[i]; ) {
-                unsigned char c = msg[i];
-                if      (c < 0x80) { i += 1; }
-                else if (c < 0xE0) { i += 2; }
-                else if (c < 0xF0) { i += 3; }
-                else               { i += 4; }
-                colunas++;
+            int len = (int)strlen(msg);
+            int offset = 0;
+            int primeira = 1;
+            while (offset < len || primeira) {
+                int MAX_COL = primeira ? 45 : 78;
+                char chunk[256] = "";
+                int chunk_cols = 0;
+                int chunk_bytes = 0;
+                int i = offset;
+                int last_space_i = offset;
+                int last_space_bytes = 0;
+                int last_space_cols = 0;
+                while (i < len && chunk_cols < MAX_COL) {
+                    unsigned char c = msg[i];
+                    int sz = (c < 0x80) ? 1 : (c < 0xE0) ? 2 : (c < 0xF0) ? 3 : 4;
+                    if (chunk_cols + 1 > MAX_COL) break;
+                    if (c == ' ') {
+                        last_space_i = i + sz;
+                        last_space_bytes = chunk_bytes + sz;
+                        last_space_cols = chunk_cols + 1;
+                    }
+                    memcpy(chunk + chunk_bytes, msg + i, sz);
+                    chunk_bytes += sz;
+                    chunk_cols++;
+                    i += sz;
+                }
+                if (i < len && last_space_i > offset) {
+                    i = last_space_i;
+                    chunk_bytes = last_space_bytes;
+                    chunk_cols = last_space_cols;
+                }
+                chunk[chunk_bytes] = '\0';
+                if (primeira) {
+                    int padding = 45 + (chunk_bytes - chunk_cols);
+                    fprintf(stderr, "║  Erro %2d %-11s → linha %3d: %-*s║\n",
+                            e + 1, lista_erros[e].tipo,
+                            lista_erros[e].linha, padding, chunk);
+                    primeira = 0;
+                } else {
+                    int cbytes = (int)strlen(chunk);
+                    int ccols = 0;
+                    for (int ci = 0; chunk[ci]; ) {
+                        unsigned char cc = chunk[ci];
+                        if      (cc < 0x80) { ci += 1; }
+                        else if (cc < 0xE0) { ci += 2; }
+                        else if (cc < 0xF0) { ci += 3; }
+                        else                { ci += 4; }
+                        ccols++;
+                    }
+                    int cont_padding = 78 + (cbytes - ccols);
+                    fprintf(stderr, "║  %-*s║\n", cont_padding, chunk);
+                }
+                offset = i;
+                if (offset >= len) break;
             }
-            int padding = 50 + (bytes - colunas);
-            fprintf(stderr, "║  Erro %2d → Próximo à linha %3d: %-*s║\n",
-                    e + 1, lista_erros[e].linha, padding, msg);
         }
         fprintf(stderr,
-            "╚═══════════════════════════════════════════════════════════════════════════════════╝\n"
+            "╚════════════════════════════════════════════════════════════════════════════════╝\n"
             "\033[0m");
     }
 
