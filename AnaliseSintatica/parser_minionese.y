@@ -902,7 +902,7 @@ func_decl
             criar_novo_escopo();
         }
       TOK_KW_PARAM params
-      TOK_BLOCK_OPEN stmts return_opt TOK_BLOCK_CLOSE
+      TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
         {
             fprintf(stderr, "\033[1;36m Função '%s' processada\033[0m\n",
                     func_corrente ? func_corrente : "?");
@@ -1115,6 +1115,7 @@ stmt
     | while_stmt
     | for_stmt
     | foreach_stmt
+    | return_opt
     /*
      * Bug 3 (corrigido): regras dedicadas para "ID masmas ," e "ID minusminus ,"
      * como statements. Têm precedência sobre "expr TOK_STMT_END" via ordem de
