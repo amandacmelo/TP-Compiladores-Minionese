@@ -88,6 +88,9 @@ extern TabelaHash *escopo_atual;
 
 static int num_erros  = 0;
 static int num_avisos = 0;
+static int num_erros_lexicos    = 0;
+static int num_erros_sintaticos = 0;
+static int num_erros_semanticos = 0;
 
 /* ── Registro de erros / avisos para o resumo final ─────────────────── */
 #define MAX_ERROS 64
@@ -100,15 +103,13 @@ static EntradaAviso lista_avisos[MAX_ERROS];
 /* ── Funções de relatório ────────────────────────────────────────────── */
 
 void yyerror(const char *msg) {
-    fprintf(stderr,
-        "\033[1;31m[ERRO SINTÁTICO] Linha %d: %s\033[0m\n",
-        yylineno, msg);
     if (num_erros < MAX_ERROS) {
         lista_erros[num_erros].linha = yylineno;
         snprintf(lista_erros[num_erros].tipo, 16, "[Sintatico]");
         snprintf(lista_erros[num_erros].msg, 256, "%s", msg);
     }
     num_erros++;
+    num_erros_sintaticos++;
 }
 
 void registrar_erro_lexico(int linha, const char *msg) {
@@ -118,6 +119,7 @@ void registrar_erro_lexico(int linha, const char *msg) {
         lista_erros[num_erros].linha = linha;
     }
     num_erros++;
+    num_erros_lexicos++;
 }
 static void registrar_erro(int linha, const char *fmt, ...) {
     va_list ap;
@@ -128,12 +130,8 @@ static void registrar_erro(int linha, const char *fmt, ...) {
         vsnprintf(lista_erros[num_erros].msg, 256, fmt, ap);
     }
     va_end(ap);
-    va_start(ap, fmt);
-    fprintf(stderr, "\033[1;31m[ERRO SEMÂNTICO] Linha %d: ", linha);
-    vfprintf(stderr, fmt, ap);
-    fprintf(stderr, "\033[0m\n");
-    va_end(ap);
     num_erros++;
+    num_erros_semanticos++;
 }
 
 void registrar_aviso(int linha, const char *fmt, ...) {
@@ -143,11 +141,6 @@ void registrar_aviso(int linha, const char *fmt, ...) {
         lista_avisos[num_avisos].linha = linha;
         vsnprintf(lista_avisos[num_avisos].msg, 256, fmt, ap);
     }
-    va_end(ap);
-    va_start(ap, fmt);
-    fprintf(stderr, "\033[1;33m[AVISO] Linha %d: ", linha);
-    vfprintf(stderr, fmt, ap);
-    fprintf(stderr, "\033[0m\n");
     va_end(ap);
     num_avisos++;
 }
@@ -2154,7 +2147,7 @@ int main(int argc, char **argv) {
     printf(
         "\033[1;34m"
         "╔══════════════════════════════════════════════════════════════════════════════════════╗\n"
-        "║           COMPILADOR MINIONESE — Analisador Sintático + Semântico                   ║\n"
+        "║           COMPILADOR MINIONESE — Analisador Sintático + Semântico                    ║\n"
         "╚══════════════════════════════════════════════════════════════════════════════════════╝\n"
         "\033[0m"
     );
@@ -2205,13 +2198,38 @@ int main(int argc, char **argv) {
             "╚═════════════════════════════════════════════════════════════════════════════════════╝\n"
             "\033[0m"
         );
+
     } else {
-        fprintf(stderr,
-            "\033[1;31m\n"
-            "╔════════════════════════════════════════════════════════════════════════════════╗\n"
-            "║   Análise concluída com %-2d erro(s).                                            ║\n"
-            "╠════════════════════════════════════════════════════════════════════════════════╣\n",
-            num_erros);
+        #define LARGURA_CAIXA_ERRO 140
+
+        fprintf(stderr, "\033[1;31m\n╔");
+        for (int i = 0; i < LARGURA_CAIXA_ERRO; i++) fprintf(stderr, "═");
+        fprintf(stderr, "╗\n");
+
+        char titulo1[80], titulo2[80];
+        snprintf(titulo1, sizeof(titulo1), "   Programa NÃO compilado. Total de %-2d erro(s).", num_erros);
+        snprintf(titulo2, sizeof(titulo2), "     Léxicos: %-3d   Sintáticos: %-3d   Semânticos: %-3d",
+                 num_erros_lexicos, num_erros_sintaticos, num_erros_semanticos);
+        for (int t = 0; t < 2; t++) {
+            const char *titulo = (t == 0) ? titulo1 : titulo2;
+            int tbytes = (int)strlen(titulo);
+            int tcols = 0;
+            for (int i = 0; titulo[i]; ) {
+                unsigned char c = titulo[i];
+                if      (c < 0x80) { i += 1; }
+                else if (c < 0xE0) { i += 2; }
+                else if (c < 0xF0) { i += 3; }
+                else               { i += 4; }
+                tcols++;
+            }
+            int tpadding = LARGURA_CAIXA_ERRO + (tbytes - tcols);
+            fprintf(stderr, "║%-*s║\n", tpadding, titulo);
+        }
+
+        fprintf(stderr, "╠");
+        for (int i = 0; i < LARGURA_CAIXA_ERRO; i++) fprintf(stderr, "═");
+        fprintf(stderr, "╣\n");
+
         int lim = num_erros < MAX_ERROS ? num_erros : MAX_ERROS;
         for (int e = 0; e < lim; e++) {
             const char *msg = lista_erros[e].msg;
@@ -2219,7 +2237,7 @@ int main(int argc, char **argv) {
             int offset = 0;
             int primeira = 1;
             while (offset < len || primeira) {
-                int MAX_COL = primeira ? 45 : 78;
+                int MAX_COL = primeira ? (LARGURA_CAIXA_ERRO - 35) : LARGURA_CAIXA_ERRO;
                 char chunk[256] = "";
                 int chunk_cols = 0;
                 int chunk_bytes = 0;
@@ -2248,7 +2266,7 @@ int main(int argc, char **argv) {
                 }
                 chunk[chunk_bytes] = '\0';
                 if (primeira) {
-                    int padding = 45 + (chunk_bytes - chunk_cols);
+                    int padding = (LARGURA_CAIXA_ERRO - 35) + (chunk_bytes - chunk_cols);
                     fprintf(stderr, "║  Erro %2d %-11s → linha %3d: %-*s║\n",
                             e + 1, lista_erros[e].tipo,
                             lista_erros[e].linha, padding, chunk);
@@ -2264,18 +2282,18 @@ int main(int argc, char **argv) {
                         else                { ci += 4; }
                         ccols++;
                     }
-                    int cont_padding = 78 + (cbytes - ccols);
+                    int cont_padding = LARGURA_CAIXA_ERRO + (cbytes - ccols);
                     fprintf(stderr, "║  %-*s║\n", cont_padding, chunk);
                 }
                 offset = i;
                 if (offset >= len) break;
             }
         }
-        fprintf(stderr,
-            "╚════════════════════════════════════════════════════════════════════════════════╝\n"
-            "\033[0m");
+        fprintf(stderr, "╚");
+        for (int i = 0; i < LARGURA_CAIXA_ERRO; i++) fprintf(stderr, "═");
+        fprintf(stderr, "╝\n\033[0m");
+        #undef LARGURA_CAIXA_ERRO
     }
-
     /* ── Resumo de avisos ── */
     if (num_avisos > 0) {
         fprintf(stderr, "\033[1;33m\n"
