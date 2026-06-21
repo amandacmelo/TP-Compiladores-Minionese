@@ -1,0 +1,30 @@
+plano secreto |========== TESTE CORRETO: COMANDOS DE REPETICAO ==========|
+
+missao :)
+
+    para tu stuart soma muack 0,
+    para tu moodi ativo muack bananana,
+    tropa stuart notas[4] muack |10 & 8 & 6 & 4|,
+
+    plano secreto | OK: kampai com contador inteiro e passo valido |
+    kampai i em 0 & 4 & 1 :)
+        soma muack soma mas i,
+    :(
+
+    plano secreto | OK: pwede na com condicao moodi |
+    pwede na ativo :)
+        soma muack soma mas 1,
+        ativo muack bananonina,
+    :(
+
+    plano secreto | OK: whaaat iterando sobre vetor |
+    whaaat nota em notas :)
+        soma muack soma mas nota,
+
+        plano secreto | OK: stopa dentro de loop |
+        potato? nota margo 6 :)
+            stopa,
+        :(
+    :(
+
+:(

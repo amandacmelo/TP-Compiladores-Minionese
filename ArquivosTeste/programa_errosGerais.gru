@@ -1,0 +1,135 @@
+plano secreto |========== ERROS E LACUNAS GERAIS DA ANALISE SEMANTICA ==========|
+
+underwear stuart LIMITE muack 10,
+underwear blablabla TEXTO_CONST muack "fixo",
+
+plano secreto | ERRO: campo duplicado na struct |
+madama gelato :)
+    para tu stuart idade,
+    para tu blablabla nome,
+    para tu moodi idade,
+:( Pessoa,
+
+plano secreto | ERRO: valor duplicado no enum |
+HanaDulSae Cor :)
+    VERMELHO & VERDE & VERMELHO
+:( ,
+
+plano secreto | ERRO: typedef usando tipo gelato inexistente |
+madama Fantasma AliasFantasma,
+
+plano secreto | ERRO: parametro padrao incompativel |
+plano parametroRuim BORA: para tu stuart n muack "texto" :)
+    TOMA n,
+:(
+
+plano secreto | LACUNA PROVAVEL: chamada confere aridade, mas nao confere tipo dos argumentos |
+plano soma BORA: para tu stuart a & para tu stuart b :)
+    para tu stuart resultado muack a mas b,
+    TOMA resultado,
+:(
+
+plano secreto | ERRO: chamada com quantidade errada de argumentos |
+plano dobro BORA: para tu stuart x :)
+    TOMA x mas x,
+:(
+
+missao :)
+
+    para tu stuart inteiro muack 5,
+    para tu wii decimal muack 2.5,
+    para tu blablabla texto muack "banana",
+    para tu moodi flag muack bananana,
+    para tu stuart semValor,
+
+    plano secreto | ERRO: redeclaracao no mesmo escopo |
+    para tu stuart inteiro muack 99,
+
+    plano secreto | ERRO: variavel usada sem declaracao |
+    para tu stuart usaFantasma muack fantasma mas 1,
+
+    plano secreto | AVISO: uso de variavel declarada sem inicializacao |
+    para tu stuart usaSemValor muack semValor mas 1,
+
+    plano secreto | ERRO: atribuicoes incompativeis |
+    inteiro muack "texto",
+    texto muack 123,
+    flag muack "verdadeiro",
+
+    plano secreto | ERRO: constante nao pode ser reatribuida |
+    LIMITE muack 20,
+    TEXTO_CONST muack "novo",
+
+    plano secreto | ERRO: incremento/decremento em tipo nao numerico |
+    texto masmas,
+    flag minusminus,
+
+    plano secreto | ERRO: operadores com tipos errados |
+    para tu stuart somaTexto muack inteiro mas texto,
+    para tu moodi comparaTexto muack inteiro vector texto,
+    para tu moodi logicoInteiro muack inteiro et decimal,
+    para tu moodi negaInteiro muack tatata inteiro,
+
+    plano secreto | AVISO/ERRO: condicoes devem ser moodi |
+    potato? inteiro :)
+        inteiro masmas,
+    :(
+    papaya? texto :)
+        inteiro minusminus,
+    :(
+    bapple :)
+        flag muack bananonina,
+    :(
+
+    plano secreto | AVISO: while com condicao nao moodi |
+    pwede na decimal :)
+        stopa,
+    :(
+
+    plano secreto | AVISO: break fora de loop |
+    stopa,
+
+    plano secreto | AVISO: for com passo zero |
+    kampai i em 0 & 10 & 0 :)
+        inteiro masmas,
+    :(
+
+    plano secreto | ERROS/LACUNAS EM VETORES |
+    tropa stuart numeros[2] muack |1 & "dois" & 3|,
+    tropa blablabla palavras[2] muack |"um" & 2|,
+
+    plano secreto | LACUNA PROVAVEL: excesso de inicializadores e tipo errado em vetor podem passar |
+    para tu stuart foraDoLimite muack numeros[10],
+    numeros[minus 1] muack 7,
+    numeros[0] muack "zero",
+    palavras[1] muack 42,
+
+    plano secreto | AVISO: indice nao inteiro |
+    para tu stuart indiceDecimal muack numeros[decimal],
+    numeros[texto] muack 1,
+
+    plano secreto | ERRO: foreach em variavel que nao e vetor |
+    whaaat item em inteiro :)
+        item masmas,
+    :(
+
+    plano secreto | ERRO: chamada de funcao inexistente |
+    para tu stuart chamadaInexistente muack !VAMOS! naoExiste BORA: |inteiro|,
+
+    plano secreto | ERRO: chamada com aridade errada |
+    para tu stuart chamadaAridade muack !VAMOS! dobro BORA: |inteiro & decimal|,
+
+    plano secreto | LACUNA PROVAVEL: chamada com tipos errados, mas aridade correta |
+    para tu stuart chamadaTipoErrado muack !VAMOS! soma BORA: |texto & flag|,
+
+    plano secreto | ERRO: usar variavel comum como funcao |
+    para tu stuart chamadaNaoFuncao muack !VAMOS! inteiro BORA: |1|,
+
+    plano secreto | ERROS/LACUNAS EM STRUCT E ENUM |
+    para tu gelato Fantasma fakeStruct,
+    para tu HanaDulSae EnumInexistente fakeEnum,
+    para tu stuart campoInexistente muack fakeStruct.campoQueNaoExiste,
+    para tu stuart campoEmNaoStruct muack inteiro.idade,
+    para tu stuart enumValor muack VERMELHO,
+
+:(

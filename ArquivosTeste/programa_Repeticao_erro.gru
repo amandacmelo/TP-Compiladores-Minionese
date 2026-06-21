@@ -1,0 +1,54 @@
+plano secreto |========== TESTE COM ERROS/AVISOS: COMANDOS DE REPETICAO ==========|
+
+missao :)
+
+    para tu stuart contador muack 0,
+    para tu wii decimal muack 2.5,
+    para tu blablabla texto muack "banana",
+    para tu moodi ativo muack bananana,
+    tropa stuart numeros[3] muack |1 & 2 & 3|,
+
+    plano secreto | ERRO SEMANTICO ESPERADO: pwede na exige condicao moodi |
+    pwede na contador :)
+        contador masmas,
+        stopa,
+    :(
+
+    plano secreto | ERRO SEMANTICO ESPERADO: potato? dentro do loop tambem exige moodi |
+    kampai i em 0 & 3 & 1 :)
+        potato? texto :)
+            contador muack contador mas i,
+        :(
+    :(
+
+    plano secreto | AVISO/ERRO ESPERADO: foreach em variavel que nao e vetor |
+    whaaat item em decimal :)
+        contador muack contador mas 1,
+    :(
+
+    plano secreto | ERRO ESPERADO: foreach usando vetor inexistente |
+    whaaat x em vetorInexistente :)
+        contador muack contador mas x,
+    :(
+
+    plano secreto | AVISO/ERRO ESPERADO: stopa fora de loop |
+    stopa,
+
+    plano secreto | AVISO ESPERADO: kampai com passo zero |
+    kampai j em 0 & 10 & 0 :)
+        contador muack contador mas j,
+        stopa,
+    :(
+
+    plano secreto | AVISO ESPERADO: kampai com inicio igual ao fim |
+    kampai k em 5 & 5 & 1 :)
+        contador muack contador mas k,
+    :(
+
+    plano secreto | AVISO/ERRO ESPERADO: indice de vetor nao inteiro durante loop |
+    pwede na ativo :)
+        numeros[texto] muack 10,
+        ativo muack bananonina,
+    :(
+
+:(

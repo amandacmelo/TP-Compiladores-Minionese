@@ -337,7 +337,7 @@ static CategoriaSimbolo tipo_dominante(CategoriaSimbolo a, CategoriaSimbolo b) {
 static void verificar_condicao(CategoriaSimbolo t, int linha) {
     if (t == TIPO_INVALIDO) return;
     if (t != TIPO_MOODI) {
-        registrar_aviso(linha,
+        registrar_erro(linha,
             "condição é do tipo '%s'; esperado 'moodi' (booleano)",
             enum_para_tipo(t));
     }
@@ -868,7 +868,19 @@ primitive_type
 type
     : primitive_type       { $$ = $1; }
     | TOK_KW_STRUCT TOK_ID { $$ = TIPO_GELATO; }
-    | TOK_KW_ENUM   TOK_ID { $$ = TIPO_ENUM;   }
+    | TOK_KW_ENUM   TOK_ID
+        {
+            Simbolo *e = tabela_buscar_hierarquica(escopo_atual, $2);
+            if (!e) {
+                registrar_erro(yylineno, "enum '%s' não declarado", $2);
+                $$ = TIPO_INVALIDO;
+            } else if (e->categoria != TIPO_ENUM) {
+                registrar_erro(yylineno, "'%s' não é um enum", $2);
+                $$ = TIPO_INVALIDO;
+            } else {
+                $$ = TIPO_ENUM;
+            }
+        }
     | TOK_ID
         {
             $$ = tabela_resolver_tipo(escopo_atual, TIPO_INVALIDO, $1);
@@ -1130,7 +1142,7 @@ break_stmt
     : TOK_KW_BREAK TOK_STMT_END
         {
             if (loop_depth == 0)
-                registrar_aviso(yylineno, "break (stopa) fora de loop");
+                registrar_erro(yylineno, "break (stopa) fora de loop");
             else
                 fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
         }
@@ -1382,8 +1394,8 @@ foreach_stmt
                 registrar_erro(yylineno,
                     "'%s' não declarado para foreach", $4);
             } else if (iter->categoria != TIPO_TROPA) {
-                registrar_aviso(yylineno,
-                    "'%s' não é vetor — foreach pode não funcionar", $4);
+                registrar_erro(yylineno,
+                    "'%s' não é vetor para foreach", $4);
             } else {
                 iter->usado = 1;
             }
