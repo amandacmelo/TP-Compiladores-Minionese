@@ -1,0 +1,24 @@
+missao :)
+    tropa stuart numeros[3] muack |10 & 20 & 30|,
+
+    plano secreto | ERRO 1: indice fora do limite na leitura |
+    para tu stuart a muack numeros[5],
+
+    plano secreto | ERRO 2: indice negativo na leitura |
+    para tu stuart b muack numeros[minus 1],
+
+    plano secreto | ERRO 3: indice fora do limite na atribuicao |
+    numeros[10] muack 99,
+
+    plano secreto | ERRO 4: indice negativo na atribuicao |
+    numeros[minus 1] muack 7,
+
+    plano secreto | ERRO 5: tipo errado na atribuicao de elemento |
+    numeros[0] muack "texto",
+
+    plano secreto | ERRO 6: foreach em variavel que nao e vetor |
+    para tu stuart x muack 1,
+    whaaat item em x :)
+        item masmas,
+    :(
+:(

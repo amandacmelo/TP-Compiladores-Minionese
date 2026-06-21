@@ -1,0 +1,23 @@
+plano soma BORA: para tu stuart a & para tu stuart b :)
+    TOMA a mas b,
+:(
+
+plano pegaNome BORA: :)
+    TOMA "Minion",
+:(
+
+missao :)
+    plano secreto | ERRO 1: aridade errada - passa 3 args para funcao de 2 |
+    para tu stuart r1 muack !VAMOS! soma BORA: |1 & 2 & 3|,
+
+    plano secreto | ERRO 2: tipo errado no argumento - passa blablabla para stuart |
+    para tu blablabla texto muack "oi",
+    para tu stuart r2 muack !VAMOS! soma BORA: |1 & texto|,
+
+    plano secreto | ERRO 3: funcao nao declarada |
+    para tu stuart r3 muack !VAMOS! inexistente BORA: |1|,
+
+    plano secreto | ERRO 4: variavel usada como funcao |
+    para tu stuart x muack 1,
+    para tu stuart r4 muack !VAMOS! x BORA: |1|,
+:(

@@ -1,0 +1,36 @@
+plano imprime BORA: para tu stuart x :)
+    TOMA,
+:(
+
+plano dobro BORA: para tu stuart x :)
+    TOMA x mas x,
+:(
+
+plano soma BORA: para tu stuart a & para tu stuart b :)
+    TOMA a mas b,
+:(
+
+plano fatorial BORA: para tu stuart n :)
+    para tu moodi base muack n margo 0,
+    potato? base :)
+        TOMA 1,
+    :(
+    TOMA n moltiplicare !VAMOS! fatorial BORA: |<n minus 1>|,
+:(
+
+missao :)
+    plano secreto | chamada simples sem retorno |
+    !VAMOS! imprime BORA: |5|,
+
+    plano secreto | chamada como expressao |
+    para tu stuart r1 muack !VAMOS! dobro BORA: |4|,
+
+    plano secreto | dois parametros |
+    para tu stuart r2 muack !VAMOS! soma BORA: |3 & 7|,
+
+    plano secreto | retorno de valor |
+    para tu stuart r3 muack !VAMOS! dobro BORA: |10|,
+
+    plano secreto | recursao |
+    para tu stuart r4 muack !VAMOS! fatorial BORA: |5|,
+:(
