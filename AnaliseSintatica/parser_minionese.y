@@ -176,6 +176,37 @@ static void record_stmt(void) {
 static char *func_corrente   = NULL;
 static char *enum_corrente   = NULL;
 static int   enum_idx        = 0;
+static char *struct_corrente = NULL;  /* rastreia o nome da struct sendo usada */
+
+/* Mapa que associa variáveis a structs: var_name -> struct_name */
+#define MAX_VAR_STRUCT_MAP 256
+typedef struct {
+    char var_name[128];
+    char struct_name[128];
+} VarStructMap;
+static VarStructMap var_struct_map[MAX_VAR_STRUCT_MAP];
+static int var_struct_count = 0;
+
+/* Helper: registra que uma variável é de uma determinada struct */
+static void registrar_var_struct(const char *var_name, const char *struct_name) {
+    if (var_struct_count < MAX_VAR_STRUCT_MAP && struct_name) {
+        strncpy(var_struct_map[var_struct_count].var_name, var_name, 127);
+        var_struct_map[var_struct_count].var_name[127] = '\0';
+        strncpy(var_struct_map[var_struct_count].struct_name, struct_name, 127);
+        var_struct_map[var_struct_count].struct_name[127] = '\0';
+        var_struct_count++;
+    }
+}
+
+/* Helper: obtém o nome da struct para uma variável */
+static const char *obter_struct_de_var(const char *var_name) {
+    for (int i = 0; i < var_struct_count; i++) {
+        if (strcmp(var_struct_map[i].var_name, var_name) == 0) {
+            return var_struct_map[i].struct_name;
+        }
+    }
+    return NULL;
+}
 
 #define MAX_CAMPOS_STRUCT 64
 typedef struct {
@@ -547,6 +578,29 @@ var_decl
             if (tabela_declarar(escopo_atual, $3, $2, yylineno) != 0) {
                 registrar_erro(yylineno, "variável '%s' já declarada neste escopo", $3);
             } else {
+                /* Rastreia qual struct é usada por essa variável */
+                if ($2 == TIPO_GELATO) {
+                    /* Se struct_corrente foi rastreado pela regra type, use-o */
+                    if (struct_corrente) {
+                        registrar_var_struct($3, struct_corrente);
+                    } else {
+                        /* Caso contrário, busca qual é a struct para essa variável */
+                        /* (pode ser typedef de struct em type : TOK_ID) */
+                        Simbolo *s = tabela_buscar(escopo_atual, $3);
+                        if (s && s->categoria == TIPO_GELATO) {
+                            /* Procura no escopo por uma struct direta com esse tipo */
+                            for (int i = 0; i < TAM_HASH; i++) {
+                                for (Simbolo *sim = escopo_atual->entradas[i]; sim; sim = sim->proximo) {
+                                    if (sim->categoria == TIPO_GELATO && sim->dados.campos != NULL) {
+                                        registrar_var_struct($3, sim->nome);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
                 if ($4.tem_assign) {
                     /* Verifica tipo apenas quando a expressão tem tipo concreto */
                     int tipo_ok = ($4.tipo == TIPO_INVALIDO || tipos_compativeis($2, $4.tipo));
@@ -839,7 +893,16 @@ typedef_decl
         }
     | TOK_KW_TYPEDEF TOK_ID TOK_ID
         {
-            Simbolo *alvo = tabela_resolver_gelato(escopo_atual, $2);
+            /* Procura por typedef de struct ou struct direta */
+            Simbolo *alvo = tabela_resolver_gelato(escopo_atual, $2);  /* procura por typedef primeiro */
+            if (!alvo) {
+                /* Se não for typedef, procura por struct direta */
+                alvo = tabela_buscar_hierarquica(escopo_atual, $2);
+                if (alvo && alvo->categoria != TIPO_GELATO) {
+                    alvo = NULL;  /* encontrou símbolo mas não é struct */
+                }
+            }
+            
             CategoriaSimbolo cat = alvo ? TIPO_GELATO : TIPO_INVALIDO;
             if (cat == TIPO_INVALIDO) {
                 registrar_erro(yylineno,
@@ -866,16 +929,36 @@ primitive_type
 
 /* ── Todos os tipos válidos ──────────────────────────────────────────── */
 type
-    : primitive_type       { $$ = $1; }
-    | TOK_KW_STRUCT TOK_ID { $$ = TIPO_GELATO; }
-    | TOK_KW_ENUM   TOK_ID { $$ = TIPO_ENUM;   }
+    : primitive_type       { $$ = $1; struct_corrente = NULL; }
+    | TOK_KW_STRUCT TOK_ID { 
+        $$ = TIPO_GELATO;
+        struct_corrente = $2;  /* rastreia o nome da struct */
+    }
+    | TOK_KW_ENUM   TOK_ID { $$ = TIPO_ENUM; struct_corrente = NULL; }
     | TOK_ID
         {
-            $$ = tabela_resolver_tipo(escopo_atual, TIPO_INVALIDO, $1);
-            if ($$ == TIPO_INVALIDO)
+            Simbolo *s = tabela_buscar_hierarquica(escopo_atual, $1);
+            if (s && s->categoria == TIPO_TYPEDEF) {
+                /* Resolve typedef (pode ser typedef de struct ou primitivo) */
+                $$ = s->dados.td.tipo_alvo;
+                if ($$ == TIPO_GELATO && s->dados.td.simbolo_alvo) {
+                    /* Se é typedef de struct, rastreia qual struct */
+                    struct_corrente = s->dados.td.simbolo_alvo->nome;
+                } else {
+                    struct_corrente = NULL;
+                }
+            } else if (s && s->categoria == TIPO_GELATO) {
+                /* Referência direta a struct (sem typedef) */
+                $$ = TIPO_GELATO;
+                struct_corrente = $1;
+            } else {
+                $$ = TIPO_INVALIDO;
                 registrar_erro(yylineno, "tipo '%s' não reconhecido", $1);
+                struct_corrente = NULL;
+            }
         }
     ;
+
 
 /* ══════════════════════════════════════════════════════════════════════
    FUNÇÕES
@@ -1878,9 +1961,42 @@ variable
             if ($1.tipo != TIPO_GELATO && $1.tipo != TIPO_INVALIDO) {
                 registrar_erro(yylineno,
                     "acesso a campo '.%s' em variável que não é struct", $3);
+                $$.tipo = TIPO_INVALIDO;
+            } else if ($1.tipo == TIPO_GELATO) {
+                /* VERIFICAÇÃO SEMÂNTICA: confirma que o campo existe na struct */
+                /* Extrai nome da variável base do $1.lugar (sem índices) */
+                char base_nome[LUGAR_MAX];
+                strncpy(base_nome, $1.lugar, LUGAR_MAX - 1);
+                base_nome[LUGAR_MAX - 1] = '\0';
+                
+                /* Remove qualquer índice de vetor do nome (ex: "p[0]" -> "p") */
+                char *bracket = strchr(base_nome, '[');
+                if (bracket) *bracket = '\0';
+                
+                /* Obtém o nome da struct para essa variável */
+                const char *struct_name = obter_struct_de_var(base_nome);
+                if (struct_name) {
+                    /* Procura o campo na struct */
+                    Simbolo *campo = tabela_obter_campo_gelato(escopo_atual, struct_name, $3);
+                    if (campo == NULL) {
+                        registrar_erro(yylineno,
+                            "campo '%s' não existe na struct '%s'", $3, struct_name);
+                        $$.tipo = TIPO_INVALIDO;
+                    } else {
+                        /* Campo encontrado: use seu tipo */
+                        $$.tipo = campo->categoria;
+                        fprintf(stderr, "\033[0;33m Acesso válido a campo: %s.%s (tipo: %s)\033[0m\n",
+                                struct_name, $3, enum_para_tipo($$.tipo));
+                    }
+                } else {
+                    /* Não encontrou a struct: tipo inválido */
+                    $$.tipo = TIPO_INVALIDO;
+                }
+            } else {
+                /* TIPO_INVALIDO: propaga sem erro adicional */
+                $$.tipo = TIPO_INVALIDO;
             }
-            fprintf(stderr, "\033[0;33m Acesso a campo de struct: .%s\033[0m\n", $3);
-            $$.tipo = TIPO_INVALIDO;
+            
             $$.tem_valor  = 0;
             $$.tem_assign = 0;
             $$.v.ival     = 0;
