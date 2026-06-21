@@ -5,8 +5,7 @@ missao :)
     plano secreto | Declaracao com atribuicao: y = 5 |
     para tu stuart y muack 5,
 
-    plano secreto | Promocao implicita: bob -> stuart: a = 2 |
-    para tu bob b muack 2,
+    para tu stuart b muack 2,
     para tu stuart a muack b,
 
     plano secreto | Promocao implicita: stuart -> wiiii: j = 3 |
