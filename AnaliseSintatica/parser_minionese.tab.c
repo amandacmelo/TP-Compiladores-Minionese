@@ -1025,8 +1025,8 @@ static const yytype_int16 yyrline[] =
     1373,  1394,  1395,  1400,  1399,  1421,  1420,  1433,  1443,  1432,
     1466,  1463,  1517,  1518,  1524,  1523,  1583,  1596,  1609,  1617,
     1633,  1648,  1663,  1678,  1693,  1708,  1727,  1748,  1769,  1790,
-    1812,  1830,  1863,  1880,  1901,  1915,  1931,  1934,  1935,  1936,
-    1941,  1995,  2033,  2100,  2108,  2116,  2124,  2132,  2147
+    1823,  1846,  1879,  1896,  1917,  1931,  1947,  1950,  1951,  1952,
+    1957,  2011,  2049,  2116,  2124,  2132,  2140,  2148,  2163
 };
 #endif
 
@@ -3213,10 +3213,21 @@ yyreduce:
             (yyval.val).tem_assign = 0;
             if ((yyvsp[-2].val).tem_valor && (yyvsp[0].val).tem_valor) { /* ALTERADO: folding / */
                 (yyval.val).tem_valor = 1;
+
                 if ((yyval.val).tipo == TIPO_WII || (yyval.val).tipo == TIPO_WIIII) {
-                    (yyval.val).v.dval = ((yyvsp[0].val).v.dval != 0.0) ? ((yyvsp[-2].val).v.dval / (yyvsp[0].val).v.dval) : 0.0;
+                    if ((yyvsp[0].val).v.dval == 0.0) {
+                        registrar_erro(yylineno, "divisão por zero");
+                        (yyval.val).v.dval = 0.0;
+                    } else {
+                        (yyval.val).v.dval = (yyvsp[-2].val).v.dval / (yyvsp[0].val).v.dval;
+                    }
                 } else {
-                    (yyval.val).v.ival = ((yyvsp[0].val).v.ival != 0) ? ((yyvsp[-2].val).v.ival / (yyvsp[0].val).v.ival) : 0;
+                    if ((yyvsp[0].val).v.ival == 0) {
+                        registrar_erro(yylineno, "divisão por zero");
+                        (yyval.val).v.ival = 0;
+                    } else {
+                        (yyval.val).v.ival = (yyvsp[-2].val).v.ival / (yyvsp[0].val).v.ival;
+                    }
                 }
                 snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
@@ -3224,11 +3235,11 @@ yyreduce:
             }
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", t);
         }
-#line 3228 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3239 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 120: /* expr: expr TOK_OP_MOD expr  */
-#line 1813 "AnaliseSintatica/parser_minionese.y"
+#line 1824 "AnaliseSintatica/parser_minionese.y"
         {
             if (nivel_numerico((yyvsp[-2].val).tipo) < 0 || nivel_numerico((yyvsp[0].val).tipo) < 0)
                 registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
@@ -3239,18 +3250,23 @@ yyreduce:
             (yyval.val).tem_assign = 0;
             if ((yyvsp[-2].val).tem_valor && (yyvsp[0].val).tem_valor) { /* ALTERADO: folding % */
                 (yyval.val).tem_valor = 1;
-                (yyval.val).v.ival = ((yyvsp[0].val).v.ival != 0) ? ((yyvsp[-2].val).v.ival % (yyvsp[0].val).v.ival) : 0;
+                if ((yyvsp[0].val).v.ival == 0) {
+                    registrar_erro(yylineno, "módulo por zero");
+                    (yyval.val).v.ival = 0;
+                } else {
+                    (yyval.val).v.ival = (yyvsp[-2].val).v.ival % (yyvsp[0].val).v.ival;
+                }
                 snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
             }
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", t);
         }
-#line 3250 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3266 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 121: /* expr: expr TOK_OP_POW expr  */
-#line 1831 "AnaliseSintatica/parser_minionese.y"
+#line 1847 "AnaliseSintatica/parser_minionese.y"
         {
             if (nivel_numerico((yyvsp[-2].val).tipo) < 0 || nivel_numerico((yyvsp[0].val).tipo) < 0)
                 registrar_erro(yylineno, "operador aritmético entre tipos incompatíveis ('%s' e '%s')",
@@ -3280,11 +3296,11 @@ yyreduce:
             }
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", t);
         }
-#line 3284 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3300 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 122: /* expr: TOK_OP_SUB expr  */
-#line 1864 "AnaliseSintatica/parser_minionese.y"
+#line 1880 "AnaliseSintatica/parser_minionese.y"
         {
             char *t = novo_temp();
             emitir(IC_UNOP, t, (yyvsp[0].val).lugar, "-", "");
@@ -3301,11 +3317,11 @@ yyreduce:
             }
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", t);
         }
-#line 3305 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3321 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 123: /* expr: TOK_OP_ADD expr  */
-#line 1881 "AnaliseSintatica/parser_minionese.y"
+#line 1897 "AnaliseSintatica/parser_minionese.y"
         {
             char *t = novo_temp();
             emitir(IC_UNOP, t, (yyvsp[0].val).lugar, "+", "");
@@ -3319,11 +3335,11 @@ yyreduce:
             }
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", t);
         }
-#line 3323 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3339 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 124: /* expr: variable TOK_OP_INC  */
-#line 1902 "AnaliseSintatica/parser_minionese.y"
+#line 1918 "AnaliseSintatica/parser_minionese.y"
         {
             if ((yyvsp[-1].val).tipo != TIPO_STUART && (yyvsp[-1].val).tipo != TIPO_KEVIN &&
                 (yyvsp[-1].val).tipo != TIPO_BOB   && (yyvsp[-1].val).tipo != TIPO_WII   && (yyvsp[-1].val).tipo != TIPO_WIIII) {
@@ -3337,11 +3353,11 @@ yyreduce:
             (yyval.val).tipo = (yyvsp[-1].val).tipo; (yyval.val).tem_valor = 0; (yyval.val).tem_assign = 0; (yyval.val).v.ival = 0;
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", t);
         }
-#line 3341 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3357 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 125: /* expr: variable TOK_OP_DEC  */
-#line 1916 "AnaliseSintatica/parser_minionese.y"
+#line 1932 "AnaliseSintatica/parser_minionese.y"
         {
             if ((yyvsp[-1].val).tipo != TIPO_STUART && (yyvsp[-1].val).tipo != TIPO_KEVIN &&
                 (yyvsp[-1].val).tipo != TIPO_BOB   && (yyvsp[-1].val).tipo != TIPO_WII   && (yyvsp[-1].val).tipo != TIPO_WIIII) {
@@ -3355,35 +3371,35 @@ yyreduce:
             (yyval.val).tipo = (yyvsp[-1].val).tipo; (yyval.val).tem_valor = 0; (yyval.val).tem_assign = 0; (yyval.val).v.ival = 0;
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", t);
         }
-#line 3359 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3375 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 126: /* expr: TOK_PAREN_OPEN expr TOK_PAREN_CLOSE  */
-#line 1931 "AnaliseSintatica/parser_minionese.y"
+#line 1947 "AnaliseSintatica/parser_minionese.y"
                                           { (yyval.val) = (yyvsp[-1].val); }
-#line 3365 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3381 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 127: /* expr: literal  */
-#line 1934 "AnaliseSintatica/parser_minionese.y"
+#line 1950 "AnaliseSintatica/parser_minionese.y"
                      { (yyval.val) = (yyvsp[0].val); }
-#line 3371 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3387 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 128: /* expr: variable  */
-#line 1935 "AnaliseSintatica/parser_minionese.y"
+#line 1951 "AnaliseSintatica/parser_minionese.y"
                      { (yyval.val) = (yyvsp[0].val); }
-#line 3377 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3393 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 129: /* expr: func_call_expr  */
-#line 1936 "AnaliseSintatica/parser_minionese.y"
+#line 1952 "AnaliseSintatica/parser_minionese.y"
                      { (yyval.val) = (yyvsp[0].val); }
-#line 3383 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3399 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 130: /* variable: TOK_ID  */
-#line 1942 "AnaliseSintatica/parser_minionese.y"
+#line 1958 "AnaliseSintatica/parser_minionese.y"
         {
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, (yyvsp[0].str));
             if (!v) {
@@ -3437,11 +3453,11 @@ yyreduce:
             }
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", (yyvsp[0].str));
         }
-#line 3441 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3457 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 131: /* variable: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE  */
-#line 1996 "AnaliseSintatica/parser_minionese.y"
+#line 2012 "AnaliseSintatica/parser_minionese.y"
         {
             Simbolo *v = tabela_buscar_hierarquica(escopo_atual, (yyvsp[-3].str));
             if (!v) {
@@ -3479,11 +3495,11 @@ yyreduce:
             (yyval.val).tem_assign = 0;
             (yyval.val).v.ival     = 0;
         }
-#line 3483 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3499 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 132: /* variable: variable TOK_DOT TOK_ID  */
-#line 2034 "AnaliseSintatica/parser_minionese.y"
+#line 2050 "AnaliseSintatica/parser_minionese.y"
         {
             if ((yyvsp[-2].val).tipo != TIPO_GELATO && (yyvsp[-2].val).tipo != TIPO_INVALIDO) {
                 registrar_erro(yylineno,
@@ -3546,11 +3562,11 @@ yyreduce:
                 (yyval.val).lugar[base_len + 1 + campo_max] = '\0';
             }
         }
-#line 3550 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3566 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 133: /* literal: TOK_LIT_INT  */
-#line 2101 "AnaliseSintatica/parser_minionese.y"
+#line 2117 "AnaliseSintatica/parser_minionese.y"
         {
             (yyval.val).tipo       = TIPO_STUART;
             (yyval.val).tem_valor  = 1;
@@ -3558,11 +3574,11 @@ yyreduce:
             (yyval.val).v.ival     = atoll((yyvsp[0].str));
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", (yyvsp[0].str));
         }
-#line 3562 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3578 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 134: /* literal: TOK_LIT_FLOAT  */
-#line 2109 "AnaliseSintatica/parser_minionese.y"
+#line 2125 "AnaliseSintatica/parser_minionese.y"
         {
             (yyval.val).tipo       = TIPO_WII;
             (yyval.val).tem_valor  = 1;
@@ -3570,11 +3586,11 @@ yyreduce:
             (yyval.val).v.dval     = atof((yyvsp[0].str));
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", (yyvsp[0].str));
         }
-#line 3574 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3590 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 135: /* literal: TOK_LIT_STRING  */
-#line 2117 "AnaliseSintatica/parser_minionese.y"
+#line 2133 "AnaliseSintatica/parser_minionese.y"
         {
             (yyval.val).tipo       = TIPO_BLABLABLA;
             (yyval.val).tem_valor  = 1;
@@ -3582,11 +3598,11 @@ yyreduce:
             (yyval.val).v.sval     = (yyvsp[0].str);
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", (yyvsp[0].str));
         }
-#line 3586 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3602 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 136: /* literal: TOK_LIT_TRUE  */
-#line 2125 "AnaliseSintatica/parser_minionese.y"
+#line 2141 "AnaliseSintatica/parser_minionese.y"
         {
             (yyval.val).tipo       = TIPO_MOODI;
             (yyval.val).tem_valor  = 1;
@@ -3594,11 +3610,11 @@ yyreduce:
             (yyval.val).v.ival     = 1;
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", "1");
         }
-#line 3598 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3614 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 137: /* literal: TOK_LIT_FALSE  */
-#line 2133 "AnaliseSintatica/parser_minionese.y"
+#line 2149 "AnaliseSintatica/parser_minionese.y"
         {
             (yyval.val).tipo       = TIPO_MOODI;
             (yyval.val).tem_valor  = 1;
@@ -3606,11 +3622,11 @@ yyreduce:
             (yyval.val).v.ival     = 0;
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", "0");
         }
-#line 3610 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3626 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
   case 138: /* literal: TOK_LIT_NULL  */
-#line 2148 "AnaliseSintatica/parser_minionese.y"
+#line 2164 "AnaliseSintatica/parser_minionese.y"
         {
             (yyval.val).tipo       = TIPO_INVALIDO; /* sem tipo concreto */
             (yyval.val).tem_valor  = 1;             /* Bug 2: sinaliza que houve atribuição */
@@ -3618,11 +3634,11 @@ yyreduce:
             (yyval.val).v.ival     = 0;
             snprintf((yyval.val).lugar, LUGAR_MAX, "%s", "noo");
         }
-#line 3622 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3638 "AnaliseSintatica/parser_minionese.tab.c"
     break;
 
 
-#line 3626 "AnaliseSintatica/parser_minionese.tab.c"
+#line 3642 "AnaliseSintatica/parser_minionese.tab.c"
 
       default: break;
     }
@@ -3815,7 +3831,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 2157 "AnaliseSintatica/parser_minionese.y"
+#line 2173 "AnaliseSintatica/parser_minionese.y"
 
 
 /* ══════════════════════════════════════════════════════════════════════

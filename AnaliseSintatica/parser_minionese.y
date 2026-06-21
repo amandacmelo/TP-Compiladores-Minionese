@@ -1798,10 +1798,21 @@ expr
             $$.tem_assign = 0;
             if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding / */
                 $$.tem_valor = 1;
+
                 if ($$.tipo == TIPO_WII || $$.tipo == TIPO_WIIII) {
-                    $$.v.dval = ($3.v.dval != 0.0) ? ($1.v.dval / $3.v.dval) : 0.0;
+                    if ($3.v.dval == 0.0) {
+                        registrar_erro(yylineno, "divisão por zero");
+                        $$.v.dval = 0.0;
+                    } else {
+                        $$.v.dval = $1.v.dval / $3.v.dval;
+                    }
                 } else {
-                    $$.v.ival = ($3.v.ival != 0) ? ($1.v.ival / $3.v.ival) : 0;
+                    if ($3.v.ival == 0) {
+                        registrar_erro(yylineno, "divisão por zero");
+                        $$.v.ival = 0;
+                    } else {
+                        $$.v.ival = $1.v.ival / $3.v.ival;
+                    }
                 }
                 snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
@@ -1820,7 +1831,12 @@ expr
             $$.tem_assign = 0;
             if ($1.tem_valor && $3.tem_valor) { /* ALTERADO: folding % */
                 $$.tem_valor = 1;
-                $$.v.ival = ($3.v.ival != 0) ? ($1.v.ival % $3.v.ival) : 0;
+                if ($3.v.ival == 0) {
+                    registrar_erro(yylineno, "módulo por zero");
+                    $$.v.ival = 0;
+                } else {
+                    $$.v.ival = $1.v.ival % $3.v.ival;
+                }
                 snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
