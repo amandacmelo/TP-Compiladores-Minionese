@@ -939,37 +939,54 @@ primitive_type
 
 /* ── Todos os tipos válidos ──────────────────────────────────────────── */
 type
-    : primitive_type       { $$ = $1; struct_corrente = NULL; }
-    | TOK_KW_STRUCT TOK_ID { 
-        $$ = TIPO_GELATO;
-        struct_corrente = $2;  /* rastreia o nome da struct */
-    }
-    | TOK_KW_ENUM   TOK_ID { $$ = TIPO_ENUM; struct_corrente = NULL; }
+    : primitive_type
+        {
+            $$ = $1;
+            struct_corrente = NULL;
+        }
+    | TOK_KW_STRUCT TOK_ID
+        {
+            Simbolo *s = tabela_buscar_hierarquica(escopo_atual, $2);
+            if (s && s->categoria == TIPO_GELATO) {
+                $$ = TIPO_GELATO;
+                struct_corrente = $2;
+            } else {
+                $$ = TIPO_INVALIDO;
+                struct_corrente = NULL;
+                registrar_erro(yylineno, "struct '%s' não declarada", $2);
+            }
+        }
+    | TOK_KW_ENUM TOK_ID
+        {
+            Simbolo *s = tabela_buscar_hierarquica(escopo_atual, $2);
+            if (s && s->categoria == TIPO_ENUM) {
+                $$ = TIPO_ENUM;
+            } else {
+                $$ = TIPO_INVALIDO;
+                registrar_erro(yylineno, "enum '%s' não declarado", $2);
+            }
+            struct_corrente = NULL;
+        }
     | TOK_ID
         {
             Simbolo *s = tabela_buscar_hierarquica(escopo_atual, $1);
             if (s && s->categoria == TIPO_TYPEDEF) {
-                /* Resolve typedef (pode ser typedef de struct ou primitivo) */
                 $$ = s->dados.td.tipo_alvo;
                 if ($$ == TIPO_GELATO && s->dados.td.simbolo_alvo) {
-                    /* Se é typedef de struct, rastreia qual struct */
                     struct_corrente = s->dados.td.simbolo_alvo->nome;
                 } else {
                     struct_corrente = NULL;
                 }
             } else if (s && s->categoria == TIPO_GELATO) {
-                /* Referência direta a struct (sem typedef) */
                 $$ = TIPO_GELATO;
                 struct_corrente = $1;
             } else {
                 $$ = TIPO_INVALIDO;
-                registrar_erro(yylineno, "tipo '%s' não reconhecido", $1);
                 struct_corrente = NULL;
+                registrar_erro(yylineno, "tipo '%s' não reconhecido", $1);
             }
         }
     ;
-
-
 /* ══════════════════════════════════════════════════════════════════════
    FUNÇÕES
    ══════════════════════════════════════════════════════════════════════ */

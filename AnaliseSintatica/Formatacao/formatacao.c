@@ -83,26 +83,27 @@ static char* colorir_linha(const char *line) {
         }
         
         /* Detectar comentário no formato | texto | (com espaço) */
+       /* Comentário no formato | texto | (com espaços colados nos pipes) */
         if (!em_string && !em_comentario && buffer[i] == '|') {
-            int j = i + 1;
-            int has_space = 0;
-            while (buffer[j] != '\0' && buffer[j] != '|') {
-                if (buffer[j] == '\n') break;
-                if (buffer[j] == ' ') {
-                    has_space = 1;
-                    break;
+            // Verifica se o próximo caractere é espaço (comentário exige espaço após o pipe)
+            if (buffer[i+1] == ' ') {
+                int j = i + 2; // pula o espaço
+                // Avança até encontrar outro '|' ou fim da linha
+                while (buffer[j] != '\0' && buffer[j] != '|' && buffer[j] != '\n') {
+                    j++;
                 }
-                j++;
+                // Se encontrou um '|' de fechamento e o caractere anterior a ele é espaço
+                if (buffer[j] == '|' && j > i + 2 && buffer[j-1] == ' ') {
+                    em_comentario = 1;
+                    strcat(output, C_COMENTARIOS);
+                    strncat(output, &buffer[i], 1);
+                    i++;
+                    continue;
+                }
             }
-            if (has_space && buffer[j] == '|') {
-                em_comentario = 1;
-                strcat(output, C_COMENTARIOS);
-                strncat(output, &buffer[i], 1);
-                i++;
-                continue;
-            }
+            // Se não for comentário, cai fora e será tratado como separador adiante
         }
-        
+                
         if (em_comentario) {
             strncat(output, &buffer[i], 1);
             i++;
