@@ -1,0 +1,22 @@
+plano secreto | typedef de tipo primitivo |
+madama stuart Numero,
+madama blablabla Texto,
+madama moodi Booleano,
+
+plano secreto | typedef de struct |
+madama gelato :)
+    para tu stuart idade,
+    para tu blablabla nome,
+:( Pessoa,
+madama Pessoa PessoaAlias,
+
+missao :)
+    plano secreto | uso do alias em declaracao |
+    para tu Numero n muack 42,
+    para tu Texto t muack "ola",
+    para tu Booleano b muack bananana,
+
+    plano secreto | uso do alias de struct |
+    para tu PessoaAlias p,
+    para tu stuart i muack p.idade,
+:(

@@ -51,21 +51,6 @@ void criar_novo_escopo() {
 // Destruir escopo ao encontrar ":("
 void finalizar_escopo() {
     if (escopo_atual->pai != NULL) {
-        for (int i = 0; i < TAM_HASH; i++) {
-            Simbolo *s = escopo_atual->entradas[i];
-            while (s) {
-                if (!s->usado && s->categoria != TIPO_FUNCAO) {
-                    if (s->inicializado)
-                        registrar_aviso(s->linha,
-                            "variável '%s' inicializada mas nunca usada", s->nome);
-                    else
-                        registrar_aviso(s->linha,
-                            "variável '%s' declarada mas nunca usada", s->nome);
-                }
-                s = s->proximo;
-            }
-        }
-
         TabelaHash *temp = escopo_atual;
         escopo_atual = escopo_atual->pai; // Volta para o pai
         tabela_imprimir(temp);          // Imprime tabela do escopo que será fechado
@@ -438,26 +423,33 @@ void tabela_imprimir(TabelaHash *t) {
  
                 /* ── Tipos primitivos ───────────────────────────────── */
                 case TIPO_STUART:
+                    if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
                     snprintf(vbuf, sizeof(vbuf), "%d", *(int *)atual->dados.valor);
                     _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
                 case TIPO_KEVIN:
+                    if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
                     snprintf(vbuf, sizeof(vbuf), "%ld", *(long int *)atual->dados.valor);
                     _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
                 case TIPO_BOB:
+                    if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
                     snprintf(vbuf, sizeof(vbuf), "%d", *(short int *)atual->dados.valor);
                     _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
                 case TIPO_WII:
+                    if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
                     snprintf(vbuf, sizeof(vbuf), "%.4f", *(float *)atual->dados.valor);
                     _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
                 case TIPO_WIIII:
+                    if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
                     snprintf(vbuf, sizeof(vbuf), "%.6lf", *(double *)atual->dados.valor);
                     _tb_linha(nome_buf, cor, tipo, CY, vbuf); break;
                 case TIPO_MOODI:
+                    if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
                     _tb_linha(nome_buf, cor, tipo, MG,
                         *(char *)atual->dados.valor ? "bananana (true)" : "bananonina (false)");
                     break;
                 case TIPO_BLABLABLA:
-                    snprintf(vbuf, sizeof(vbuf), "\"%s\"", (char *)atual->dados.valor);
+                    if (!atual->dados.valor) { _tb_linha(nome_buf, cor, tipo, GY, "(sem valor)"); break; }
+                    snprintf(vbuf, sizeof(vbuf), "%s", (char *)atual->dados.valor);
                     _tb_linha(nome_buf, cor, tipo, GR, vbuf); break;
  
                 case TIPO_CONSTANTE:

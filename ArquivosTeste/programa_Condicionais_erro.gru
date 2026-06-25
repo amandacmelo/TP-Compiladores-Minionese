@@ -1,0 +1,50 @@
+plano secreto |========== TESTES COM ERROS SEMANTICOS EM CONDICIONAIS ==========|
+
+underwear stuart LIMITE muack 60,
+
+missao :)
+
+    para tu stuart nota muack 75,
+    para tu blablabla situacao muack "",
+    para tu moodi aprovado muack bananana,
+    para tu moodi semInicializar,
+
+    plano secreto | ERRO/AVISO: condicao de potato? usando stuart em vez de moodi |
+    plano secreto | ERRO: situacao eh blablabla, mas recebe stuart |
+    potato? nota :)
+        situacao muack 10,
+    :(
+
+    para tu stuart x muack 10,
+
+    potato? x :)
+    :(
+
+    plano secreto | ERRO/AVISO: condicao de papaya? usando blablabla em vez de moodi |
+    plano secreto | ERRO: nota eh stuart, mas recebe blablabla |
+    papaya? situacao :)
+        nota muack "oitenta",
+
+        potato? nota :)
+        situacao muack 19,
+    :(
+
+    :(
+
+    plano secreto | AVISO: semInicializar eh moodi, mas foi usada antes de receber valor |
+    papaya? semInicializar :)
+        nota muack nota mas 1,
+    :(
+
+    plano secreto | ERRO: minimo nao foi declarada antes de ser usada na condicao |
+    plano secreto | ERRO: aprovado eh moodi, mas recebe blablabla |
+    papaya? nota el macho minimo :)
+        aprovado muack "sim",
+    :(
+
+    plano secreto | ERRO: LIMITE eh constante e nao pode ser reatribuida |
+    bapple :)
+        LIMITE muack 50,
+    :(
+
+:(

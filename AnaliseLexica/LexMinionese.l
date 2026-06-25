@@ -3,7 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "tokens.h"
-#include "parser_minionese.tab.h"
+#include "AnaliseSintatica/valsem.h"
+#include "AnaliseSintatica/parser_minionese.tab.h"
 
 int coluna = 1;
 int num_tokens = 0;
@@ -19,9 +20,12 @@ static char *dup_lex(void) {
 }
 
 void erro_lexico(const char *lexema) {
+    char msg[256];
+    snprintf(msg, sizeof(msg), "simbolo nao reconhecido '%s'", lexema);
     fprintf(stderr,
-        "\033[1;31m[ERRO LEXICO] Linha %d, Coluna %d: simbolo nao reconhecido '%s'\033[0m\n",
-        yylineno, coluna, lexema);
+        "\033[1;31m[ERRO LEXICO] Linha %d, Coluna %d: %s\033[0m\n",
+        yylineno, coluna, msg);
+    registrar_erro_lexico(yylineno, msg);
 }
 %}
 
@@ -49,8 +53,11 @@ WS      [ \t\r]+
         else           coluna++;
     }
     if (c == '|') coluna++;
-    else fprintf(stderr,
-        "\033[1;31m[ERRO LEXICO] Linha %d: comentario nao fechado\033[0m\n", yylineno);
+    else {
+        fprintf(stderr,
+            "\033[1;31m[ERRO LEXICO] Linha %d: comentario nao fechado\033[0m\n", yylineno);
+        registrar_erro_lexico(yylineno, "comentario nao fechado");
+    }
 }
 
 "para tu"           { coluna += yyleng; return emitir_token(TOK_KW_DECL);     }
@@ -123,7 +130,16 @@ WS      [ \t\r]+
 
 {FLOAT}             { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_FLOAT);  }
 {INT}               { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_INT);    }
-{STR}               { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_LIT_STRING); }
+{STR}  {
+    coluna += yyleng;
+    /* remove as aspas: copia yytext+1 com tamanho yyleng-2 */
+    char *s = malloc(yyleng - 1);
+    strncpy(s, yytext + 1, yyleng - 2);
+    s[yyleng - 2] = '\0';
+    yylval.str = s;
+    return emitir_token(TOK_LIT_STRING);
+}
+
 {ID}                { coluna += yyleng; yylval.str = dup_lex(); return emitir_token(TOK_ID);         }
 
 .                   {

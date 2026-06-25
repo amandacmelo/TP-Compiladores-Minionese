@@ -1,0 +1,17 @@
+plano secreto |========== TESTE DE ENUM CORRETO E ENUM INEXISTENTE ==========|
+
+plano secreto | CASO CORRETO: enum declarado e variavel usando esse enum |
+HanaDulSae Humor :)
+    FELIZ & TRISTE & NEUTRO
+:( ,
+
+missao :)
+
+    plano secreto | OK: Humor existe |
+    para tu HanaDulSae Humor humorAtual,
+
+    plano secreto | ERRO ESPERADO: EstadoInexistente nao foi declarado como enum |
+    plano secreto | LACUNA PROVAVEL: pelo parser atual, "HanaDulSae ID" vira TIPO_ENUM sem conferir se ID existe |
+    para tu HanaDulSae EstadoInexistente estadoAtual,
+
+:(

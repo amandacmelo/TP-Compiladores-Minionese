@@ -1,0 +1,22 @@
+missao :)
+    plano secreto | declaracao com inicializacao |
+    tropa stuart v[3] muack |10 & 20 & 30|,
+
+    plano secreto | acesso valido primeiro elemento |
+    para tu stuart a muack v[0],
+
+    plano secreto | acesso valido ultimo elemento |
+    para tu stuart b muack v[2],
+
+    plano secreto | atribuicao valida |
+    v[1] muack 50,
+
+    plano secreto | indice via variavel - nao verificavel em compile time |
+    para tu stuart i muack 1,
+    para tu stuart c muack v[i],
+
+    plano secreto | foreach em vetor correto |
+    whaaat val em v :)
+        para tu stuart dobro muack val mas val,
+    :(
+:(
