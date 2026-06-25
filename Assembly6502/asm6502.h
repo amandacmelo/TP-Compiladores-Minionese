@@ -1,0 +1,136 @@
+/*
+ * asm6502.h — Tradutor de Código Intermediário de Três Endereços
+ *             para Assembly MOS6502
+ *
+ * Uso:
+ *   ./asm6502 entrada.ic saida.asm
+ *
+ * Formato do arquivo de entrada (.ic):
+ *   Uma instrução por linha. Linhas em branco e comentários (;) são ignorados.
+ *
+ *   Formatos aceitos:
+ *     result = arg1              (IC_ASSIGN — cópia)
+ *     result = arg1 OP arg2      (IC_BINOP  — binária)
+ *     result = OP arg1           (IC_UNOP   — unária: ! -)
+ *     goto label                 (IC_GOTO)
+ *     ifFalse cond goto label    (IC_IF_GOTO)
+ *     label:                     (IC_LABEL)
+ *     param arg1                 (IC_PARAM)
+ *     result = call func, nargs  (IC_CALL com retorno)
+ *     call func, nargs           (IC_CALL sem retorno)
+ *     return arg1                (IC_RETURN com valor)
+ *     return                     (IC_RETURN sem valor)
+ *     result = arg1[arg2]        (IC_INDEX_R)
+ *     result[arg1] = arg2        (IC_INDEX_W)
+ *     begin_func nome            (IC_BEGIN_FUNC)
+ *     end_func nome              (IC_END_FUNC)
+ *
+ *   Números nos operandos são tratados como literais (#imm).
+ *   Nomes começando com letra são variáveis/temporários (zero page).
+ *
+ * Mapa de memória zero page gerado:
+ *   $00–$0F  reservado (uso interno / param stack)
+ *   $10–$3F  variáveis de usuário (até 48 variáveis nomeadas)
+ *   $40–$6F  temporários (t1, t2, …)
+ *   $50       variável especial "__res__" — resultado observável fixo
+ *   $70–$7F  param buffer (até 8 parâmetros em voo)
+ *   $80–$FF  espaço livre / uso do programador
+ */
+
+#ifndef ASM6502_H
+#define ASM6502_H
+
+#include <stdio.h>
+
+/* ── Tamanhos máximos ────────────────────────────────────────────────── */
+#define NOME_MAX     64
+#define LINHA_MAX   256
+#define MAX_VARS    128   /* variáveis + temporários mapeáveis           */
+#define MAX_PARAMS    8   /* profundidade máxima do buffer de params      */
+
+/* ── Endereços base na zero page ─────────────────────────────────────── */
+#define END_BASE_VAR    0x10   /* variáveis nomeadas de usuário           */
+#define END_BASE_TEMP   0x40   /* temporários (t1, t2, …)                */
+#define END_ESPECIAL    0x50   /* __res__ — resultado fixo observável     */
+#define END_PARAM_BUF   0x70   /* buffer de parâmetros em voo            */
+#define END_RETVAL      0x0E   /* endereço de retorno de função           */
+#define END_TEMP_LABEL  0x0F   /* scratch de 1 byte para labels longos   */
+
+/* ── Tipos de operando ───────────────────────────────────────────────── */
+typedef enum {
+    OP_LITERAL,    /* número inteiro, ex: 10, 255                        */
+    OP_VARIAVEL,   /* nome mapeado para zero page                        */
+    OP_LABEL,      /* rótulo de salto                                    */
+    OP_VAZIO,      /* campo não utilizado nesta instrução                */
+} TipoOperando;
+
+/* ── Um operando ─────────────────────────────────────────────────────── */
+typedef struct {
+    TipoOperando tipo;
+    char         nome[NOME_MAX];  /* usado quando tipo == OP_VARIAVEL ou OP_LABEL */
+    int          valor;           /* usado quando tipo == OP_LITERAL              */
+} Operando;
+
+/* ── Opcodes reconhecidos ────────────────────────────────────────────── */
+typedef enum {
+    IC_ASSIGN,
+    IC_BINOP,
+    IC_UNOP,
+    IC_GOTO,
+    IC_IF_GOTO,
+    IC_LABEL,
+    IC_PARAM,
+    IC_CALL,
+    IC_RETURN,
+    IC_INDEX_R,
+    IC_INDEX_W,
+    IC_BEGIN_FUNC,
+    IC_END_FUNC,
+    IC_DESCONHECIDO,
+} OpcodeIC;
+
+/* ── Uma instrução intermediária parseada ───────────────────────────── */
+typedef struct {
+    OpcodeIC op;
+    char     result[NOME_MAX];
+    char     arg1  [NOME_MAX];
+    char     arg2  [NOME_MAX];
+    char     op_str[16];
+    int      numero;
+} InstrIC;
+
+/* ── Entrada da tabela de símbolos (variável → endereço zero page) ─── */
+typedef struct {
+    char nome    [NOME_MAX];
+    int  endereco;
+    int  eh_temp;    /* 1 se for temporário (tN), 0 se for variável nomeada */
+} EntradaVar;
+
+/* ── Contexto global do tradutor ─────────────────────────────────────── */
+typedef struct {
+    EntradaVar vars      [MAX_VARS];
+    int        num_vars;
+    int        prox_var;   /* próximo endereço livre para variável          */
+    int        prox_temp;  /* próximo endereço livre para temporário        */
+    int        param_sp;   /* stack pointer do buffer de params (0–7)       */
+    char       func_atual[NOME_MAX]; /* função corrente (para labels únicos)*/
+} ContextoASM;
+
+/* ── API pública ─────────────────────────────────────────────────────── */
+
+/* Inicializa o contexto (zera tabela, reseta ponteiros) */
+void asm_init(ContextoASM *ctx);
+
+/* Lê arquivo .ic e preenche array de InstrIC; retorna número de instruções lidas */
+int asm_ler_ic(const char *caminho, InstrIC *instrs, int capacidade);
+
+/* Traduz array de InstrIC para assembly 6502 e escreve em saida */
+void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *saida);
+
+/* Resolve ou aloca endereço zero page para um nome; retorna o endereço */
+int asm_resolver_var(ContextoASM *ctx, const char *nome);
+
+/* Imprime a tabela de símbolos gerada (para debug) */
+void asm_imprimir_mapa(const ContextoASM *ctx, FILE *saida);
+
+#endif /* ASM6502_H */
