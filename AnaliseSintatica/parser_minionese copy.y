@@ -141,6 +141,122 @@ void registrar_aviso(int linha, const char *fmt, ...) {
     va_end(ap);
     num_avisos++;
 }
+static void imprimir_banner_erros(void) {
+    #define LARGURA_CAIXA_ERRO 140
+ 
+    fprintf(stderr, "\033[1;31m\n╔");
+    for (int i = 0; i < LARGURA_CAIXA_ERRO; i++) fprintf(stderr, "═");
+    fprintf(stderr, "╗\n");
+ 
+    char titulo1[80], titulo2[80];
+    snprintf(titulo1, sizeof(titulo1),
+        "   Programa NÃO compilado. Total de %-2d erro(s).", num_erros);
+    snprintf(titulo2, sizeof(titulo2),
+        "     Léxicos: %-3d   Sintáticos: %-3d   Semânticos: %-3d",
+        num_erros_lexicos, num_erros_sintaticos, num_erros_semanticos);
+ 
+    for (int t = 0; t < 2; t++) {
+        const char *titulo = (t == 0) ? titulo1 : titulo2;
+        int tbytes = (int)strlen(titulo);
+        int tcols  = 0;
+        for (int i = 0; titulo[i]; ) {
+            unsigned char c = titulo[i];
+            if      (c < 0x80) { i += 1; }
+            else if (c < 0xE0) { i += 2; }
+            else if (c < 0xF0) { i += 3; }
+            else               { i += 4; }
+            tcols++;
+        }
+        int tpadding = LARGURA_CAIXA_ERRO + (tbytes - tcols);
+        fprintf(stderr, "║%-*s║\n", tpadding, titulo);
+    }
+ 
+    fprintf(stderr, "╠");
+    for (int i = 0; i < LARGURA_CAIXA_ERRO; i++) fprintf(stderr, "═");
+    fprintf(stderr, "╣\n");
+ 
+    int lim = num_erros < MAX_ERROS ? num_erros : MAX_ERROS;
+    for (int e = 0; e < lim; e++) {
+        const char *msg = lista_erros[e].msg;
+        int len = (int)strlen(msg), offset = 0, primeira = 1;
+        while (offset < len || primeira) {
+            int MAX_COL = primeira ? (LARGURA_CAIXA_ERRO - 35) : LARGURA_CAIXA_ERRO;
+            char chunk[256] = "";
+            int chunk_cols = 0, chunk_bytes = 0;
+            int i = offset;
+            int last_sp_i = offset, last_sp_bytes = 0, last_sp_cols = 0;
+            while (i < len && chunk_cols < MAX_COL) {
+                unsigned char c = msg[i];
+                int sz = (c < 0x80) ? 1 : (c < 0xE0) ? 2 : (c < 0xF0) ? 3 : 4;
+                if (chunk_cols + 1 > MAX_COL) break;
+                if (c == ' ') {
+                    last_sp_i     = i + sz;
+                    last_sp_bytes = chunk_bytes + sz;
+                    last_sp_cols  = chunk_cols  + 1;
+                }
+                memcpy(chunk + chunk_bytes, msg + i, sz);
+                chunk_bytes += sz; chunk_cols++; i += sz;
+            }
+            if (i < len && last_sp_i > offset) {
+                i = last_sp_i; chunk_bytes = last_sp_bytes; chunk_cols = last_sp_cols;
+            }
+            chunk[chunk_bytes] = '\0';
+            if (primeira) {
+                int padding = (LARGURA_CAIXA_ERRO - 35) + (chunk_bytes - chunk_cols);
+                fprintf(stderr, "║  Erro %2d %-11s → linha %3d: %-*s║\n",
+                        e + 1, lista_erros[e].tipo,
+                        lista_erros[e].linha, padding, chunk);
+                primeira = 0;
+            } else {
+                int cbytes = (int)strlen(chunk), ccols = 0;
+                for (int ci = 0; chunk[ci]; ) {
+                    unsigned char cc = chunk[ci];
+                    if      (cc < 0x80) { ci += 1; }
+                    else if (cc < 0xE0) { ci += 2; }
+                    else if (cc < 0xF0) { ci += 3; }
+                    else                { ci += 4; }
+                    ccols++;
+                }
+                int cont_padding = LARGURA_CAIXA_ERRO + (cbytes - ccols);
+                fprintf(stderr, "║  %-*s║\n", cont_padding, chunk);
+            }
+            offset = i;
+            if (offset >= len) break;
+        }
+    }
+    fprintf(stderr, "╚");
+    for (int i = 0; i < LARGURA_CAIXA_ERRO; i++) fprintf(stderr, "═");
+    fprintf(stderr, "╝\n\033[0m");
+    #undef LARGURA_CAIXA_ERRO
+}
+ 
+static void imprimir_banner_avisos(void) {
+    fprintf(stderr, "\033[1;33m\n"
+        "╔═══════════════════════════════════════════════════════════════════════════════════════════════════════════════╗\n"
+        "║   Análise concluída com %-2d aviso(s).                                                                          ║\n"
+        "╠═══════════════════════════════════════════════════════════════════════════════════════════════════════════════╣\n",
+        num_avisos);
+ 
+    int lim_av = num_avisos < MAX_ERROS ? num_avisos : MAX_ERROS;
+    for (int a = 0; a < lim_av; a++) {
+        const char *msg = lista_avisos[a].msg;
+        int bytes = (int)strlen(msg), colunas = 0;
+        for (int i = 0; msg[i]; ) {
+            unsigned char c = msg[i];
+            if      (c < 0x80) { i += 1; }
+            else if (c < 0xE0) { i += 2; }
+            else if (c < 0xF0) { i += 3; }
+            else               { i += 4; }
+            colunas++;
+        }
+        int padding = 75 + (bytes - colunas);
+        fprintf(stderr, "║   Aviso %2d → Próximo à linha %3d: %-*s ║\n",
+                a + 1, lista_avisos[a].linha, padding, msg);
+    }
+    fprintf(stderr,
+        "╚═══════════════════════════════════════════════════════════════════════════════════════════════════════════════╝\n"
+        "\033[0m\n");
+}
 
 /* ── Controle de blocos e loops ─────────────────────────────────────── */
 
@@ -1443,10 +1559,11 @@ foreach_stmt
  */
 
         /* ── Operadores lógicos → TIPO_MOODI, sem valor concreto ── */
+        /* ── Operadores lógicos → TIPO_MOODI ── */
+        /* ALTERADO: folding lógico quando ambos os operandos têm tem_valor=1 */
 expr
     
-    /* ── Operadores lógicos → TIPO_MOODI ── */
-    /* ALTERADO: folding lógico quando ambos os operandos têm tem_valor=1 */
+
     : expr TOK_OP_OR expr
         {
             char *t = novo_temp();

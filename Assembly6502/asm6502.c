@@ -506,13 +506,6 @@ static void traduzir_unop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
 
 void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
 
-    /* ── Cabeçalho ───────────────────────────────────────────────────── */
-    fprintf(out,
-        "; ════════════════════════════════════════════════════════\n"
-        "; Assembly MOS6502 gerado pelo compilador Minionese\n"
-        "; Simulador: https://skilldrick.github.io/easy6502/\n"
-        "; ════════════════════════════════════════════════════════\n\n"
-    );
 
     /*
      * Primeira passagem — dois sub-passos:
@@ -742,4 +735,26 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
 
     /* ── Finalização ─────────────────────────────────────────────────── */
     fprintf(out, "\nBRK\t\t\t; fim do programa\n");
+}
+
+void asm_traduzir_codegen(FILE *saida, int mapa) {
+    int n = 0;
+    const InstrIC *instrs = codegen_get_instrucoes(&n);
+ 
+    if (n == 0) {
+        fprintf(stderr,
+            "[ASM] Nenhuma instrução intermediária disponível para traduzir.\n");
+        return;
+    }
+ 
+    ContextoASM ctx;
+    asm_init(&ctx);
+    (void)mapa;
+ 
+    /*
+     * asm_traduzir espera (ContextoASM*, const InstrIC*, int, FILE*).
+     * Como InstrIC agora é o mesmo tipo em codegen.h e asm6502.h,
+     * nenhuma conversão é necessária.
+     */
+    asm_traduzir(&ctx, instrs, n, saida);
 }
