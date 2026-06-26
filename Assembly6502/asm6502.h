@@ -41,6 +41,7 @@
 #define ASM6502_H
 
 #include <stdio.h>
+#include "CodTresEnd/codegen.h"
 
 /* ── Tamanhos máximos ────────────────────────────────────────────────── */
 #define NOME_MAX     64
@@ -71,33 +72,7 @@ typedef struct {
     int          valor;           /* usado quando tipo == OP_LITERAL              */
 } Operando;
 
-/* ── Opcodes reconhecidos ────────────────────────────────────────────── */
-typedef enum {
-    IC_ASSIGN,
-    IC_BINOP,
-    IC_UNOP,
-    IC_GOTO,
-    IC_IF_GOTO,
-    IC_LABEL,
-    IC_PARAM,
-    IC_CALL,
-    IC_RETURN,
-    IC_INDEX_R,
-    IC_INDEX_W,
-    IC_BEGIN_FUNC,
-    IC_END_FUNC,
-    IC_DESCONHECIDO,
-} OpcodeIC;
 
-/* ── Uma instrução intermediária parseada ───────────────────────────── */
-typedef struct {
-    OpcodeIC op;
-    char     result[NOME_MAX];
-    char     arg1  [NOME_MAX];
-    char     arg2  [NOME_MAX];
-    char     op_str[16];
-    int      numero;
-} InstrIC;
 
 /* ── Entrada da tabela de símbolos (variável → endereço zero page) ─── */
 typedef struct {
@@ -132,5 +107,7 @@ int asm_resolver_var(ContextoASM *ctx, const char *nome);
 
 /* Imprime a tabela de símbolos gerada (para debug) */
 void asm_imprimir_mapa(const ContextoASM *ctx, FILE *saida);
+
+void asm_traduzir_codegen(FILE *saida, int mapa);
 
 #endif /* ASM6502_H */

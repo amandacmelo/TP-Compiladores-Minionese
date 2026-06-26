@@ -256,6 +256,11 @@ void codegen_imprimir(FILE *saida) {
         contador_instr);
 }
 
+const InstrIC *codegen_get_instrucoes(int *n) {
+    *n = contador_instr;
+    return instrucoes;
+}
+
 /* ══════════════════════════════════════════════════════════════════════
    MAPEAMENTO DE OPERADORES: tokens Minionese → strings padrão IC
    ══════════════════════════════════════════════════════════════════════
