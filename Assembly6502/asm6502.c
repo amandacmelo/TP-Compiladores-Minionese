@@ -69,6 +69,43 @@ void asm_init(ContextoASM *ctx) {
     ctx->vars[0].endereco = END_ESPECIAL;
     ctx->vars[0].eh_temp  = 0;
     ctx->num_vars = 1;
+
+    /* Rastreio do acumulador: começa desconhecido */
+    ctx->acumulador[0] = '\0';
+    ctx->acum_literal  = -1;
+}
+
+/* ── Funções de rastreio do acumulador ──────────────────────────────── */
+
+/* Invalida o rastreio — usado quando o conteúdo de A vira desconhecido */
+static void acum_invalidar(ContextoASM *ctx) {
+    ctx->acumulador[0] = '\0';
+    ctx->acum_literal  = -1;
+}
+
+/* Registra que A agora contém o valor de uma variável/temporário */
+static void acum_set_var(ContextoASM *ctx, const char *nome) {
+    strncpy(ctx->acumulador, nome, NOME_MAX - 1); // Copia o valor, nome dda variável/temporário
+    ctx->acumulador[NOME_MAX - 1] = '\0'; // Garante terminação nula
+    ctx->acum_literal = -1; // Indica que não é um literal
+}
+
+/* Registra que A agora contém um literal imediato */
+static void acum_set_lit(ContextoASM *ctx, int valor) {
+    ctx->acumulador[0] = '\0'; // Indica que não é uma variável/temporário
+    ctx->acum_literal  = valor;
+}
+
+/* Retorna 1 se A já contém a variável pedida */
+static int acum_tem_var(const ContextoASM *ctx, const char *nome) {
+    return ctx->acum_literal == -1 && // A não é um literal
+           ctx->acumulador[0] != '\0' && // A contém algo
+           strcmp(ctx->acumulador, nome) == 0; // A contém a variável/temporário pedida
+}   
+
+/* Retorna 1 se A já contém o literal pedido */
+static int acum_tem_lit(const ContextoASM *ctx, int valor) {
+    return ctx->acum_literal == valor;  
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -329,20 +366,48 @@ int asm_ler_ic(const char *caminho, InstrIC *instrs, int capacidade) {
    EMISSÃO DE ASSEMBLY
    ══════════════════════════════════════════════════════════════════════ */
 
-/* Emite load do operando no acumulador A */
+/* Emite load do operando no acumulador A (pula se A já tem o valor) */
 static void emit_lda(ContextoASM *ctx, const char *operando, FILE *out) {
     if (eh_numero(operando)) {
-        fprintf(out, "LDA #%d\n", atoi(operando));
+        int val = atoi(operando); // Converte o operando para um inteiro
+        if (acum_tem_lit(ctx, val)) { // Se A já contém o literal, não emite LDA
+            fprintf(out, ";  LDA #%d omitido — A já contém %d\n", val, val);
+            return;
+        }
+        fprintf(out, "LDA #%d\n", val);
+        acum_set_lit(ctx, val);
     } else {
+        if (acum_tem_var(ctx, operando)) { // Se A já contém a variável, não emite LDA
+            fprintf(out, ";  LDA $%02X omitido — A já contém %s\n",
+                    asm_resolver_var(ctx, operando), operando);
+            return;
+        }
         int end = asm_resolver_var(ctx, operando);
         fprintf(out, "LDA $%02X\t\t; %s\n", end, operando);
+        acum_set_var(ctx, operando);
     }
 }
 
-/* Emite store do acumulador A no destino */
+/* Emite store do acumulador A no destino e atualiza rastreio */
 static void emit_sta(ContextoASM *ctx, const char *dest, FILE *out) {
     int end = asm_resolver_var(ctx, dest);
     fprintf(out, "STA $%02X\t\t; %s\n", end, dest);
+    /*
+     * Após STA dest, A ainda contém o valor que acabou de ser guardado.
+     * Registrar dest como conteúdo do acumulador permite que um
+     * LDA dest imediatamente posterior seja eliminado.
+     *
+     * Se A continha um literal, o rastreio de literal permanece válido
+     * (STA não muda A), mas também registramos dest para
+     * capturar "LDA dest" subsequente.
+     */
+    if (ctx->acum_literal >= 0) {
+        /* A tem um literal conhecido: manter rastreio do literal E */
+        strncpy(ctx->acumulador, dest, NOME_MAX - 1);  // Atualiza o nome da variável/temporário em A
+        ctx->acumulador[NOME_MAX - 1] = '\0'; // Garante terminação nula
+    } else {
+        acum_set_var(ctx, dest); // A contém o valor de dest agora
+    } 
 }
 
 /* Contador global de labels auxiliares para evitar colisão */
@@ -367,6 +432,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         fprintf(out, "CLC\n");
         if (eh_numero(a2)) fprintf(out, "ADC #%d\n", atoi(a2));
         else fprintf(out, "ADC $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
+        acum_invalidar(ctx);   /* ADC modifica A com resultado desconhecido pois o operando é uma variável */
         emit_sta(ctx, res, out);
         return;
     }
@@ -377,6 +443,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         fprintf(out, "SEC\n");
         if (eh_numero(a2)) fprintf(out, "SBC #%d\n", atoi(a2));
         else fprintf(out, "SBC $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
+        acum_invalidar(ctx);   /* SBC modifica A mas não sabemos o valor exato */
         emit_sta(ctx, res, out);
         return;
     }
@@ -431,8 +498,9 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         fprintf(out, "CMP #0\nBEQ %s\n", lfalse);
         fprintf(out, "LDA #1\n");
         fprintf(out, "JMP %s\n", ldone);
-        fprintf(out, "%s:\nLDA #0\n", lfalse);
-        fprintf(out, "%s:\n", ldone);
+        fprintf(out, "%s:\n", lfalse);  acum_set_lit(ctx, 1);  
+        fprintf(out, "LDA #0\n");       acum_set_lit(ctx, 0);
+        fprintf(out, "%s:\n", ldone);   acum_invalidar(ctx); 
         emit_sta(ctx, res, out);
         return;
     }
@@ -447,8 +515,9 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         emit_lda(ctx, a2, out);
         fprintf(out, "CMP #0\nBNE %s\n", ltrue);
         fprintf(out, "LDA #0\nJMP %s\n", ldone);
-        fprintf(out, "%s:\nLDA #1\n", ltrue);
-        fprintf(out, "%s:\n", ldone);
+        fprintf(out, "%s:\n", ltrue);   acum_invalidar(ctx);   
+        fprintf(out, "LDA #1\n");       acum_set_lit(ctx, 1);
+        fprintf(out, "%s:\n", ldone);   acum_invalidar(ctx);   
         emit_sta(ctx, res, out);
         return;
     }
@@ -486,6 +555,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     else fprintf(out, "CMP $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
 
     fprintf(out, "LDA #1\n\t\t\t; assume verdadeiro\n");
+    acum_set_lit(ctx, 1);
 
     if (strcmp(op, "<") == 0) {
         fprintf(out, "BCC %s\n", ltrue);
@@ -500,7 +570,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         char lnot[32];
         snprintf(lnot, 32, "_cmp_n_%d", id);
         fprintf(out, "BEQ %s\nBCS %s\n", lnot, ltrue);
-        fprintf(out, "%s:\n", lnot);
+        fprintf(out, "%s:\n", lnot);    acum_invalidar(ctx);
     } else if (strcmp(op, ">=") == 0) {
         fprintf(out, "BCS %s\n", ltrue);
     } else {
@@ -510,7 +580,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     }
 
     fprintf(out, "LDA #0\n");
-    fprintf(out, "%s:\n", ltrue);
+    fprintf(out, "%s:\n", ltrue);   acum_invalidar(ctx);   
     fprintf(out, "%s:\n", ldone);
     emit_sta(ctx, res, out);
 }
@@ -525,18 +595,31 @@ static void traduzir_unop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     if (strcmp(op, "-") == 0) {
         /* negação: res = 0 - a1 */
         fprintf(out, "LDA #0\nSEC\n");
+        acum_set_lit(ctx, 0);
         if (eh_numero(a1)) fprintf(out, "SBC #%d\n", atoi(a1));
         else fprintf(out, "SBC $%02X\t\t; %s\n", asm_resolver_var(ctx, a1), a1);
+        acum_invalidar(ctx);   /* SBC modifica A */
         emit_sta(ctx, res, out);
         return;
     }
 
     if (strcmp(op, "!") == 0) {
-        /* NOT lógico: res = (a1 == 0) ? 1 : 0 */
+        /* NOT lógico: res = (a1 == 0) ? 1 : 0
+         *   LDA a1
+         *   CMP #0
+         *   LDA #1
+         *   BEQ _not_t_N   ; se a1==0, fica com 1
+         *   LDA #0
+         * _not_t_N:
+         */
         char ltrue[32];
         snprintf(ltrue, 32, "_not_t_%d", id);
         emit_lda(ctx, a1, out);
-        fprintf(out, "CMP #0\nLDA #1\nBEQ %s\nLDA #0\n%s:\n", ltrue, ltrue);
+        fprintf(out, "CMP #0\n");
+        fprintf(out, "LDA #1\n");   acum_set_lit(ctx, 1);
+        fprintf(out, "BEQ %s\n", ltrue);
+        fprintf(out, "LDA #0\n");   acum_set_lit(ctx, 0);
+        fprintf(out, "%s:\n", ltrue); acum_invalidar(ctx); 
         emit_sta(ctx, res, out);
         return;
     }
@@ -631,6 +714,8 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
 
             /* ── Rótulo ─────────────────────────────────────────────── */
             case IC_LABEL:
+                /* Ponto de entrada de desvio: A pode vir de outro caminho */
+                acum_invalidar(ctx);
                 fprintf(out, "\n%s:\n", ins->result);
                 break;
 
@@ -653,6 +738,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
             /* ── Salto incondicional ────────────────────────────────── */
             case IC_GOTO:
                 fprintf(out, "JMP %s\n", ins->result);
+                acum_invalidar(ctx);
                 break;
 
             /*
@@ -660,11 +746,13 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
              *
              * Carrega a condição, compara com 0.
              * Se igual a 0 (falso), salta.
+             * Após o BEQ dois fluxos convergem na instrução seguinte.
              */
             case IC_IF_GOTO:
                 emit_lda(ctx, ins->arg1, out);
                 fprintf(out, "CMP #0\n");
                 fprintf(out, "BEQ %s\n", ins->result);
+                acum_invalidar(ctx);
                 break;
 
             /*
@@ -679,6 +767,8 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                         END_PARAM_BUF + ctx->param_sp,
                         ctx->param_sp,
                         ins->arg1);
+                /* STA direto: registrar manualmente que A ainda tem arg1 */
+                acum_set_var(ctx, ins->arg1);
                 ctx->param_sp++;
                 break;
 
@@ -690,9 +780,11 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
              */
             case IC_CALL:
                 fprintf(out, "JSR %s\n", ins->arg1);
-                ctx->param_sp = 0;  /* reseta buffer de params */
+                ctx->param_sp = 0;
+                acum_invalidar(ctx);   /* JSR/RTS podem modificar A */
                 if (ins->result[0]) {
                     fprintf(out, "LDA $%02X\t\t; retval\n", END_RETVAL);
+                    acum_invalidar(ctx); /* valor retornado desconhecido aqui */
                     emit_sta(ctx, ins->result, out);
                 }
                 break;
@@ -708,6 +800,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                     fprintf(out, "STA $%02X\t\t; retval\n", END_RETVAL);
                 }
                 fprintf(out, "RTS\n");
+                acum_invalidar(ctx);
                 break;
 
             /*
@@ -717,8 +810,6 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
              *   LDX idx
              *   LDA base,X
              *   STA result
-             *
-             * Funciona para vetores com base em zero page e índice < 256.
              */
             case IC_INDEX_R: {
                 int base_end = asm_resolver_var(ctx, ins->arg1);
@@ -729,6 +820,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                             asm_resolver_var(ctx, ins->arg2), ins->arg2);
                 }
                 fprintf(out, "LDA $%02X,X\t; %s[idx]\n", base_end, ins->arg1);
+                acum_invalidar(ctx);   /* LDA indexado: valor depende do índice */
                 emit_sta(ctx, ins->result, out);
                 break;
             }
@@ -751,6 +843,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                 emit_lda(ctx, ins->arg2, out);
                 fprintf(out, "STA $%02X,X\t; %s[idx] = %s\n",
                         base_end, ins->result, ins->arg2);
+                acum_invalidar(ctx);   /* STA indexado: não rastreamos base[X] */
                 break;
             }
 
@@ -758,6 +851,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
             case IC_BEGIN_FUNC:
                 strncpy(ctx->func_atual, ins->result, NOME_MAX - 1);
                 ctx->param_sp = 0;
+                acum_invalidar(ctx);
                 fprintf(out, "\n; ── função: %s ──────────────────────────\n",
                         ins->result);
                 fprintf(out, "%s:\n", ins->result);
@@ -769,6 +863,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                 fprintf(out, "; ── fim de %s ───────────────────────────\n\n",
                         ins->result);
                 ctx->func_atual[0] = '\0';
+                acum_invalidar(ctx);
                 break;
 
             case IC_DESCONHECIDO:

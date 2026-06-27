@@ -89,6 +89,12 @@ typedef struct {
     int        prox_temp;  /* próximo endereço livre para temporário        */
     int        param_sp;   /* stack pointer do buffer de params (0–7)       */
     char       func_atual[NOME_MAX]; /* função corrente (para labels únicos)*/
+
+    /*
+     * Rastreio do acumulador para eliminar LDA/STA redundantes
+     */
+    char acumulador  [NOME_MAX]; /* nome da variável/temporário atualmente em A ou "" = desconhecido                      */
+    int  acum_literal;           /* >= 0: A == #imm (valor); -1: não é literal     */
 } ContextoASM;
 
 /* ── API pública ─────────────────────────────────────────────────────── */
