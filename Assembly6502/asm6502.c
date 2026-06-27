@@ -26,6 +26,18 @@ static int eh_numero(const char *s) {
     return 1;
 }
 
+/* Retorna 1 se valor é potência de 2 (positiva) */
+static int eh_potencia_de_dois(int valor) {
+    return valor > 0 && (valor & (valor - 1)) == 0;
+}
+
+/* Retorna log2 de uma potência de 2 (quantos shifts) */
+static int log2_inteiro(int valor) {
+    int shifts = 0;
+    while (valor > 1) { valor >>= 1; shifts++; }
+    return shifts;
+}
+
 /* Remove espaços no início e fim; modifica in-place */
 static void trim(char *s) {
     if (!s) return;
@@ -365,6 +377,39 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         fprintf(out, "SEC\n");
         if (eh_numero(a2)) fprintf(out, "SBC #%d\n", atoi(a2));
         else fprintf(out, "SBC $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
+        emit_sta(ctx, res, out);
+        return;
+    }
+
+    /* ── Multiplicação com otimização de substituir multiplicação por shifts ────────────────────────────────────────────────── */
+    if (strcmp(op, "*") == 0) {
+        int valor;
+        const char *var_operand;
+
+        if (eh_numero(a1) && eh_potencia_de_dois(atoi(a1))) {
+            valor = atoi(a1);
+            var_operand = a2;
+        } else if (eh_numero(a2) && eh_potencia_de_dois(atoi(a2))) {
+            valor = atoi(a2);
+            var_operand = a1;
+        } else {
+            /* Carrega operandos nos slots de parâmetro antes de chamar MULT */
+            emit_lda(ctx, a1, out);
+            fprintf(out, "STA $%02X\t\t; param_mult[0] = %s\n", END_PARAM_BUF, a1);
+            emit_lda(ctx, a2, out);
+            fprintf(out, "STA $%02X\t\t; param_mult[1] = %s\n", END_PARAM_BUF + 1, a2);
+            fprintf(out, "JSR MULT\n");
+            fprintf(out, "LDA $%02X\t\t; retval MULT\n", END_RETVAL);
+            emit_sta(ctx, res, out);
+            return;
+        }
+
+        /* Potência de 2: usa ASL */
+        int shifts = log2_inteiro(valor);
+        emit_lda(ctx, var_operand, out);
+        for (int s = 0; s < shifts; s++) {
+            fprintf(out, "ASL A\n");
+        }
         emit_sta(ctx, res, out);
         return;
     }

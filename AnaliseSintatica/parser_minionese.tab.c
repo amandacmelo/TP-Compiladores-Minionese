@@ -3210,7 +3210,7 @@ yyreduce:
                     (yyval.val).v.dval = (yyvsp[-2].val).v.dval - (yyvsp[0].val).v.dval;
                 else
                     (yyval.val).v.ival = (yyvsp[-2].val).v.ival - (yyvsp[0].val).v.ival;
-                snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
+                //snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
             }
@@ -3235,7 +3235,7 @@ yyreduce:
                     (yyval.val).v.dval = (yyvsp[-2].val).v.dval * (yyvsp[0].val).v.dval;
                 else
                     (yyval.val).v.ival = (yyvsp[-2].val).v.ival * (yyvsp[0].val).v.ival;
-                snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
+                //snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
             }
@@ -3272,7 +3272,7 @@ yyreduce:
                         (yyval.val).v.ival = (yyvsp[-2].val).v.ival / (yyvsp[0].val).v.ival;
                     }
                 }
-                snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
+                //snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
             }
@@ -3299,7 +3299,7 @@ yyreduce:
                 } else {
                     (yyval.val).v.ival = (yyvsp[-2].val).v.ival % (yyvsp[0].val).v.ival;
                 }
-                snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
+                //snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
             }
@@ -3332,7 +3332,7 @@ yyreduce:
                     long long r = 1;
                     for (long long i = 0; i < (exp < 0 ? 0 : exp); i++) r *= base;
                     (yyval.val).v.ival = r;
-                    snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
+                    //snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
                 }
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
@@ -3354,7 +3354,7 @@ yyreduce:
                     (yyval.val).v.dval = -(yyvsp[0].val).v.dval;
                 else
                     (yyval.val).v.ival = -(yyvsp[0].val).v.ival;
-                snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
+                //snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
             }
@@ -3372,7 +3372,7 @@ yyreduce:
             if ((yyvsp[0].val).tem_valor) { /* ALTERADO: folding unário + (identidade) */
                 (yyval.val).tem_valor = 1;
                 (yyval.val).v = (yyvsp[0].val).v;
-                snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
+                //snprintf(t, LUGAR_MAX, "%lld", (yyval.val).v.ival);
             } else {
                 (yyval.val).tem_valor = 0; (yyval.val).v.ival = 0;
             }
