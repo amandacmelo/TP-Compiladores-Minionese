@@ -2270,6 +2270,7 @@ int main(int argc, char **argv) {
     if (num_erros == 0 && resultado == 0) {
         inserir_goto_inicial_para_main(); 
         codegen_otimizar_constantes();
+        codegen_otimizar_subexpressoes();
     }
 
     /* ── Código intermediário (sempre impresso quando sem erros) ─────── */

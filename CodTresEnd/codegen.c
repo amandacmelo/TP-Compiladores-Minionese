@@ -258,6 +258,18 @@ static int eh_definicao_temporaria(const InstrIC *ins) {
            isdigit((unsigned char)ins->result[1]);
 }
 
+static int foi_modificada(const char *var, int inicio, int fim) {
+
+    for (int i = inicio + 1; i < fim; i++) {
+
+        if (instrucoes[i].result[0] != '\0' &&
+            strcmp(instrucoes[i].result, var) == 0)
+            return 1;
+    }
+
+    return 0;
+}
+
 static void renumerar_instrucoes(void) {
     for (int i = 0; i < contador_instr; i++) {
         instrucoes[i].numero = i + 1;
@@ -437,6 +449,50 @@ void codegen_otimizar_constantes(void) {
     }
 
     free(tab);
+}
+
+void codegen_otimizar_subexpressoes(void){
+    for (int i = 0; i < contador_instr; i++) {
+
+        if (instrucoes[i].op != IC_BINOP)
+            continue;
+
+        for (int j = 0; j < i; j++) {
+
+            if (instrucoes[j].op != IC_BINOP)
+                continue;
+
+            if (strcmp(instrucoes[i].op_str,
+                    instrucoes[j].op_str) != 0)
+                continue;
+
+            if (strcmp(instrucoes[i].arg1,
+                    instrucoes[j].arg1) != 0)
+                continue;
+
+            if (strcmp(instrucoes[i].arg2,
+                    instrucoes[j].arg2) != 0)
+                continue;
+
+            if (foi_modificada(instrucoes[i].arg1, j, i))
+                continue;
+
+            if (foi_modificada(instrucoes[i].arg2, j, i))
+                continue;
+
+            /* Substitui pela expressão já calculada */
+
+            instrucoes[i].op = IC_ASSIGN;
+
+            copiar_lugar(instrucoes[i].arg1,
+                        instrucoes[j].result);
+
+            instrucoes[i].arg2[0] = '\0';
+            instrucoes[i].op_str[0] = '\0';
+
+            break;
+        }
+    }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
