@@ -327,8 +327,10 @@ void codegen_otimizar_constantes(void) {
                 break;
 
             case IC_BINOP:
-                propagar_operando(ins->arg1, tab, n_const);
-                propagar_operando(ins->arg2, tab, n_const);
+                if (strcmp(ins->op_str, "*") != 0) {
+                    propagar_operando(ins->arg1, tab, n_const);
+                    propagar_operando(ins->arg2, tab, n_const);
+                }
 
                 if (dobrar_binop(ins)) {
                     tabela_const_definir(tab, &n_const, cap_const,
