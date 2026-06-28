@@ -301,6 +301,7 @@ static CampoTemp campos_temp[MAX_CAMPOS_STRUCT];
 static int       n_campos_temp = 0;
 
 static int num_args_atual = 0;
+static int num_param_atual = 0;
 static char *func_chamada_atual = NULL;
 
 #define MAX_ELEM_INIT 256
@@ -1037,6 +1038,7 @@ func_decl
                 func_corrente = NULL;
             }
             criar_novo_escopo();
+            num_param_atual = 0; 
         }
       TOK_KW_PARAM params
       TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
@@ -1104,6 +1106,10 @@ param
                     tabela_adicionar_param(
                         escopo_atual->pai, func_corrente, $3, $2, yylineno);
                 }
+                char slot[32];
+                snprintf(slot, sizeof(slot), "__param%d__", num_param_atual);
+                emitir(IC_ASSIGN, $3, slot, "", "");
+                num_param_atual++;
                 fprintf(stderr, "\033[1;32m   Parâmetro: %s (%s)\033[0m\n",
                         $3, enum_para_tipo($2));
             } else {
@@ -1130,6 +1136,10 @@ param
                     tabela_adicionar_param(
                         escopo_atual->pai, func_corrente, $3, $2, yylineno);
                 }
+                char slot[32];
+                snprintf(slot, sizeof(slot), "__param%d__", num_param_atual);
+                emitir(IC_ASSIGN, $3, slot, "", "");
+                num_param_atual++;
                 fprintf(stderr,
                     "\033[1;32m   Parâmetro com padrão: %s (%s)\033[0m\n",
                     $3, enum_para_tipo($2));
@@ -1150,6 +1160,8 @@ func_call_expr
       args TOK_PIPE
         {
             Simbolo *f = tabela_buscar_hierarquica(escopo_atual, $2);
+            int tem_retorno = 0;   
+
             if (!f) {
                 registrar_erro(yylineno, "função '%s' não declarada", $2);
                 $$.tipo = TIPO_INVALIDO;
@@ -1166,19 +1178,29 @@ func_call_expr
                 $$.tipo = (f->dados.func.tipo_retorno != NULL)
                         ? *f->dados.func.tipo_retorno
                         : TIPO_INVALIDO;
+                tem_retorno = (f->dados.func.tipo_retorno != NULL
+                            && *f->dados.func.tipo_retorno != TIPO_INVALIDO); 
                 f->usado = 1;
                 fprintf(stderr,
                     "\033[0;37m Chamada de função: %s(%d arg(s))\033[0m\n",
                     $2, num_args_atual);
             }
-            char *t = novo_temp();
+
             char buf_args[32];
             snprintf(buf_args, sizeof(buf_args), "%d", num_args_atual);
-            emitir(IC_CALL, t, $2, "", buf_args);
+
+            if (tem_retorno) {                              
+                char *t = novo_temp();
+                emitir(IC_CALL, t, $2, "", buf_args);
+                snprintf($$.lugar, LUGAR_MAX, "%s", t);
+            } else {
+                emitir(IC_CALL, "", $2, "", buf_args);     
+                $$.lugar[0] = '\0';
+            }
+
             $$.tem_valor  = 0;
             $$.tem_assign = 0;
             $$.v.ival     = 0;
-            snprintf($$.lugar, LUGAR_MAX, "%s", t);
             num_args_atual    = 0;
             func_chamada_atual = NULL;
         }
@@ -1226,7 +1248,10 @@ arg
 
 main_decl
     : TOK_KW_MAIN TOK_BLOCK_OPEN
-        { criar_novo_escopo(); }
+        { 
+            criar_novo_escopo(); 
+            emitir(IC_LABEL, "missao", "", "", ""); 
+        }
       stmts TOK_BLOCK_CLOSE
         {
             fprintf(stderr, "\033[1;32m Bloco main encerrado\033[0m\n");
@@ -2243,6 +2268,7 @@ int main(int argc, char **argv) {
     tabela_imprimir(escopo_atual);
  
     if (num_erros == 0 && resultado == 0) {
+        inserir_goto_inicial_para_main(); 
         codegen_otimizar_constantes();
     }
 

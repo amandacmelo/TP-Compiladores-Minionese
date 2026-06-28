@@ -157,6 +157,7 @@ void emitir(OpcodeIC    op,
  * de funcao para evitar propagar valores atraves de juncoes de controle.
  */
 void codegen_otimizar_constantes(void);
+void inserir_goto_inicial_para_main(void); 
 
 /*
  * Imprime todas as instruções emitidas em formato legível para stdout

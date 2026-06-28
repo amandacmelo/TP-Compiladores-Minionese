@@ -29,6 +29,7 @@ static int contador_instr = 0;
 static InstrIC *instrucoes     = NULL;
 static int      cap_instrucoes = 0;
 
+
 /* Copia segura para campos result/arg de InstrIC. */
 static void copiar_lugar(char *dst, const char *src) {
     strncpy(dst, src ? src : "", LUGAR_MAX - 1);
@@ -220,7 +221,7 @@ static int dobrar_binop(InstrIC *ins) {
 
     if (!eh_literal_inteiro(ins->arg1, &a) ||
         !eh_literal_inteiro(ins->arg2, &b) ||
-        strcmp(ins->op_str, "*") == 0 ||
+        //strcmp(ins->op_str, "*") == 0 ||
         !avaliar_binop_inteiro(ins->op_str, a, b, &r)) {
         return 0;
     }
@@ -299,6 +300,56 @@ static void reposicionar_condicoes_de_loop(void) {
 
     renumerar_instrucoes();
 }
+void inserir_goto_inicial_para_main(void) {
+    int idx_missao = -1;
+
+    /* Localiza o rótulo "missao" */
+    for (int i = 0; i < contador_instr; i++) {
+        if (instrucoes[i].op == IC_LABEL &&
+            strcmp(instrucoes[i].result, "missao") == 0) {
+            idx_missao = i;
+            break;
+        }
+    }
+
+    if (idx_missao < 0) {
+        fprintf(stderr,
+            "[CODEGEN] Aviso: rótulo 'missao' não encontrado; "
+            "goto inicial não inserido\n");
+        return;
+    }
+
+    /* Já está no início? Nada a fazer. */
+    if (idx_missao == 0) return;
+
+    /* Garante capacidade pra mais uma instrução */
+    if (contador_instr >= cap_instrucoes) {
+        int nova_cap = cap_instrucoes == 0 ? CAP_INICIAL : cap_instrucoes * 2;
+        InstrIC *novo = (InstrIC *)realloc(instrucoes,
+                                           sizeof(InstrIC) * nova_cap);
+        if (!novo) {
+            fprintf(stderr,
+                "[CODEGEN] Falha ao alocar memória para goto inicial\n");
+            return;
+        }
+        instrucoes     = novo;
+        cap_instrucoes = nova_cap;
+    }
+
+    /* Abre espaço na posição 0, deslocando tudo uma posição pra frente */
+    memmove(&instrucoes[1], &instrucoes[0],
+            sizeof(InstrIC) * contador_instr);
+
+    /* Insere o goto na posição 0 */
+    instrucoes[0].op = IC_GOTO;
+    copiar_lugar(instrucoes[0].result, "missao");
+    instrucoes[0].arg1[0]   = '\0';
+    instrucoes[0].arg2[0]   = '\0';
+    instrucoes[0].op_str[0] = '\0';
+
+    contador_instr++;
+    renumerar_instrucoes();
+}
 
 void codegen_otimizar_constantes(void) {
     int n_const = 0;
@@ -323,23 +374,20 @@ void codegen_otimizar_constantes(void) {
             case IC_ASSIGN:
                 propagar_operando(ins->arg1, tab, n_const);
                 tabela_const_definir(tab, &n_const, cap_const,
-                                     ins->result, ins->arg1);
+                                ins->result, ins->arg1);
                 break;
 
             case IC_BINOP:
-                if (strcmp(ins->op_str, "*") != 0) {
-                    propagar_operando(ins->arg1, tab, n_const);
-                    propagar_operando(ins->arg2, tab, n_const);
-                }
+                propagar_operando(ins->arg1, tab, n_const);
+                propagar_operando(ins->arg2, tab, n_const);
 
                 if (dobrar_binop(ins)) {
                     tabela_const_definir(tab, &n_const, cap_const,
-                                         ins->result, ins->arg1);
+                                        ins->result, ins->arg1);
                 } else {
                     tabela_const_remover(tab, &n_const, ins->result);
                 }
                 break;
-
             case IC_UNOP:
                 propagar_operando(ins->arg1, tab, n_const);
 

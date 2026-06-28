@@ -125,7 +125,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 474 "AnaliseSintatica/parser_minionese.y"
+#line 475 "AnaliseSintatica/parser_minionese.y"
 
     char             *str;
     int               ival;

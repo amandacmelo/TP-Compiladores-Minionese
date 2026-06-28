@@ -95,6 +95,7 @@ typedef struct {
      */
     char acumulador  [NOME_MAX]; /* nome da variável/temporário atualmente em A ou "" = desconhecido                      */
     int  acum_literal;           /* >= 0: A == #imm (valor); -1: não é literal     */
+    int usa_mult;
 } ContextoASM;
 
 /* ── API pública ─────────────────────────────────────────────────────── */

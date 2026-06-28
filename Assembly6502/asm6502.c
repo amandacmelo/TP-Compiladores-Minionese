@@ -38,6 +38,16 @@ static int log2_inteiro(int valor) {
     return shifts;
 }
 
+/* Retorna 1 se nome é slot de parâmetro (__param0__, __param1__, ...) */
+static int eh_param_slot(const char *nome, int *indice) {
+    if (!nome || strncmp(nome, "__param", 7) != 0) return 0;
+    const char *p = nome + 7;
+    if (!isdigit((unsigned char)*p)) return 0;
+    int idx = atoi(p);
+    if (indice) *indice = idx;
+    return 1;
+}
+
 /* Remove espaços no início e fim; modifica in-place */
 static void trim(char *s) {
     if (!s) return;
@@ -73,6 +83,7 @@ void asm_init(ContextoASM *ctx) {
     /* Rastreio do acumulador: começa desconhecido */
     ctx->acumulador[0] = '\0';
     ctx->acum_literal  = -1;
+    ctx->usa_mult = 0;
 }
 
 /* ── Funções de rastreio do acumulador ──────────────────────────────── */
@@ -368,6 +379,7 @@ int asm_ler_ic(const char *caminho, InstrIC *instrs, int capacidade) {
 
 /* Emite load do operando no acumulador A (pula se A já tem o valor) */
 static void emit_lda(ContextoASM *ctx, const char *operando, FILE *out) {
+    int idx_param;
     if (eh_numero(operando)) {
         int val = atoi(operando); // Converte o operando para um inteiro
         if (acum_tem_lit(ctx, val)) { // Se A já contém o literal, não emite LDA
@@ -376,6 +388,10 @@ static void emit_lda(ContextoASM *ctx, const char *operando, FILE *out) {
         }
         fprintf(out, "LDA #%d\n", val);
         acum_set_lit(ctx, val);
+    } else if (eh_param_slot(operando, &idx_param)) { 
+        int end = END_PARAM_BUF + idx_param;
+        fprintf(out, "LDA $%02X\t\t; param[%d]\n", end, idx_param);
+        acum_invalidar(ctx);   /* não rastreamos o slot como "variável" comum */
     } else {
         if (acum_tem_var(ctx, operando)) { // Se A já contém a variável, não emite LDA
             fprintf(out, ";  LDA $%02X omitido — A já contém %s\n",
@@ -425,6 +441,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     const char *a2  = ins->arg2;
     const char *res = ins->result;
     int id = ++label_aux;
+    
 
     /* ── Adição ──────────────────────────────────────────────────────── */
     if (strcmp(op, "+") == 0) {
@@ -449,7 +466,8 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     }
 
     /* ── Multiplicação com otimização de substituir multiplicação por shifts ────────────────────────────────────────────────── */
-    if (strcmp(op, "*") == 0) {
+    
+        if (strcmp(op, "*") == 0) {
         int valor;
         const char *var_operand;
 
@@ -461,6 +479,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
             var_operand = a1;
         } else {
             /* Carrega operandos nos slots de parâmetro antes de chamar MULT */
+            ctx->usa_mult = 1;
             emit_lda(ctx, a1, out);
             fprintf(out, "STA $%02X\t\t; param_mult[0] = %s\n", END_PARAM_BUF, a1);
             emit_lda(ctx, a2, out);
@@ -480,7 +499,6 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         emit_sta(ctx, res, out);
         return;
     }
-
     /* ── AND lógico (&&) ─────────────────────────────────────────────── */
     if (strcmp(op, "&&") == 0) {
         /*
@@ -629,6 +647,31 @@ static void traduzir_unop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     fprintf(stderr, "[ASM] Operador unário desconhecido: '%s'\n", op);
     fprintf(out, "; [ERRO] operador unário '%s' não suportado\n", op);
 }
+/* ── Rotina de multiplicação (soma repetida) ───────────────────────── */
+static void emitir_rotina_mult(FILE *out)
+{
+    fprintf(out,
+        "\n; ── rotina de multiplicação ───────────────────────\n"
+        "MULT:\n"
+        "    LDA #0\n"
+        "    STA $0E\n"              /* resultado */
+
+        "loop_mult:\n"
+        "    LDA $71\n"              /* multiplicador */
+        "    BEQ fim_mult\n"
+
+        "    DEC $71\n"
+
+        "    CLC\n"
+        "    LDA $0E\n"
+        "    ADC $70\n"              /* soma o multiplicando */
+        "    STA $0E\n"
+
+        "    JMP loop_mult\n"
+
+        "fim_mult:\n"
+        "    RTS\n\n");
+}
 
 /* ══════════════════════════════════════════════════════════════════════
    TRADUTOR PRINCIPAL
@@ -688,7 +731,8 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
         if (ins->arg1[0] && !eh_numero(ins->arg1) &&
             ins->op != IC_GOTO && ins->op != IC_IF_GOTO &&
             ins->op != IC_CALL && ins->op != IC_BEGIN_FUNC &&
-            ins->op != IC_END_FUNC && !eh_label(ins->arg1))
+            ins->op != IC_END_FUNC && !eh_label(ins->arg1) &&
+            strncmp(ins->arg1, "__param", 7) != 0)  
             asm_resolver_var(ctx, ins->arg1);
 
         /* arg2: exclui nomes de função (IC_CALL) e rótulos */
@@ -781,12 +825,29 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
              * Se houver retorno, copia de $0E (END_RETVAL) para result.
              */
             case IC_CALL:
+                /* salva variáveis "normais" (não-temp) antes da chamada,
+                pois a chamada pode sobrescrevê-las recursivamente */
+                for (int v = 0; v < ctx->num_vars; v++) {
+                    if (!ctx->vars[v].eh_temp && ctx->vars[v].endereco != END_ESPECIAL) {
+                        fprintf(out, "LDA $%02X\t\t; salva %s\n",
+                                ctx->vars[v].endereco, ctx->vars[v].nome);
+                        fprintf(out, "PHA\n");
+                    }
+                }
                 fprintf(out, "JSR %s\n", ins->arg1);
                 ctx->param_sp = 0;
-                acum_invalidar(ctx);   /* JSR/RTS podem modificar A */
+                acum_invalidar(ctx);   
+                for (int v = ctx->num_vars - 1; v >= 0; v--) {
+                    if (!ctx->vars[v].eh_temp && ctx->vars[v].endereco != END_ESPECIAL) {
+                        fprintf(out, "PLA\n");
+                        fprintf(out, "STA $%02X\t\t; restaura %s\n",
+                                ctx->vars[v].endereco, ctx->vars[v].nome);
+                    }
+                }
+                acum_invalidar(ctx);
                 if (ins->result[0]) {
                     fprintf(out, "LDA $%02X\t\t; retval\n", END_RETVAL);
-                    acum_invalidar(ctx); /* valor retornado desconhecido aqui */
+                    acum_invalidar(ctx); 
                     emit_sta(ctx, ins->result, out);
                 }
                 break;
@@ -874,9 +935,11 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                 break;
         }
     }
-
+    if (ctx->usa_mult)
+        emitir_rotina_mult(out);
     /* ── Finalização ─────────────────────────────────────────────────── */
     fprintf(out, "\nBRK\t\t\t; fim do programa\n");
+    
 }
 
 void asm_traduzir_codegen(FILE *saida, int mapa) {
