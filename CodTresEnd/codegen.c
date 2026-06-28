@@ -10,6 +10,9 @@
 
 #include "codegen.h"
 
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +28,366 @@ static int contador_instr = 0;
 /* ── Lista dinâmica de instruções ───────────────────────────────────── */
 static InstrIC *instrucoes     = NULL;
 static int      cap_instrucoes = 0;
+
+/* Copia segura para campos result/arg de InstrIC. */
+static void copiar_lugar(char *dst, const char *src) {
+    strncpy(dst, src ? src : "", LUGAR_MAX - 1);
+    dst[LUGAR_MAX - 1] = '\0';
+}
+
+typedef struct {
+    char nome [LUGAR_MAX];
+    char valor[LUGAR_MAX];
+} EntradaConstante;
+
+static int eh_literal_inteiro(const char *s, long long *valor) {
+    char *fim = NULL;
+
+    if (!s || *s == '\0') return 0;
+
+    errno = 0;
+    long long v = strtoll(s, &fim, 10);
+    if (errno == ERANGE || fim == s || *fim != '\0') return 0;
+
+    if (valor) *valor = v;
+    return 1;
+}
+
+static int eh_literal_real(const char *s) {
+    const char *p = s;
+    int tem_digito = 0;
+    int tem_ponto = 0;
+
+    if (!s || *s == '\0') return 0;
+    if (*p == '+' || *p == '-') p++;
+
+    while (*p) {
+        if (isdigit((unsigned char)*p)) {
+            tem_digito = 1;
+        } else if (*p == '.' && !tem_ponto) {
+            tem_ponto = 1;
+        } else {
+            return 0;
+        }
+        p++;
+    }
+
+    return tem_digito && tem_ponto;
+}
+
+static int eh_literal_textual(const char *s) {
+    size_t n;
+
+    if (!s) return 0;
+    n = strlen(s);
+    if (n < 2) return 0;
+
+    return ((s[0] == '"'  && s[n - 1] == '"') ||
+            (s[0] == '\'' && s[n - 1] == '\''));
+}
+
+static int eh_literal_constante(const char *s) {
+    return eh_literal_inteiro(s, NULL) ||
+           eh_literal_real(s) ||
+           eh_literal_textual(s) ||
+           (s && strcmp(s, "null") == 0);
+}
+
+static int pode_ser_destino_constante(const char *s) {
+    return s && *s != '\0' && !eh_literal_constante(s);
+}
+
+static int tabela_const_buscar(EntradaConstante *tab, int n, const char *nome) {
+    if (!nome || *nome == '\0') return -1;
+
+    for (int i = 0; i < n; i++) {
+        if (strcmp(tab[i].nome, nome) == 0) return i;
+    }
+
+    return -1;
+}
+
+static const char *tabela_const_obter(EntradaConstante *tab,
+                                      int n,
+                                      const char *nome) {
+    int idx = tabela_const_buscar(tab, n, nome);
+    return idx >= 0 ? tab[idx].valor : NULL;
+}
+
+static void tabela_const_remover(EntradaConstante *tab, int *n, const char *nome) {
+    int idx;
+
+    if (!pode_ser_destino_constante(nome)) return;
+
+    idx = tabela_const_buscar(tab, *n, nome);
+    if (idx < 0) return;
+
+    if (idx != *n - 1) tab[idx] = tab[*n - 1];
+    (*n)--;
+}
+
+static void tabela_const_definir(EntradaConstante *tab,
+                                 int *n,
+                                 int cap,
+                                 const char *nome,
+                                 const char *valor) {
+    int idx;
+
+    if (!pode_ser_destino_constante(nome)) return;
+
+    if (!eh_literal_constante(valor)) {
+        tabela_const_remover(tab, n, nome);
+        return;
+    }
+
+    idx = tabela_const_buscar(tab, *n, nome);
+    if (idx < 0) {
+        if (*n >= cap) return;
+        idx = (*n)++;
+        copiar_lugar(tab[idx].nome, nome);
+    }
+
+    copiar_lugar(tab[idx].valor, valor);
+}
+
+static void propagar_operando(char *operando, EntradaConstante *tab, int n) {
+    const char *valor = tabela_const_obter(tab, n, operando);
+
+    if (valor) copiar_lugar(operando, valor);
+}
+
+static int avaliar_binop_inteiro(const char *op,
+                                 long long a,
+                                 long long b,
+                                 long long *r) {
+    if (strcmp(op, "+") == 0) {
+        *r = a + b;
+    } else if (strcmp(op, "-") == 0) {
+        *r = a - b;
+    } else if (strcmp(op, "*") == 0) {
+        *r = a * b;
+    } else if (strcmp(op, "/") == 0) {
+        if (b == 0) return 0;
+        *r = a / b;
+    } else if (strcmp(op, "%") == 0) {
+        if (b == 0) return 0;
+        *r = a % b;
+    } else if (strcmp(op, "**") == 0) {
+        long long acc = 1;
+        if (b < 0) return 0;
+        for (long long i = 0; i < b; i++) acc *= a;
+        *r = acc;
+    } else if (strcmp(op, "&&") == 0) {
+        *r = (a != 0 && b != 0) ? 1 : 0;
+    } else if (strcmp(op, "||") == 0) {
+        *r = (a != 0 || b != 0) ? 1 : 0;
+    } else if (strcmp(op, "==") == 0) {
+        *r = (a == b) ? 1 : 0;
+    } else if (strcmp(op, "!=") == 0) {
+        *r = (a != b) ? 1 : 0;
+    } else if (strcmp(op, ">") == 0) {
+        *r = (a > b) ? 1 : 0;
+    } else if (strcmp(op, "<") == 0) {
+        *r = (a < b) ? 1 : 0;
+    } else if (strcmp(op, ">=") == 0) {
+        *r = (a >= b) ? 1 : 0;
+    } else if (strcmp(op, "<=") == 0) {
+        *r = (a <= b) ? 1 : 0;
+    } else {
+        return 0;
+    }
+
+    return 1;
+}
+
+static int avaliar_unop_inteiro(const char *op, long long a, long long *r) {
+    if (strcmp(op, "-") == 0) {
+        *r = -a;
+    } else if (strcmp(op, "+") == 0) {
+        *r = a;
+    } else if (strcmp(op, "!") == 0) {
+        *r = (a == 0) ? 1 : 0;
+    } else {
+        return 0;
+    }
+
+    return 1;
+}
+
+static int dobrar_binop(InstrIC *ins) {
+    long long a, b, r;
+    char buf[LUGAR_MAX];
+
+    if (!eh_literal_inteiro(ins->arg1, &a) ||
+        !eh_literal_inteiro(ins->arg2, &b) ||
+        strcmp(ins->op_str, "*") == 0 ||
+        !avaliar_binop_inteiro(ins->op_str, a, b, &r)) {
+        return 0;
+    }
+
+    snprintf(buf, sizeof(buf), "%lld", r);
+    ins->op = IC_ASSIGN;
+    copiar_lugar(ins->arg1, buf);
+    ins->arg2[0] = '\0';
+    ins->op_str[0] = '\0';
+    return 1;
+}
+
+static int dobrar_unop(InstrIC *ins) {
+    long long a, r;
+    char buf[LUGAR_MAX];
+
+    if (!eh_literal_inteiro(ins->arg1, &a) ||
+        !avaliar_unop_inteiro(ins->op_str, a, &r)) {
+        return 0;
+    }
+
+    snprintf(buf, sizeof(buf), "%lld", r);
+    ins->op = IC_ASSIGN;
+    copiar_lugar(ins->arg1, buf);
+    ins->arg2[0] = '\0';
+    ins->op_str[0] = '\0';
+    return 1;
+}
+
+static int eh_definicao_temporaria(const InstrIC *ins) {
+    return ins &&
+           (ins->op == IC_ASSIGN || ins->op == IC_BINOP || ins->op == IC_UNOP) &&
+           ins->result[0] == 't' &&
+           isdigit((unsigned char)ins->result[1]);
+}
+
+static void renumerar_instrucoes(void) {
+    for (int i = 0; i < contador_instr; i++) {
+        instrucoes[i].numero = i + 1;
+    }
+}
+
+static void reposicionar_condicoes_de_loop(void) {
+    for (int i = 1; i + 1 < contador_instr; i++) {
+        InstrIC *antes = &instrucoes[i - 1];
+        InstrIC *label = &instrucoes[i];
+        InstrIC *salto = &instrucoes[i + 1];
+
+        if (label->op != IC_LABEL ||
+            salto->op != IC_IF_GOTO ||
+            !eh_definicao_temporaria(antes) ||
+            strcmp(antes->result, salto->arg1) != 0) {
+            continue;
+        }
+
+        int tem_volta = 0;
+        for (int j = i + 2; j < contador_instr; j++) {
+            if (instrucoes[j].op == IC_GOTO &&
+                strcmp(instrucoes[j].result, label->result) == 0) {
+                tem_volta = 1;
+                break;
+            }
+            if (instrucoes[j].op == IC_LABEL &&
+                strcmp(instrucoes[j].result, salto->result) == 0) {
+                break;
+            }
+        }
+
+        if (tem_volta) {
+            InstrIC tmp = *antes;
+            *antes = *label;
+            *label = tmp;
+            i++;
+        }
+    }
+
+    renumerar_instrucoes();
+}
+
+void codegen_otimizar_constantes(void) {
+    int n_const = 0;
+    int cap_const = contador_instr > 0 ? contador_instr : 1;
+    EntradaConstante *tab = NULL;
+
+    if (!instrucoes || contador_instr <= 0) return;
+
+    reposicionar_condicoes_de_loop();
+
+    tab = (EntradaConstante *)calloc((size_t)cap_const, sizeof(EntradaConstante));
+    if (!tab) {
+        fprintf(stderr,
+            "[CODEGEN] Falha ao alocar tabela de constant propagation\n");
+        return;
+    }
+
+    for (int i = 0; i < contador_instr; i++) {
+        InstrIC *ins = &instrucoes[i];
+
+        switch (ins->op) {
+            case IC_ASSIGN:
+                propagar_operando(ins->arg1, tab, n_const);
+                tabela_const_definir(tab, &n_const, cap_const,
+                                     ins->result, ins->arg1);
+                break;
+
+            case IC_BINOP:
+                propagar_operando(ins->arg1, tab, n_const);
+                propagar_operando(ins->arg2, tab, n_const);
+
+                if (dobrar_binop(ins)) {
+                    tabela_const_definir(tab, &n_const, cap_const,
+                                         ins->result, ins->arg1);
+                } else {
+                    tabela_const_remover(tab, &n_const, ins->result);
+                }
+                break;
+
+            case IC_UNOP:
+                propagar_operando(ins->arg1, tab, n_const);
+
+                if (dobrar_unop(ins)) {
+                    tabela_const_definir(tab, &n_const, cap_const,
+                                         ins->result, ins->arg1);
+                } else {
+                    tabela_const_remover(tab, &n_const, ins->result);
+                }
+                break;
+
+            case IC_IF_GOTO:
+            case IC_PARAM:
+            case IC_RETURN:
+                propagar_operando(ins->arg1, tab, n_const);
+                break;
+
+            case IC_INDEX_R:
+                propagar_operando(ins->arg2, tab, n_const);
+                tabela_const_remover(tab, &n_const, ins->result);
+                break;
+
+            case IC_INDEX_W:
+                propagar_operando(ins->arg1, tab, n_const);
+                propagar_operando(ins->arg2, tab, n_const);
+                tabela_const_remover(tab, &n_const, ins->result);
+                break;
+
+            case IC_CALL:
+                tabela_const_remover(tab, &n_const, ins->result);
+                break;
+
+            case IC_LABEL:
+            case IC_BEGIN_FUNC:
+            case IC_END_FUNC:
+                n_const = 0;
+                break;
+
+            case IC_GOTO:
+                n_const = 0;
+                break;
+
+            case IC_DESCONHECIDO:
+            default:
+                break;
+        }
+    }
+
+    free(tab);
+}
 
 /* ══════════════════════════════════════════════════════════════════════
    INICIALIZAÇÃO E LIBERAÇÃO

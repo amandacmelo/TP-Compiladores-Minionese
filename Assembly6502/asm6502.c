@@ -546,16 +546,14 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
      * BCS+BNE combinados para a1 > a2 (C=1 e Z=0)
      */
 
-    char ltrue[32], ldone[32];
+    char ltrue[32], lfalse[32], ldone[32];
     snprintf(ltrue, 32, "_cmp_t_%d", id);
+    snprintf(lfalse, 32, "_cmp_f_%d", id);
     snprintf(ldone, 32, "_cmp_d_%d", id);
 
     emit_lda(ctx, a1, out);
     if (eh_numero(a2)) fprintf(out, "CMP #%d\n", atoi(a2));
     else fprintf(out, "CMP $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
-
-    fprintf(out, "LDA #1\n\t\t\t; assume verdadeiro\n");
-    acum_set_lit(ctx, 1);
 
     if (strcmp(op, "<") == 0) {
         fprintf(out, "BCC %s\n", ltrue);
@@ -566,11 +564,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     } else if (strcmp(op, "!=") == 0) {
         fprintf(out, "BNE %s\n", ltrue);
     } else if (strcmp(op, ">") == 0) {
-        /* a1 > a2: C=1 e Z=0 */
-        char lnot[32];
-        snprintf(lnot, 32, "_cmp_n_%d", id);
-        fprintf(out, "BEQ %s\nBCS %s\n", lnot, ltrue);
-        fprintf(out, "%s:\n", lnot);    acum_invalidar(ctx);
+        fprintf(out, "BEQ %s\nBCS %s\n", lfalse, ltrue);
     } else if (strcmp(op, ">=") == 0) {
         fprintf(out, "BCS %s\n", ltrue);
     } else {
@@ -579,8 +573,12 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         return;
     }
 
+    fprintf(out, "%s:\n", lfalse);
     fprintf(out, "LDA #0\n");
-    fprintf(out, "%s:\n", ltrue);   acum_invalidar(ctx);   
+    fprintf(out, "JMP %s\n", ldone);
+    fprintf(out, "%s:\n", ltrue);
+    fprintf(out, "LDA #1\n");
+    acum_invalidar(ctx);
     fprintf(out, "%s:\n", ldone);
     emit_sta(ctx, res, out);
 }
@@ -612,14 +610,18 @@ static void traduzir_unop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
          *   LDA #0
          * _not_t_N:
          */
-        char ltrue[32];
+        char ltrue[32], ldone[32];
         snprintf(ltrue, 32, "_not_t_%d", id);
+        snprintf(ldone, 32, "_not_d_%d", id);
         emit_lda(ctx, a1, out);
         fprintf(out, "CMP #0\n");
-        fprintf(out, "LDA #1\n");   acum_set_lit(ctx, 1);
         fprintf(out, "BEQ %s\n", ltrue);
-        fprintf(out, "LDA #0\n");   acum_set_lit(ctx, 0);
-        fprintf(out, "%s:\n", ltrue); acum_invalidar(ctx); 
+        fprintf(out, "LDA #0\n");
+        fprintf(out, "JMP %s\n", ldone);
+        fprintf(out, "%s:\n", ltrue);
+        fprintf(out, "LDA #1\n");
+        fprintf(out, "%s:\n", ldone);
+        acum_invalidar(ctx);
         emit_sta(ctx, res, out);
         return;
     }

@@ -219,6 +219,24 @@ static char label_while_inicio[LUGAR_MAX] = "";
 static char label_while_fim[LUGAR_MAX] = "";
 static char label_for_inicio[LUGAR_MAX] = "";
 static char label_for_fim[LUGAR_MAX] = "";
+static char loop_fim_stack[64][LUGAR_MAX];
+static int loop_fim_top = 0;
+
+static void push_loop_fim(const char *label) {
+    if (loop_fim_top < 64) {
+        strncpy(loop_fim_stack[loop_fim_top], label ? label : "", LUGAR_MAX - 1);
+        loop_fim_stack[loop_fim_top][LUGAR_MAX - 1] = '\0';
+        loop_fim_top++;
+    }
+}
+
+static void pop_loop_fim(void) {
+    if (loop_fim_top > 0) loop_fim_top--;
+}
+
+static const char *loop_fim_atual(void) {
+    return loop_fim_top > 0 ? loop_fim_stack[loop_fim_top - 1] : "";
+}
 
 static void push_stmt_block(void) {
     if (block_stmt_depth < 63)
@@ -1275,8 +1293,15 @@ break_stmt
         {
             if (loop_depth == 0)
                 registrar_erro(yylineno, "break (stopa) fora de loop");
-            else
+            else {
+                const char *fim_loop = loop_fim_atual();
+                if (fim_loop[0] == '\0') {
+                    registrar_erro(yylineno, "break (stopa) sem destino de loop");
+                } else {
+                    emitir(IC_GOTO, fim_loop, "", "", "");
+                }
                 fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
+            }
         }
     ;
 
@@ -1440,15 +1465,18 @@ else_block
 
 /* ── pwede na EXPR :) STMTS :( ─────────────────────────────────────── */
 while_stmt
-    : TOK_KW_WHILE expr
+    : TOK_KW_WHILE
         {
-            tipo_cond_atual = $2.tipo;
             char *Linicio = novo_label();
             snprintf(label_while_inicio, LUGAR_MAX, "%s", Linicio);
             emitir(IC_LABEL, Linicio, "", "", "");
             char *Lfim = novo_label();
             snprintf(label_while_fim, LUGAR_MAX, "%s", Lfim);
-            emitir(IC_IF_GOTO, Lfim, $2.lugar, "", "");
+        }
+      expr
+        {
+            tipo_cond_atual = $3.tipo;
+            emitir(IC_IF_GOTO, label_while_fim, $3.lugar, "", "");
         }
       TOK_BLOCK_OPEN
         {
@@ -1456,12 +1484,14 @@ while_stmt
             criar_novo_escopo();
             push_stmt_block();
             loop_depth++;
+            push_loop_fim(label_while_fim);
         }
       stmts TOK_BLOCK_CLOSE
         {
             int n = pop_stmt_block();
             fechar_escopo();
             if (n == 0) registrar_aviso(yylineno, "while com corpo vazio");
+            pop_loop_fim();
             loop_depth--;
             emitir(IC_GOTO, label_while_inicio, "", "", "");
             emitir(IC_LABEL, label_while_fim, "", "", "");
@@ -1503,6 +1533,7 @@ for_stmt
             char *Lfim    = novo_label();
             snprintf(label_for_inicio, LUGAR_MAX, "%s", Linicio);
             snprintf(label_for_fim,    LUGAR_MAX, "%s", Lfim);
+            push_loop_fim(label_for_fim);
             emitir(IC_LABEL, Linicio, "", "", "");
             char *tcond = novo_temp();
             const char *op_cond = (passo >= 0) ? "<" : "vector";
@@ -1518,6 +1549,7 @@ for_stmt
             emitir(IC_LABEL, label_for_fim, "", "", "");
             fprintf(stderr, "\033[1;30m for: %s em %s..%s (step %s)\033[0m\n",
                     $2, $4, $6, $8);
+            pop_loop_fim();
             fechar_escopo();
             loop_depth--;
         }
@@ -1733,7 +1765,6 @@ expr
                     $$.v.dval = $1.v.dval + $3.v.dval;
                 else
                     $$.v.ival = $1.v.ival + $3.v.ival;
-                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival); /* atualiza nome do temp com valor */
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
             }
@@ -1754,7 +1785,6 @@ expr
                     $$.v.dval = $1.v.dval - $3.v.dval;
                 else
                     $$.v.ival = $1.v.ival - $3.v.ival;
-                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
             }
@@ -1775,7 +1805,6 @@ expr
                     $$.v.dval = $1.v.dval * $3.v.dval;
                 else
                     $$.v.ival = $1.v.ival * $3.v.ival;
-                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
             }
@@ -1808,7 +1837,6 @@ expr
                         $$.v.ival = $1.v.ival / $3.v.ival;
                     }
                 }
-                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
             }
@@ -1831,7 +1859,6 @@ expr
                 } else {
                     $$.v.ival = $1.v.ival % $3.v.ival;
                 }
-                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
             }
@@ -1860,7 +1887,6 @@ expr
                     long long r = 1;
                     for (long long i = 0; i < (exp < 0 ? 0 : exp); i++) r *= base;
                     $$.v.ival = r;
-                    snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
                 }
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
@@ -1881,7 +1907,6 @@ expr
                     $$.v.dval = -$2.v.dval;
                 else
                     $$.v.ival = -$2.v.ival;
-                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
             }
@@ -1895,7 +1920,6 @@ expr
             if ($2.tem_valor) { /* ALTERADO: folding unário + (identidade) */
                 $$.tem_valor = 1;
                 $$.v = $2.v;
-                snprintf(t, LUGAR_MAX, "%lld", $$.v.ival);
             } else {
                 $$.tem_valor = 0; $$.v.ival = 0;
             }
@@ -1963,7 +1987,7 @@ variable
             $$.tem_valor  = 0;
             $$.tem_assign = 0;
             $$.v.ival     = 0;
-            if (v && v->inicializado && v->dados.valor) {
+            if (loop_depth == 0 && v && v->inicializado && v->dados.valor) {
                 switch (v->categoria) {
                     case TIPO_STUART:
                         $$.tem_valor = 1;
@@ -2218,6 +2242,10 @@ int main(int argc, char **argv) {
     /* Tabela de símbolos do escopo global */
     tabela_imprimir(escopo_atual);
  
+    if (num_erros == 0 && resultado == 0) {
+        codegen_otimizar_constantes();
+    }
+
     /* ── Código intermediário (sempre impresso quando sem erros) ─────── */
     if (num_erros == 0 && resultado == 0) {
         codegen_imprimir(stdout);

@@ -150,6 +150,15 @@ void emitir(OpcodeIC    op,
             const char *arg2);
 
 /*
+ * Executa constant propagation na lista interna de InstrIC.
+ * Usos de variaveis com valor constante conhecido sao substituidos pelo
+ * literal, e IC_BINOP/IC_UNOP com operandos inteiros constantes sao
+ * reduzidas para IC_ASSIGN. A tabela interna e limpa em labels e inicio
+ * de funcao para evitar propagar valores atraves de juncoes de controle.
+ */
+void codegen_otimizar_constantes(void);
+
+/*
  * Imprime todas as instruções emitidas em formato legível para stdout
  * (ou para o FILE* fornecido). Deve ser chamado após yyparse().
  *
