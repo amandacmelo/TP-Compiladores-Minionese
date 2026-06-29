@@ -185,6 +185,8 @@ void codegen_liberar(void);
  */
 int codegen_num_instrucoes(void);
 
+void codegen_eliminar_codigo_morto(void);
+
 const InstrIC *codegen_get_instrucoes(int *n);
 
 #endif /* CODEGEN_H */

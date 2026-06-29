@@ -473,6 +473,12 @@ static void fechar_escopo(void) {
  *   #include "parser_minionese.tab.h"
  */
 %union {
+    char lugar[LUGAR_MAX];
+    struct {
+        char lbl_inicio[LUGAR_MAX];
+        char lbl_fim[LUGAR_MAX];
+        char idx_temp[LUGAR_MAX];
+    } loop_ctx;
     char             *str;
     int               ival;
     double            dval;
@@ -569,6 +575,7 @@ static void fechar_escopo(void) {
 %type <cat> type primitive_type
 %type <val> variable func_call_expr
 %type <val> expr literal var_init_opt
+%type <loop_ctx> foreach_head
 
 /* ── Precedência de operadores (menor → maior prioridade) ────────────── */
 %left  TOK_OP_OR
@@ -1576,22 +1583,26 @@ range_sep
     ;
 
 /* ── whaaat ID em ID :) STMTS :( ───────────────────────────────────── */
-foreach_stmt
+foreach_head
     : TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN
         {
             Simbolo *iter = tabela_buscar_hierarquica(escopo_atual, $4);
+            int tam_vetor = 0;
+            
             if (!iter) {
-                registrar_erro(yylineno,
-                    "'%s' não declarado para foreach", $4);
+                registrar_erro(yylineno, "'%s' não declarado para foreach", $4);
             } else if (iter->categoria != TIPO_TROPA) {
-                registrar_erro(yylineno,
-                    "'%s' não é vetor para foreach", $4);
+                registrar_erro(yylineno, "'%s' não é vetor para foreach", $4);
             } else {
                 iter->usado = 1;
+                tam_vetor = iter->dados.tropa.tamanho;
             }
+
+            // Cria o escopo do loop ANTES de gerar as variáveis e temporários de controle
             criar_novo_escopo();
             push_stmt_block();
             loop_depth++;
+
             CategoriaSimbolo tipo_elem = (iter && iter->categoria == TIPO_TROPA)
                                          ? iter->dados.tropa.tipo_elemento
                                          : TIPO_INVALIDO;
@@ -1604,11 +1615,80 @@ foreach_stmt
                     }
                 }
             }
+
+            /* GERAÇÃO DO CABEÇALHO COM REGISTRO SEMÂNTICO */
+            char *t_idx = novo_temp();
+            char *t_lim = novo_temp();
+            char *t_cnd = novo_temp();
+            char *l_ini = novo_label();
+            char *l_fim = novo_label();
+
+            // NOTA: Substitua 'TIPO_STUART' pelo nome real usado no seu enum (ex: TIPO_INT, TIPO_INTEIRO não funcionou)
+            // Se você não souber o nome do enum de cabeça, use 'tipo_elem' que já descobrimos acima!
+            tabela_declarar(escopo_atual, t_idx, tipo_elem, yylineno);
+            tabela_declarar(escopo_atual, t_lim, tipo_elem, yylineno);
+            tabela_declarar(escopo_atual, t_cnd, tipo_elem, yylineno);
+            
+            // Marcar como inicializados e usados para não gerarem avisos/erros falsos
+            Simbolo *s_idx = tabela_buscar(escopo_atual, t_idx);
+            if (s_idx) { s_idx->inicializado = 1; s_idx->usado = 1; }
+            Simbolo *s_lim = tabela_buscar(escopo_atual, t_lim);
+            if (s_lim) { s_lim->inicializado = 1; s_lim->usado = 1; }
+
+            // Salva na estrutura de contexto do Bison
+            strncpy($$.lbl_inicio, l_ini, LUGAR_MAX - 1);
+            $$.lbl_inicio[LUGAR_MAX - 1] = '\0';
+            strncpy($$.lbl_fim,    l_fim, LUGAR_MAX - 1);
+            $$.lbl_fim[LUGAR_MAX - 1] = '\0';
+            strncpy($$.idx_temp,   t_idx, LUGAR_MAX - 1);
+            $$.idx_temp[LUGAR_MAX - 1] = '\0';
+
+            // t_idx = 0  => Passando 5 argumentos corretamente
+            emitir(IC_ASSIGN, t_idx, "0", "", "");
+            
+            // t_lim = tamanho_do_vetor
+            char str_tam[32];
+            snprintf(str_tam, sizeof(str_tam), "%d", tam_vetor > 0 ? tam_vetor : 0);
+            emitir(IC_ASSIGN, t_lim, str_tam, "", "");
+
+            // l_ini:
+            emitir(IC_LABEL, l_ini, "", "", "");
+
+            // t_cnd = t_idx < t_lim
+            emitir(IC_BINOP, t_cnd, t_idx, "<", t_lim);
+
+            // ifFalse t_cnd goto l_fim
+            emitir(IC_IF_GOTO, l_fim, t_cnd, "", "");
+
+            // CORREÇÃO AQUI: val = v[t_idx] passados os 5 parâmetros exigidos pelo codegen
+            emitir(IC_INDEX_R, $2, $4, "", t_idx);
+
+            free(t_idx); free(t_lim); free(t_cnd);
+            free(l_ini); free(l_fim);
         }
-      stmts TOK_BLOCK_CLOSE
+    ;
+
+foreach_stmt
+    : foreach_head stmts TOK_BLOCK_CLOSE
         {
+            /* Recupera os dados exatos do contexto sem adivinhações de strings! */
+            char *l_ini = $1.lbl_inicio;
+            char *l_fim = $1.lbl_fim;
+            char *t_idx = $1.idx_temp;
+
+            // Incrementa EXPLICITAMENTE o índice correto: t_idx = t_idx + 1
+            emitir(IC_BINOP, t_idx, t_idx, "+", "1");
+
+            // goto l_ini
+            emitir(IC_GOTO, l_ini, "", "", "");
+
+            // l_fim:
+            emitir(IC_LABEL, l_fim, "", "", "");
+
+            /* Finalização de Escopo */
             int n = pop_stmt_block();
             if (n == 0) registrar_aviso(yylineno, "foreach com corpo vazio");
+            
             fechar_escopo();
             loop_depth--;
         }
@@ -2262,6 +2342,7 @@ int main(int argc, char **argv) {
         inserir_goto_inicial_para_main(); 
         codegen_otimizar_constantes();
         codegen_otimizar_subexpressoes();
+        codegen_eliminar_codigo_morto();
     }
 
     /* ── Código intermediário (sempre impresso quando sem erros) ─────── */

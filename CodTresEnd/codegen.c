@@ -20,6 +20,9 @@
 /* ── Capacidade inicial da lista de instruções (cresce dinamicamente) ── */
 #define CAP_INICIAL 256
 
+/* ── Maximo de variaveis vivas para eliminacao de codigo morto ── */
+#define MAX_VIVAS 1024
+
 /* ── Contadores globais ──────────────────────────────────────────────── */
 static int contador_temp  = 0;
 static int contador_label = 0;
@@ -493,6 +496,214 @@ void codegen_otimizar_subexpressoes(void){
             break;
         }
     }
+}
+
+/* Verifica se uma variável está no conjunto de vivas */
+static int esta_viva(char vivas[MAX_VIVAS][LUGAR_MAX], int n_vivas, const char *var) {
+    if (!var || var[0] == '\0') return 0;
+    for (int i = 0; i < n_vivas; i++) {
+        if (strcmp(vivas[i], var) == 0) return 1;
+    }
+    return 0;
+}
+
+/* Adiciona uma variável ao conjunto de vivas */
+static void adicionar_viva(char vivas[MAX_VIVAS][LUGAR_MAX], int *n_vivas, const char *var) {
+    if (!var || var[0] == '\0' || eh_literal_constante(var)) return;
+    if (!esta_viva(vivas, *n_vivas, var)) {
+        if (*n_vivas < MAX_VIVAS) {
+            copiar_lugar(vivas[*n_vivas], var);
+            (*n_vivas)++;
+        }
+    }
+}
+
+/* Remove uma variável do conjunto de vivas */
+static void remover_viva(char vivas[MAX_VIVAS][LUGAR_MAX], int *n_vivas, const char *var) {
+    if (!var || var[0] == '\0') return;
+    for (int i = 0; i < *n_vivas; i++) {
+        if (strcmp(vivas[i], var) == 0) {
+            if (i != *n_vivas - 1) {
+                strcpy(vivas[i], vivas[*n_vivas - 1]);
+            }
+            (*n_vivas)--;
+            return;
+        }
+    }
+}
+
+/* Adiciona TODAS as variáveis e temporários gerados no programa ao conjunto de vivas.*/
+static void tornar_todas_vivas(char vivas[MAX_VIVAS][LUGAR_MAX], int *n_vivas) {
+    for (int i = 0; i < contador_instr; i++) {
+        InstrIC *ins = &instrucoes[i];
+        
+        if (ins->op == IC_INDEX_W && ins->result[0] != '\0') {
+            adicionar_viva(vivas, n_vivas, ins->result);
+        }
+        if (ins->arg1[0] != '\0' && !eh_literal_constante(ins->arg1)) {
+            adicionar_viva(vivas, n_vivas, ins->arg1);
+        }
+        if (ins->arg2[0] != '\0' && !eh_literal_constante(ins->arg2)) {
+            adicionar_viva(vivas, n_vivas, ins->arg2);
+        }
+    }
+}
+
+/* Verifica se uma variável é modificada ou usada especificamente dentro de um bloco de loop.
+   Procura a partir do LABEL corrente até encontrar o fechamento do bloco ou o fim do código. */
+static void reviver_variaveis_do_loop(char vivas[MAX_VIVAS][LUGAR_MAX], int *n_vivas, int idx_label) {
+    char *nome_label = instrucoes[idx_label].result;
+    int fim_do_loop = contador_instr;
+
+    // 1. Tenta achar o GOTO lá embaixo que aponta de volta para este LABEL
+    for (int j = idx_label + 1; j < contador_instr; j++) {
+        if (instrucoes[j].op == IC_GOTO && strcmp(instrucoes[j].result, nome_label) == 0) {
+            fim_do_loop = j;
+            break;
+        }
+    }
+
+    // 2. Só coloca como "vivas" as variáveis que realmente participam desse intervalo (o corpo do loop)
+    for (int j = idx_label; j <= fim_do_loop && j < contador_instr; j++) {
+        InstrIC *ins = &instrucoes[j];
+        if (ins->op == IC_DESCONHECIDO) continue;
+
+        if (ins->result[0] != '\0' && !eh_literal_constante(ins->result)) {
+            adicionar_viva(vivas, n_vivas, ins->result);
+        }
+        if (ins->arg1[0] != '\0' && !eh_literal_constante(ins->arg1)) {
+            adicionar_viva(vivas, n_vivas, ins->arg1);
+        }
+        if (ins->arg2[0] != '\0' && !eh_literal_constante(ins->arg2)) {
+            adicionar_viva(vivas, n_vivas, ins->arg2);
+        }
+    }
+}
+
+void codegen_eliminar_codigo_morto(void) {
+    if (!instrucoes || contador_instr <= 0) return;
+
+    char vivas[MAX_VIVAS][LUGAR_MAX];
+    int n_vivas = 0;
+    int mudou = 0;
+
+    do {
+        mudou = 0;
+        n_vivas = 0; // Reseta no início de cada passada
+
+        // Varredura reversa
+        for (int i = contador_instr - 1; i >= 0; i--) {
+            InstrIC *ins = &instrucoes[i];
+
+            if (ins->op == IC_DESCONHECIDO) continue;
+
+            switch (ins->op) {
+                case IC_ASSIGN:
+                case IC_BINOP:
+                case IC_UNOP:
+                    if (ins->result[0] != '\0') {
+                        // Se NÃO está viva na linha seguinte (atrás), é código morto
+                        if (!esta_viva(vivas, n_vivas, ins->result)) {
+                            ins->op = IC_DESCONHECIDO; 
+                            mudou = 1;
+                            continue; 
+                        }
+                        // Se estava viva, agora que foi definida, remove da lista temporariamente
+                        remover_viva(vivas, &n_vivas, ins->result);
+                    }
+                    // Ativa os operandos usados nesta instrução
+                    adicionar_viva(vivas, &n_vivas, ins->arg1);
+                    adicionar_viva(vivas, &n_vivas, ins->arg2);
+                    break;
+
+                case IC_INDEX_R: // result = arg1[arg2]  (Destino = Vetor[Indice])
+                    if (ins->result[0] != '\0') {
+                        // Se o destino do dado lido do vetor não for usado depois, a leitura é inútil
+                        if (!esta_viva(vivas, n_vivas, ins->result)) {
+                            ins->op = IC_DESCONHECIDO;
+                            mudou = 1;
+                            continue;
+                        }
+                        remover_viva(vivas, &n_vivas, ins->result);
+                    }
+                    // O vetor base (arg1) e o índice (arg2) passam a estar vivos
+                    adicionar_viva(vivas, &n_vivas, ins->arg1); 
+                    adicionar_viva(vivas, &n_vivas, ins->arg2); 
+                    break;
+
+                case IC_INDEX_W: // result[arg1] = arg2  (Vetor[Indice] = Valor)
+                    // Nota: Modificar o elemento de um vetor altera o vetor (result).
+                    // Para ser conservador e correto: se o vetor em si está vivo no futuro,
+                    // esta escrita é necessária.
+                    if (ins->result[0] != '\0') {
+                        if (!esta_viva(vivas, n_vivas, ins->result)) {
+                            // Se o vetor inteiro morreu e não é mais lido, a escrita é morta
+                            ins->op = IC_DESCONHECIDO;
+                            mudou = 1;
+                            continue;
+                        }
+                        // IMPORTANTE: Não removemos o vetor de 'vivas' aqui porque 
+                        // uma escrita em um índice não mata as outras posições do vetor!
+                    }
+                    // O índice (arg1) e o valor atribuído (arg2) agora são necessários (estão vivos)
+                    adicionar_viva(vivas, &n_vivas, ins->arg1); 
+                    adicionar_viva(vivas, &n_vivas, ins->arg2); 
+                    break;
+
+                case IC_CALL:
+                    if (ins->result[0] != '\0') {
+                        remover_viva(vivas, &n_vivas, ins->result);
+                    }
+                    adicionar_viva(vivas, &n_vivas, ins->arg1);
+                    adicionar_viva(vivas, &n_vivas, ins->arg2);
+                    break;
+
+                case IC_IF_GOTO:
+                    adicionar_viva(vivas, &n_vivas, ins->arg1);
+                    adicionar_viva(vivas, &n_vivas, ins->arg2);
+                    tornar_todas_vivas(vivas, &n_vivas);
+                    break;
+
+                case IC_GOTO:
+                    tornar_todas_vivas(vivas, &n_vivas);
+                    break;
+
+                case IC_LABEL:
+                    reviver_variaveis_do_loop(vivas, &n_vivas, i);
+                    break;
+
+                case IC_PARAM:
+                case IC_RETURN:
+                    adicionar_viva(vivas, &n_vivas, ins->arg1);
+                    adicionar_viva(vivas, &n_vivas, ins->arg2);
+                    break;
+
+                case IC_BEGIN_FUNC:
+                case IC_END_FUNC:
+                    n_vivas = 0; // Limpa as vivas nas bordas da função
+                    break;
+
+                default:
+                    break;
+            }
+        }
+
+        // Compactação do array físico
+        if (mudou) {
+            int novo_contador = 0;
+            for (int i = 0; i < contador_instr; i++) {
+                if (instrucoes[i].op != IC_DESCONHECIDO) {
+                    if (novo_contador != i) {
+                        instrucoes[novo_contador] = instrucoes[i];
+                    }
+                    novo_contador++;
+                }
+            }
+            contador_instr = novo_contador;
+            renumerar_instrucoes();
+        }
+
+    } while (mudou);
 }
 
 /* ══════════════════════════════════════════════════════════════════════
