@@ -84,6 +84,132 @@ void asm_init(ContextoASM *ctx) {
     ctx->acumulador[0] = '\0';
     ctx->acum_literal  = -1;
     ctx->usa_mult = 0;
+    ctx->usa_div = 0;
+
+    asm_reg_init(ctx);
+}
+
+/* ── Gerenciamento estrutural de registradores A/X/Y ───────────────── */
+void asm_reg_init(ContextoASM *ctx) {
+    for (int i = 0; i < 3; i++) {
+        ctx->regs[i].estado = REGISTRO_LIVRE;
+        ctx->regs[i].ligado_loop = 0;
+        ctx->regs[i].dono[0] = '\0';
+        ctx->regs[i].literal = 0;
+        ctx->regs[i].dirty = 0;
+    }
+}
+
+void asm_reg_reset_statement(ContextoASM *ctx) {
+    for (int i = 0; i < 3; i++) {
+        if (!ctx->regs[i].ligado_loop) {
+            ctx->regs[i].estado = REGISTRO_LIVRE;
+            ctx->regs[i].dono[0] = '\0';
+            ctx->regs[i].literal = 0;
+            ctx->regs[i].dirty = 0;
+        }
+    }
+}
+
+void asm_reg_set(ContextoASM *ctx, RegId reg, const char *dono, int ligado_loop, int literal) {
+    if (!ctx) return;
+    if (reg < REG_A || reg > REG_Y) return;
+
+    ctx->regs[reg].estado = REGISTRO_OCUPADO;
+    ctx->regs[reg].ligado_loop = ligado_loop;
+    ctx->regs[reg].literal = literal;
+    ctx->regs[reg].dirty = 1;
+    if (dono) {
+        strncpy(ctx->regs[reg].dono, dono, NOME_MAX - 1);
+        ctx->regs[reg].dono[NOME_MAX - 1] = '\0';
+    } else {
+        ctx->regs[reg].dono[0] = '\0';
+    }
+}
+
+void asm_reg_clear(ContextoASM *ctx, RegId reg) {
+    if (!ctx) return;
+    if (reg < REG_A || reg > REG_Y) return;
+
+    ctx->regs[reg].estado = REGISTRO_LIVRE;
+    ctx->regs[reg].ligado_loop = 0;
+    ctx->regs[reg].dono[0] = '\0';
+    ctx->regs[reg].literal = 0;
+    ctx->regs[reg].dirty = 0;
+}
+
+int asm_reg_esta_ocupado(const ContextoASM *ctx, RegId reg) {
+    if (!ctx || reg < REG_A || reg > REG_Y) return 0;
+    return ctx->regs[reg].estado == REGISTRO_OCUPADO;
+}
+
+int asm_reg_esta_ligado_loop(const ContextoASM *ctx, RegId reg) {
+    if (!ctx || reg < REG_A || reg > REG_Y) return 0;
+    return ctx->regs[reg].ligado_loop;
+}
+
+void asm_reg_spill(FILE *saida, ContextoASM *ctx, RegId reg) {
+    const char *nome_reg;
+    int addr;
+
+    if (!saida || !ctx || reg < REG_A || reg > REG_Y) return;
+    if (!ctx->regs[reg].estado || ctx->regs[reg].ligado_loop) return;
+
+    switch (reg) {
+        case REG_A: nome_reg = "A"; addr = END_TEMP_A; break;
+        case REG_X: nome_reg = "X"; addr = END_TEMP_X; break;
+        case REG_Y: nome_reg = "Y"; addr = END_TEMP_Y; break;
+        default: return;
+    }
+
+    if (reg == REG_A) {
+        fprintf(saida, "STA $%02X\t\t; spill safe A\n", addr);
+    } else if (reg == REG_X) {
+        fprintf(saida, "STX $%02X\t\t; spill safe X\n", addr);
+    } else {
+        fprintf(saida, "STY $%02X\t\t; spill safe Y\n", addr);
+    }
+
+    ctx->regs[reg].dirty = 0;
+    fprintf(saida, "; registrador %s preservado em zero page\n", nome_reg);
+}
+
+void asm_reg_restore(FILE *saida, ContextoASM *ctx, RegId reg) {
+    const char *nome_reg;
+    int addr;
+
+    if (!saida || !ctx || reg < REG_A || reg > REG_Y) return;
+    if (!ctx->regs[reg].estado || ctx->regs[reg].ligado_loop) return;
+
+    switch (reg) {
+        case REG_A: nome_reg = "A"; addr = END_TEMP_A; break;
+        case REG_X: nome_reg = "X"; addr = END_TEMP_X; break;
+        case REG_Y: nome_reg = "Y"; addr = END_TEMP_Y; break;
+        default: return;
+    }
+
+    if (reg == REG_A) {
+        fprintf(saida, "LDA $%02X\t\t; restore safe A\n", addr);
+    } else if (reg == REG_X) {
+        fprintf(saida, "LDX $%02X\t\t; restore safe X\n", addr);
+    } else {
+        fprintf(saida, "LDY $%02X\t\t; restore safe Y\n", addr);
+    }
+
+    fprintf(saida, "; registrador %s restaurado da zero page\n", nome_reg);
+}
+
+int asm_reg_requerir(FILE *saida, ContextoASM *ctx, RegId reg, const char *dono, int ligado_loop, int literal) {
+    if (!ctx || reg < REG_A || reg > REG_Y) return 0;
+
+    if (ctx->regs[reg].estado == REGISTRO_OCUPADO &&
+        !ctx->regs[reg].ligado_loop &&
+        !(ctx->regs[reg].literal == literal && dono && ctx->regs[reg].dono[0] && strcmp(ctx->regs[reg].dono, dono) == 0)) {
+        asm_reg_spill(saida, ctx, reg);
+    }
+
+    asm_reg_set(ctx, reg, dono, ligado_loop, literal);
+    return 1;
 }
 
 /* ── Funções de rastreio do acumulador ──────────────────────────────── */
@@ -309,11 +435,20 @@ static OpcodeIC parsear_linha(const char *linha, InstrIC *out, int numero) {
         }
     }
 
-    /* ── RESULT = OP ARG1 (unário: ! ou -) ──────────────────────────── */
-    if (rhs[0] == '!' || (rhs[0] == '-' && !isdigit((unsigned char)rhs[1]))) {
-        out->op_str[0] = rhs[0];
-        out->op_str[1] = '\0';
-        strncpy(out->arg1, rhs + 1, NOME_MAX - 1);
+    /* ── RESULT = OP ARG1 (unário: !, -, ++, --) ───────────────────── */
+    if (rhs[0] == '!' || (rhs[0] == '-' && !isdigit((unsigned char)rhs[1])) ||
+        (rhs[0] == '+' && rhs[1] == '+') || (rhs[0] == '-' && rhs[1] == '-')) {
+        if (rhs[0] == '+' && rhs[1] == '+') {
+            strncpy(out->op_str, "++", 15);
+            strncpy(out->arg1, rhs + 2, NOME_MAX - 1);
+        } else if (rhs[0] == '-' && rhs[1] == '-') {
+            strncpy(out->op_str, "--", 15);
+            strncpy(out->arg1, rhs + 2, NOME_MAX - 1);
+        } else {
+            out->op_str[0] = rhs[0];
+            out->op_str[1] = '\0';
+            strncpy(out->arg1, rhs + 1, NOME_MAX - 1);
+        }
         trim(out->arg1);
         out->op = IC_UNOP;
         return IC_UNOP;
@@ -429,6 +564,178 @@ static void emit_sta(ContextoASM *ctx, const char *dest, FILE *out) {
 /* Contador global de labels auxiliares para evitar colisão */
 static int label_aux = 0;
 
+static int eh_contador_loop(const char *nome) {
+    if (!nome || !*nome) return 0;
+    if (strcmp(nome, "i") == 0 || strcmp(nome, "j") == 0 || strcmp(nome, "k") == 0) return 1;
+    if (strncmp(nome, "idx", 3) == 0 || strncmp(nome, "ind", 3) == 0) return 1;
+    if (strncmp(nome, "counter", 7) == 0 || strncmp(nome, "contador", 8) == 0 || strncmp(nome, "count", 5) == 0) return 1;
+    if (strncmp(nome, "iter", 4) == 0 || strncmp(nome, "loop", 4) == 0 || strncmp(nome, "cont", 4) == 0) return 1;
+    return 0;
+}
+
+static int reg_tem_valor(const ContextoASM *ctx, RegId reg, const char *nome) {
+    return ctx && reg >= REG_A && reg <= REG_Y &&
+           ctx->regs[reg].estado == REGISTRO_OCUPADO &&
+           ctx->regs[reg].dono[0] != '\0' &&
+           strcmp(ctx->regs[reg].dono, nome) == 0;
+}
+
+static int extrair_base_e_indice(const char *expr, char *base, size_t cap_base,
+                                 char *idx, size_t cap_idx) {
+    const char *abre = NULL;
+    const char *fecha = NULL;
+
+    if (!expr || !base || !idx) return 0;
+
+    abre = strchr(expr, '[');
+    fecha = strrchr(expr, ']');
+    if (!abre || !fecha || abre >= fecha) return 0;
+
+    size_t n = (size_t)(abre - expr);
+    if (n >= cap_base) n = cap_base - 1;
+    memcpy(base, expr, n);
+    base[n] = '\0';
+    trim(base);
+
+    size_t m = (size_t)(fecha - abre - 1);
+    if (m >= cap_idx) m = cap_idx - 1;
+    memcpy(idx, abre + 1, m);
+    idx[m] = '\0';
+    trim(idx);
+    return 1;
+}
+
+static RegId escolher_reg_indice(ContextoASM *ctx, const char *idx) {
+    if (reg_tem_valor(ctx, REG_X, idx)) return REG_X;
+    if (reg_tem_valor(ctx, REG_Y, idx)) return REG_Y;
+    if (ctx->regs[REG_X].estado == REGISTRO_LIVRE || !ctx->regs[REG_X].ligado_loop) return REG_X;
+    if (ctx->regs[REG_Y].estado == REGISTRO_LIVRE || !ctx->regs[REG_Y].ligado_loop) return REG_Y;
+    return REG_X;
+}
+
+static void carregar_indice(ContextoASM *ctx, FILE *out, const char *idx, RegId *reg_idx) {
+    RegId reg = REG_X;
+
+    if (!ctx || !out || !reg_idx || !idx) return;
+
+    if (reg_tem_valor(ctx, REG_X, idx)) {
+        reg = REG_X;
+    } else if (reg_tem_valor(ctx, REG_Y, idx)) {
+        reg = REG_Y;
+    } else {
+        reg = escolher_reg_indice(ctx, idx);
+        if (ctx->regs[reg].estado == REGISTRO_OCUPADO && !ctx->regs[reg].ligado_loop) {
+            asm_reg_spill(out, ctx, reg);
+        }
+        if (eh_numero(idx)) {
+            if (reg == REG_X) fprintf(out, "LDX #%d\n", atoi(idx));
+            else fprintf(out, "LDY #%d\n", atoi(idx));
+        } else {
+            int end = asm_resolver_var(ctx, idx);
+            if (reg == REG_X) fprintf(out, "LDX $%02X\t\t; %s\n", end, idx);
+            else fprintf(out, "LDY $%02X\t\t; %s\n", end, idx);
+        }
+    }
+
+    asm_reg_set(ctx, reg, idx, 0, eh_numero(idx));
+    *reg_idx = reg;
+}
+
+static RegId escolher_reg_contador(ContextoASM *ctx, const char *nome) {
+    if (!eh_contador_loop(nome)) return -1;
+    if (reg_tem_valor(ctx, REG_X, nome)) return REG_X;
+    if (reg_tem_valor(ctx, REG_Y, nome)) return REG_Y;
+    if (!ctx->regs[REG_X].estado || !ctx->regs[REG_X].ligado_loop) return REG_X;
+    if (!ctx->regs[REG_Y].estado || !ctx->regs[REG_Y].ligado_loop) return REG_Y;
+    return REG_X;
+}
+
+static void carregar_para_reg(ContextoASM *ctx, FILE *out, RegId reg, const char *nome, int ligado_loop) {
+    if (!ctx || !out || reg < REG_A || reg > REG_Y || !nome) return;
+    if (reg_tem_valor(ctx, reg, nome)) return;
+
+    if (ctx->regs[reg].estado == REGISTRO_OCUPADO && !ctx->regs[reg].ligado_loop) {
+        asm_reg_spill(out, ctx, reg);
+    }
+
+    if (eh_numero(nome)) {
+        int valor = atoi(nome);
+        if (reg == REG_X) fprintf(out, "LDX #%d\n", valor);
+        else fprintf(out, "LDY #%d\n", valor);
+    } else {
+        int end = asm_resolver_var(ctx, nome);
+        if (reg == REG_X) fprintf(out, "LDX $%02X\t\t; %s\n", end, nome);
+        else fprintf(out, "LDY $%02X\t\t; %s\n", end, nome);
+    }
+
+    asm_reg_set(ctx, reg, nome, ligado_loop, eh_numero(nome));
+}
+
+static const char *inverter_operador_relacional(const char *op) {
+    if (strcmp(op, "<") == 0) return ">";
+    if (strcmp(op, "<=") == 0) return ">=";
+    if (strcmp(op, ">") == 0) return "<";
+    if (strcmp(op, ">=") == 0) return "<=";
+    return op;
+}
+
+static int emitir_comparacao_com_reg(ContextoASM *ctx, FILE *out,
+                                     const char *a1, const char *a2,
+                                     const char *op, const char *ltrue,
+                                     const char *lfalse) {
+    const char *rhs = a2;
+    const char *op_use = op;
+    RegId reg = -1;
+
+    if (eh_contador_loop(a1)) {
+        reg = escolher_reg_contador(ctx, a1);
+        if (reg < 0) return 0;
+        carregar_para_reg(ctx, out, reg, a1, 1);
+    } else if (eh_contador_loop(a2)) {
+        reg = escolher_reg_contador(ctx, a2);
+        if (reg < 0) return 0;
+        carregar_para_reg(ctx, out, reg, a2, 1);
+        rhs = a1;
+        op_use = inverter_operador_relacional(op);
+    } else {
+        return 0;
+    }
+
+    if (reg == REG_X) {
+        if (eh_numero(rhs)) {
+            fprintf(out, "CPX #%d\n", atoi(rhs));
+        } else {
+            int end = asm_resolver_var(ctx, rhs);
+            fprintf(out, "CPX $%02X\t\t; %s\n", end, rhs);
+        }
+    } else {
+        if (eh_numero(rhs)) {
+            fprintf(out, "CPY #%d\n", atoi(rhs));
+        } else {
+            int end = asm_resolver_var(ctx, rhs);
+            fprintf(out, "CPY $%02X\t\t; %s\n", end, rhs);
+        }
+    }
+
+    if (strcmp(op_use, "<") == 0) {
+        fprintf(out, "BCC %s\n", ltrue);
+    } else if (strcmp(op_use, "<=") == 0) {
+        fprintf(out, "BCC %s\nBEQ %s\n", ltrue, ltrue);
+    } else if (strcmp(op_use, "==") == 0) {
+        fprintf(out, "BEQ %s\n", ltrue);
+    } else if (strcmp(op_use, "!=") == 0) {
+        fprintf(out, "BNE %s\n", ltrue);
+    } else if (strcmp(op_use, ">") == 0) {
+        fprintf(out, "BEQ %s\nBCS %s\n", lfalse, ltrue);
+    } else if (strcmp(op_use, ">=") == 0) {
+        fprintf(out, "BCS %s\n", ltrue);
+    } else {
+        return 0;
+    }
+
+    return 1;
+}
+
 /*
  * Traduz IC_BINOP.
  * Operadores relacionais geram um padrão compare + branch + load 0/1.
@@ -465,9 +772,8 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         return;
     }
 
-    /* ── Multiplicação com otimização de substituir multiplicação por shifts ────────────────────────────────────────────────── */
-    
-        if (strcmp(op, "*") == 0) {
+    /* ── Multiplicação com algoritmo por shifts ───────────────────── */
+    if (strcmp(op, "*") == 0) {
         int valor;
         const char *var_operand;
 
@@ -478,24 +784,41 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
             valor = atoi(a2);
             var_operand = a1;
         } else {
-            /* Carrega operandos nos slots de parâmetro antes de chamar MULT */
             ctx->usa_mult = 1;
             emit_lda(ctx, a1, out);
-            fprintf(out, "STA $%02X\t\t; param_mult[0] = %s\n", END_PARAM_BUF, a1);
+            fprintf(out, "STA $%02X\t\t; multiplicando\n", END_PARAM_BUF);
             emit_lda(ctx, a2, out);
-            fprintf(out, "STA $%02X\t\t; param_mult[1] = %s\n", END_PARAM_BUF + 1, a2);
-            fprintf(out, "JSR MULT\n");
-            fprintf(out, "LDA $%02X\t\t; retval MULT\n", END_RETVAL);
+            fprintf(out, "STA $%02X\t\t; multiplicador\n", END_PARAM_BUF + 1);
+            fprintf(out, "JSR MUL\n");
+            fprintf(out, "LDA $%02X\t\t; retval MUL\n", END_RETVAL);
             emit_sta(ctx, res, out);
             return;
         }
 
-        /* Potência de 2: usa ASL */
         int shifts = log2_inteiro(valor);
         emit_lda(ctx, var_operand, out);
         for (int s = 0; s < shifts; s++) {
             fprintf(out, "ASL A\n");
         }
+        emit_sta(ctx, res, out);
+        return;
+    }
+
+    /* ── Divisão inteira por shifts ─────────────────────────────────── */
+    if (strcmp(op, "/") == 0) {
+        if (eh_numero(a2) && atoi(a2) == 0) {
+            fprintf(out, "LDA #0\n");
+            emit_sta(ctx, res, out);
+            return;
+        }
+
+        ctx->usa_div = 1;
+        emit_lda(ctx, a1, out);
+        fprintf(out, "STA $%02X\t\t; dividendo\n", END_PARAM_BUF);
+        emit_lda(ctx, a2, out);
+        fprintf(out, "STA $%02X\t\t; divisor\n", END_PARAM_BUF + 1);
+        fprintf(out, "JSR DIV\n");
+        fprintf(out, "LDA $%02X\t\t; retval DIV\n", END_RETVAL);
         emit_sta(ctx, res, out);
         return;
     }
@@ -569,6 +892,18 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     snprintf(lfalse, 32, "_cmp_f_%d", id);
     snprintf(ldone, 32, "_cmp_d_%d", id);
 
+    if (emitir_comparacao_com_reg(ctx, out, a1, a2, op, ltrue, lfalse)) {
+        fprintf(out, "%s:\n", lfalse);
+        fprintf(out, "LDA #0\n");
+        fprintf(out, "JMP %s\n", ldone);
+        fprintf(out, "%s:\n", ltrue);
+        fprintf(out, "LDA #1\n");
+        acum_invalidar(ctx);
+        fprintf(out, "%s:\n", ldone);
+        emit_sta(ctx, res, out);
+        return;
+    }
+
     emit_lda(ctx, a1, out);
     if (eh_numero(a2)) fprintf(out, "CMP #%d\n", atoi(a2));
     else fprintf(out, "CMP $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
@@ -607,6 +942,58 @@ static void traduzir_unop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     const char *a1  = ins->arg1;
     const char *res = ins->result;
     int id = ++label_aux;
+
+    if (strcmp(op, "++") == 0 || strcmp(op, "--") == 0) {
+        char base[NOME_MAX], idx[NOME_MAX];
+
+        if (extrair_base_e_indice(a1, base, sizeof(base), idx, sizeof(idx))) {
+            RegId reg_idx = REG_X;
+            int base_end = asm_resolver_var(ctx, base);
+            carregar_indice(ctx, out, idx, &reg_idx);
+            if (strcmp(op, "++") == 0) {
+                fprintf(out, "INC $%02X,%c\t\t; %s[%s]\n", base_end, reg_idx == REG_X ? 'X' : 'Y', base, idx);
+            } else {
+                fprintf(out, "DEC $%02X,%c\t\t; %s[%s]\n", base_end, reg_idx == REG_X ? 'X' : 'Y', base, idx);
+            }
+            fprintf(out, "LDA $%02X,%c\t\t; valor atualizado\n", base_end, reg_idx == REG_X ? 'X' : 'Y');
+            emit_sta(ctx, res, out);
+            return;
+        }
+
+        if (reg_tem_valor(ctx, REG_X, a1)) {
+            if (strcmp(op, "++") == 0) {
+                fprintf(out, "INX\n");
+            } else {
+                fprintf(out, "DEX\n");
+            }
+            fprintf(out, "STX $%02X\t\t; %s\n", asm_resolver_var(ctx, a1), a1);
+            emit_lda(ctx, a1, out);
+            emit_sta(ctx, res, out);
+            return;
+        }
+
+        if (reg_tem_valor(ctx, REG_Y, a1)) {
+            if (strcmp(op, "++") == 0) {
+                fprintf(out, "INY\n");
+            } else {
+                fprintf(out, "DEY\n");
+            }
+            fprintf(out, "STY $%02X\t\t; %s\n", asm_resolver_var(ctx, a1), a1);
+            emit_lda(ctx, a1, out);
+            emit_sta(ctx, res, out);
+            return;
+        }
+
+        int end = asm_resolver_var(ctx, a1);
+        if (strcmp(op, "++") == 0) {
+            fprintf(out, "INC $%02X\t\t; %s\n", end, a1);
+        } else {
+            fprintf(out, "DEC $%02X\t\t; %s\n", end, a1);
+        }
+        emit_lda(ctx, a1, out);
+        emit_sta(ctx, res, out);
+        return;
+    }
 
     if (strcmp(op, "-") == 0) {
         /* negação: res = 0 - a1 */
@@ -647,31 +1034,7 @@ static void traduzir_unop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     fprintf(stderr, "[ASM] Operador unário desconhecido: '%s'\n", op);
     fprintf(out, "; [ERRO] operador unário '%s' não suportado\n", op);
 }
-/* ── Rotina de multiplicação (soma repetida) ───────────────────────── */
-static void emitir_rotina_mult(FILE *out)
-{
-    fprintf(out,
-        "\n; ── rotina de multiplicação ───────────────────────\n"
-        "MULT:\n"
-        "    LDA #0\n"
-        "    STA $0E\n"              /* resultado */
 
-        "loop_mult:\n"
-        "    LDA $71\n"              /* multiplicador */
-        "    BEQ fim_mult\n"
-
-        "    DEC $71\n"
-
-        "    CLC\n"
-        "    LDA $0E\n"
-        "    ADC $70\n"              /* soma o multiplicando */
-        "    STA $0E\n"
-
-        "    JMP loop_mult\n"
-
-        "fim_mult:\n"
-        "    RTS\n\n");
-}
 
 /* ══════════════════════════════════════════════════════════════════════
    TRADUTOR PRINCIPAL
@@ -795,28 +1158,61 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
              * Após o BEQ dois fluxos convergem na instrução seguinte.
              */
             case IC_IF_GOTO:
-                emit_lda(ctx, ins->arg1, out);
-                fprintf(out, "CMP #0\n");
-                fprintf(out, "BEQ %s\n", ins->result);
+                if (eh_contador_loop(ins->arg1)) {
+                    RegId reg = escolher_reg_contador(ctx, ins->arg1);
+                    if (reg < 0) {
+                        emit_lda(ctx, ins->arg1, out);
+                        fprintf(out, "CMP #0\n");
+                        fprintf(out, "BEQ %s\n", ins->result);
+                    } else {
+                        carregar_para_reg(ctx, out, reg, ins->arg1, 1);
+                        if (reg == REG_X) fprintf(out, "CPX #0\n");
+                        else fprintf(out, "CPY #0\n");
+                        fprintf(out, "BEQ %s\n", ins->result);
+                    }
+                } else {
+                    emit_lda(ctx, ins->arg1, out);
+                    fprintf(out, "CMP #0\n");
+                    fprintf(out, "BEQ %s\n", ins->result);
+                }
                 acum_invalidar(ctx);
                 break;
 
             /*
              * ── Parâmetro: param arg ─────────────────────────────────
              *
-             * Parâmetros são empilhados no buffer de params ($70+).
-             * O índice é redefinido a cada begin_func / call.
+             * Convenção fastcall: 1º em A, 2º em X, 3º em Y, 4º+ na pilha.
+             * Quando um registrador já estiver ocupado, gera spill seguro na zero page.
              */
-            case IC_PARAM:
-                emit_lda(ctx, ins->arg1, out);
-                fprintf(out, "STA $%02X\t\t; param[%d] = %s\n",
-                        END_PARAM_BUF + ctx->param_sp,
-                        ctx->param_sp,
-                        ins->arg1);
-                /* STA direto: registrar manualmente que A ainda tem arg1 */
-                acum_set_var(ctx, ins->arg1);
+            case IC_PARAM: {
+                int idx = ctx->param_sp;
+                if (idx == 0) {
+                    if (ctx->regs[REG_A].estado == REGISTRO_OCUPADO && !ctx->regs[REG_A].ligado_loop) {
+                        asm_reg_spill(out, ctx, REG_A);
+                    }
+                    emit_lda(ctx, ins->arg1, out);
+                    fprintf(out, "; passa 1º argumento em A\n");
+                    asm_reg_set(ctx, REG_A, ins->arg1, 0, eh_numero(ins->arg1));
+                } else if (idx == 1) {
+                    if (ctx->regs[REG_X].estado == REGISTRO_OCUPADO && !ctx->regs[REG_X].ligado_loop) {
+                        asm_reg_spill(out, ctx, REG_X);
+                    }
+                    carregar_para_reg(ctx, out, REG_X, ins->arg1, 0);
+                    fprintf(out, "; passa 2º argumento em X\n");
+                } else if (idx == 2) {
+                    if (ctx->regs[REG_Y].estado == REGISTRO_OCUPADO && !ctx->regs[REG_Y].ligado_loop) {
+                        asm_reg_spill(out, ctx, REG_Y);
+                    }
+                    carregar_para_reg(ctx, out, REG_Y, ins->arg1, 0);
+                    fprintf(out, "; passa 3º argumento em Y\n");
+                } else {
+                    emit_lda(ctx, ins->arg1, out);
+                    fprintf(out, "PHA\t\t; passa argumento %d pela pilha\n", idx + 1);
+                    acum_invalidar(ctx);
+                }
                 ctx->param_sp++;
                 break;
+            }
 
             /*
              * ── Chamada de função ────────────────────────────────────
@@ -836,7 +1232,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                 }
                 fprintf(out, "JSR %s\n", ins->arg1);
                 ctx->param_sp = 0;
-                acum_invalidar(ctx);   
+                acum_invalidar(ctx);
                 for (int v = ctx->num_vars - 1; v >= 0; v--) {
                     if (!ctx->vars[v].eh_temp && ctx->vars[v].endereco != END_ESPECIAL) {
                         fprintf(out, "PLA\n");
@@ -847,7 +1243,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                 acum_invalidar(ctx);
                 if (ins->result[0]) {
                     fprintf(out, "LDA $%02X\t\t; retval\n", END_RETVAL);
-                    acum_invalidar(ctx); 
+                    acum_invalidar(ctx);
                     emit_sta(ctx, ins->result, out);
                 }
                 break;
@@ -869,20 +1265,14 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
             /*
              * ── Leitura de vetor: result = base[idx] ─────────────────
              *
-             * Usa indexação zero page,X:
-             *   LDX idx
-             *   LDA base,X
-             *   STA result
+             * Usa indexação zero page,X/Y nativa do 6502.
              */
             case IC_INDEX_R: {
+                RegId reg_idx = REG_X;
                 int base_end = asm_resolver_var(ctx, ins->arg1);
-                if (eh_numero(ins->arg2)) {
-                    fprintf(out, "LDX #%d\n", atoi(ins->arg2));
-                } else {
-                    fprintf(out, "LDX $%02X\t\t; idx = %s\n",
-                            asm_resolver_var(ctx, ins->arg2), ins->arg2);
-                }
-                fprintf(out, "LDA $%02X,X\t; %s[idx]\n", base_end, ins->arg1);
+                carregar_indice(ctx, out, ins->arg2, &reg_idx);
+                fprintf(out, "LDA $%02X,%c\t; %s[%s]\n",
+                        base_end, reg_idx == REG_X ? 'X' : 'Y', ins->arg1, ins->arg2);
                 acum_invalidar(ctx);   /* LDA indexado: valor depende do índice */
                 emit_sta(ctx, ins->result, out);
                 break;
@@ -891,21 +1281,15 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
             /*
              * ── Escrita em vetor: base[idx] = src ────────────────────
              *
-             *   LDX idx
-             *   LDA src
-             *   STA base,X
+             * Usa indexação zero page,X/Y nativa do 6502.
              */
             case IC_INDEX_W: {
+                RegId reg_idx = REG_X;
                 int base_end = asm_resolver_var(ctx, ins->result);
-                if (eh_numero(ins->arg1)) {
-                    fprintf(out, "LDX #%d\n", atoi(ins->arg1));
-                } else {
-                    fprintf(out, "LDX $%02X\t\t; idx = %s\n",
-                            asm_resolver_var(ctx, ins->arg1), ins->arg1);
-                }
+                carregar_indice(ctx, out, ins->arg1, &reg_idx);
                 emit_lda(ctx, ins->arg2, out);
-                fprintf(out, "STA $%02X,X\t; %s[idx] = %s\n",
-                        base_end, ins->result, ins->arg2);
+                fprintf(out, "STA $%02X,%c\t; %s[%s] = %s\n",
+                        base_end, reg_idx == REG_X ? 'X' : 'Y', ins->result, ins->arg1, ins->arg2);
                 acum_invalidar(ctx);   /* STA indexado: não rastreamos base[X] */
                 break;
             }
@@ -934,9 +1318,10 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                 fprintf(out, "; [ignorado: instrução %d]\n", ins->numero);
                 break;
         }
+
+        asm_reg_reset_statement(ctx);
     }
-    if (ctx->usa_mult)
-        emitir_rotina_mult(out);
+    
     /* ── Finalização ─────────────────────────────────────────────────── */
     fprintf(out, "\nBRK\t\t\t; fim do programa\n");
     
