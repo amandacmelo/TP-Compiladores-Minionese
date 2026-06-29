@@ -795,6 +795,9 @@ array_decl
 
                     if (ptr)
                         tabela_atribuir_elemento_vetor(escopo_atual, $3, i, ptr, yylineno);
+                        char idx[16];
+                        snprintf(idx, sizeof(idx), "%d", i);
+                        emitir(IC_INDEX_W, $3, idx, "", vs.lugar);
                 }
 
                 Simbolo *sv = tabela_buscar(escopo_atual, $3);
