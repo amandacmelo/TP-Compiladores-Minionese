@@ -866,7 +866,12 @@ static void imprimir_instrucao(FILE *saida, const InstrIC *ins) {
             fprintf(saida, "  (%d)\tparam %s\n",
                     ins->numero, ins->arg1);
             break;
-
+        
+        case IC_ARRAY_DECL:
+            fprintf(saida, "  (%d)\tarray %s[%s]\n",
+                    ins->numero, ins->result, ins->arg1);
+            break; 
+            
         case IC_CALL:
             if (ins->result[0] != '\0')
                 fprintf(saida, "  (%d)\t%s = call %s, %s\n",

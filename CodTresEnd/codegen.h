@@ -67,6 +67,7 @@ typedef enum {
     IC_INDEX_W,     /* result[arg1] = arg2                 (escreve vetor)  */
     IC_BEGIN_FUNC,  /* begin_func result                   (início de func) */
     IC_END_FUNC,    /* end_func result                     (fim de func)    */
+    IC_ARRAY_DECL,
     IC_DESCONHECIDO /* linha vazia, comentário ou formato inválido */
 } OpcodeIC;
 

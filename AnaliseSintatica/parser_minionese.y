@@ -754,7 +754,9 @@ array_decl
             int tam = atoi($5);
             if (tabela_declarar(escopo_atual, $3, TIPO_TROPA, yylineno) == 0) {
                 tabela_inicializar_vetor(escopo_atual, $3, tam, $2, yylineno);
-
+                char tam_str[16];
+                snprintf(tam_str, sizeof(tam_str), "%d", tam);
+                emitir(IC_ARRAY_DECL, $3, tam_str, "", "");
                 for (int i = 0; i < n_elems_init && i < tam; i++) {
                     ValSem vs = elems_init[i];
                     if (!vs.tem_valor) continue;
@@ -2353,7 +2355,7 @@ int main(int argc, char **argv) {
         inserir_goto_inicial_para_main(); 
         codegen_otimizar_constantes();
         codegen_otimizar_subexpressoes();
-        codegen_eliminar_codigo_morto();
+        //codegen_eliminar_codigo_morto();
     }
 
     /* ── Código intermediário (sempre impresso quando sem erros) ─────── */

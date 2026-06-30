@@ -127,13 +127,19 @@ union YYSTYPE
 {
 #line 475 "AnaliseSintatica/parser_minionese.y"
 
+    char lugar[LUGAR_MAX];
+    struct {
+        char lbl_inicio[LUGAR_MAX];
+        char lbl_fim[LUGAR_MAX];
+        char idx_temp[LUGAR_MAX];
+    } loop_ctx;
     char             *str;
     int               ival;
     double            dval;
     CategoriaSimbolo  cat;
     struct ValSem_s   val;
 
-#line 137 "AnaliseSintatica/parser_minionese.tab.h"
+#line 143 "AnaliseSintatica/parser_minionese.tab.h"
 
 };
 typedef union YYSTYPE YYSTYPE;

@@ -72,6 +72,13 @@ typedef struct {
     int          valor;           /* usado quando tipo == OP_LITERAL              */
 } Operando;
 
+#define MAX_ARRAYS 32
+
+typedef struct {
+    char nome[NOME_MAX];
+    int  endereco_base;
+    int  tamanho;
+} EntradaArray;
 
 
 /* ── Entrada da tabela de símbolos (variável → endereço zero page) ─── */
@@ -89,6 +96,10 @@ typedef struct {
     int        prox_temp;  /* próximo endereço livre para temporário        */
     int        param_sp;   /* stack pointer do buffer de params (0–7)       */
     char       func_atual[NOME_MAX]; /* função corrente (para labels únicos)*/
+
+    EntradaArray arrays[MAX_ARRAYS];
+    int num_arrays;
+    int prox_array;
 
     /*
      * Rastreio do acumulador para eliminar LDA/STA redundantes

@@ -73,6 +73,8 @@ void asm_init(ContextoASM *ctx) {
     ctx->prox_var  = END_BASE_VAR;
     ctx->prox_temp = END_BASE_TEMP;
     ctx->param_sp  = 0;
+    ctx->prox_array = 0x30;      
+    ctx->num_arrays = 0; 
 
     /* Pré-registra a variável especial de resultado */
     strncpy(ctx->vars[0].nome, "__res__", NOME_MAX - 1);
@@ -124,6 +126,12 @@ static int acum_tem_lit(const ContextoASM *ctx, int valor) {
    ══════════════════════════════════════════════════════════════════════ */
 
 int asm_resolver_var(ContextoASM *ctx, const char *nome) {
+    // 1. Verifica se é um vetor
+    for (int i = 0; i < ctx->num_arrays; i++) {
+        if (strcmp(ctx->arrays[i].nome, nome) == 0) {
+            return ctx->arrays[i].endereco_base;
+        }
+    }
     /* Busca existente */
     for (int i = 0; i < ctx->num_vars; i++) {
         if (strcmp(ctx->vars[i].nome, nome) == 0)
@@ -673,6 +681,27 @@ static void emitir_rotina_mult(FILE *out)
         "    RTS\n\n");
 }
 
+static void asm_alocar_array(ContextoASM *ctx, const char *nome, int tamanho) {
+    if (ctx->num_arrays >= MAX_ARRAYS) {
+        fprintf(stderr, "[ASM] Limite de vetores excedido\n");
+        return;
+    }
+    // Verifica se já existe
+    for (int i = 0; i < ctx->num_arrays; i++) {
+        if (strcmp(ctx->arrays[i].nome, nome) == 0) {
+            return; // Já alocado
+        }
+    }
+    EntradaArray *arr = &ctx->arrays[ctx->num_arrays++];
+    strncpy(arr->nome, nome, NOME_MAX - 1);
+    arr->nome[NOME_MAX - 1] = '\0';
+    arr->endereco_base = ctx->prox_array;
+    arr->tamanho = tamanho;
+    ctx->prox_array += tamanho;
+    fprintf(stderr, "[ASM] Array %s alocado em $%02X\n", nome, arr->endereco_base);
+}
+
+
 /* ══════════════════════════════════════════════════════════════════════
    TRADUTOR PRINCIPAL
    ══════════════════════════════════════════════════════════════════════ */
@@ -715,6 +744,14 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
         if (strcmp(labels[_j], (nome)) == 0) { _r = 1; break; } \
     _r; \
 })
+    for (int i = 0; i < n; i++) {
+        const InstrIC *ins = &instrs[i];
+        if (ins->op == IC_ARRAY_DECL) {
+            int tamanho = atoi(ins->arg1);
+            asm_alocar_array(ctx, ins->result, tamanho);
+            continue; // pula a alocação normal
+        }
+    }
 
     /* Sub-passo 2: registra variáveis (exclui rótulos) */
     for (int i = 0; i < n; i++) {
@@ -927,6 +964,10 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
                         ins->result);
                 ctx->func_atual[0] = '\0';
                 acum_invalidar(ctx);
+                break;
+             
+            case IC_ARRAY_DECL:
+                /* Já foi processado na primeira passagem (alocação). Ignorar na geração. */
                 break;
 
             case IC_DESCONHECIDO:
