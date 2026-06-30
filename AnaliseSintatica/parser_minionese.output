@@ -1,7 +1,7 @@
-Estado 95 conflitos: 2 de deslocamento/redução
+State 95 conflicts: 2 shift/reduce
 
 
-Gramática
+Grammar
 
     0 $accept: programa $end
 
@@ -204,7 +204,7 @@ Gramática
   138        | TOK_LIT_NULL
 
 
-Terminais, com as regras onde eles aparecem
+Terminals, with rules where they appear
 
     $end (0) 0
     error (256) 7 79
@@ -273,1033 +273,1033 @@ Terminais, com as regras onde eles aparecem
     UPLUS (320)
 
 
-Não terminais com as regras onde eles aparecem
+Nonterminals, with rules where they appear
 
     $accept (66)
-        à esquerda: 0
+        on left: 0
     programa (67)
-        à esquerda: 1 2
-        à direita: 0
+        on left: 1 2
+        on right: 0
     top_list (68)
-        à esquerda: 3 4
-        à direita: 1 4
+        on left: 3 4
+        on right: 1 4
     top_item (69)
-        à esquerda: 5 6 7
-        à direita: 3 4
+        on left: 5 6 7
+        on right: 3 4
     decl_stmt (70)
-        à esquerda: 8 9 10 11 12 13
-        à direita: 5 68
+        on left: 8 9 10 11 12 13
+        on right: 5 68
     var_decl (71)
-        à esquerda: 14
-        à direita: 8
+        on left: 14
+        on right: 8
     var_init_opt <val> (72)
-        à esquerda: 15 16
-        à direita: 14
+        on left: 15 16
+        on right: 14
     const_decl (73)
-        à esquerda: 17
-        à direita: 9
+        on left: 17
+        on right: 9
     array_decl (74)
-        à esquerda: 18 20
-        à direita: 10
+        on left: 18 20
+        on right: 10
     $@1 (75)
-        à esquerda: 19
-        à direita: 20
+        on left: 19
+        on right: 20
     elem_list (76)
-        à esquerda: 21 22
-        à direita: 20 22
+        on left: 21 22
+        on right: 20 22
     struct_decl (77)
-        à esquerda: 24
-        à direita: 11
+        on left: 24
+        on right: 11
     $@2 (78)
-        à esquerda: 23
-        à direita: 24
+        on left: 23
+        on right: 24
     struct_fields (79)
-        à esquerda: 25 26
-        à direita: 24 26
+        on left: 25 26
+        on right: 24 26
     struct_field (80)
-        à esquerda: 27
-        à direita: 25 26
+        on left: 27
+        on right: 25 26
     enum_decl (81)
-        à esquerda: 29
-        à direita: 12
+        on left: 29
+        on right: 12
     $@3 (82)
-        à esquerda: 28
-        à direita: 29
+        on left: 28
+        on right: 29
     enum_fields (83)
-        à esquerda: 30 31
-        à direita: 29 31
+        on left: 30 31
+        on right: 29 31
     enum_field (84)
-        à esquerda: 32 33
-        à direita: 30 31
+        on left: 32 33
+        on right: 30 31
     typedef_decl (85)
-        à esquerda: 34 35
-        à direita: 13
+        on left: 34 35
+        on right: 13
     primitive_type <cat> (86)
-        à esquerda: 36 37 38 39 40 41 42
-        à direita: 34 43
+        on left: 36 37 38 39 40 41 42
+        on right: 34 43
     type <cat> (87)
-        à esquerda: 43 44 45 46
-        à direita: 14 17 18 20 27 55 56
+        on left: 43 44 45 46
+        on right: 14 17 18 20 27 55 56
     func_decl (88)
-        à esquerda: 48
-        à direita: 6
+        on left: 48
+        on right: 6
     $@4 (89)
-        à esquerda: 47
-        à direita: 48
+        on left: 47
+        on right: 48
     return_opt (90)
-        à esquerda: 49 50
-        à direita: 75
+        on left: 49 50
+        on right: 75
     params (91)
-        à esquerda: 51 52
-        à direita: 48
+        on left: 51 52
+        on right: 48
     param_list (92)
-        à esquerda: 53 54
-        à direita: 52 54
+        on left: 53 54
+        on right: 52 54
     param (93)
-        à esquerda: 55 56
-        à direita: 53 54
+        on left: 55 56
+        on right: 53 54
     func_call_expr <val> (94)
-        à esquerda: 58
-        à direita: 129
+        on left: 58
+        on right: 129
     $@5 (95)
-        à esquerda: 57
-        à direita: 58
+        on left: 57
+        on right: 58
     args (96)
-        à esquerda: 59 60
-        à direita: 58
+        on left: 59 60
+        on right: 58
     arg_list (97)
-        à esquerda: 61 62
-        à direita: 60 62
+        on left: 61 62
+        on right: 60 62
     arg (98)
-        à esquerda: 63
-        à direita: 61 62
+        on left: 63
+        on right: 61 62
     main_decl (99)
-        à esquerda: 65
-        à direita: 1 2
+        on left: 65
+        on right: 1 2
     $@6 (100)
-        à esquerda: 64
-        à direita: 65
+        on left: 64
+        on right: 65
     stmts (101)
-        à esquerda: 66 67
-        à direita: 48 65 67 89 93 95 99 101 105
+        on left: 66 67
+        on right: 48 65 67 89 93 95 99 101 105
     stmt (102)
-        à esquerda: 68 69 70 71 72 73 74 75 76 77 78 79
-        à direita: 67
+        on left: 68 69 70 71 72 73 74 75 76 77 78 79
+        on right: 67
     break_stmt (103)
-        à esquerda: 80
-        à direita: 70
+        on left: 80
+        on right: 70
     assign_stmt (104)
-        à esquerda: 81 82
-        à direita: 69
+        on left: 81 82
+        on right: 69
     if_head (105)
-        à esquerda: 83
-        à direita: 84 85 86 87
+        on left: 83
+        on right: 84 85 86 87
     if_stmt (106)
-        à esquerda: 84 85 86 87
-        à direita: 71
+        on left: 84 85 86 87
+        on right: 71
     if_body (107)
-        à esquerda: 89
-        à direita: 84 85 86 87
+        on left: 89
+        on right: 84 85 86 87
     $@7 (108)
-        à esquerda: 88
-        à direita: 89
+        on left: 88
+        on right: 89
     elif_list (109)
-        à esquerda: 90 91
-        à direita: 85 87 91
+        on left: 90 91
+        on right: 85 87 91
     elif_block (110)
-        à esquerda: 93
-        à direita: 90 91
+        on left: 93
+        on right: 90 91
     $@8 (111)
-        à esquerda: 92
-        à direita: 93
+        on left: 92
+        on right: 93
     else_block (112)
-        à esquerda: 95
-        à direita: 86 87
+        on left: 95
+        on right: 86 87
     $@9 (113)
-        à esquerda: 94
-        à direita: 95
+        on left: 94
+        on right: 95
     while_stmt (114)
-        à esquerda: 99
-        à direita: 72
+        on left: 99
+        on right: 72
     $@10 (115)
-        à esquerda: 96
-        à direita: 99
+        on left: 96
+        on right: 99
     $@11 (116)
-        à esquerda: 97
-        à direita: 99
+        on left: 97
+        on right: 99
     $@12 (117)
-        à esquerda: 98
-        à direita: 99
+        on left: 98
+        on right: 99
     for_stmt (118)
-        à esquerda: 101
-        à direita: 73
+        on left: 101
+        on right: 73
     $@13 (119)
-        à esquerda: 100
-        à direita: 101
+        on left: 100
+        on right: 101
     range_sep (120)
-        à esquerda: 102 103
-        à direita: 101
+        on left: 102 103
+        on right: 101
     foreach_stmt (121)
-        à esquerda: 105
-        à direita: 74
+        on left: 105
+        on right: 74
     $@14 (122)
-        à esquerda: 104
-        à direita: 105
+        on left: 104
+        on right: 105
     expr <val> (123)
-        à esquerda: 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129
-        à direita: 16 17 21 22 49 56 63 78 81 82 83 93 99 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 126 131
+        on left: 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129
+        on right: 16 17 21 22 49 56 63 78 81 82 83 93 99 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 126 131
     variable <val> (124)
-        à esquerda: 130 131 132
-        à direita: 124 125 128 132
+        on left: 130 131 132
+        on right: 124 125 128 132
     literal <val> (125)
-        à esquerda: 133 134 135 136 137 138
-        à direita: 127
+        on left: 133 134 135 136 137 138
+        on right: 127
 
 
-Estado 0
+State 0
 
     0 $accept: • programa $end
 
-    error             deslocar, e ir ao estado 1
-    TOK_KW_DECL       deslocar, e ir ao estado 2
-    TOK_KW_CONST      deslocar, e ir ao estado 3
-    TOK_KW_ARRAY      deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF    deslocar, e ir ao estado 5
-    TOK_KW_ENUM       deslocar, e ir ao estado 6
-    TOK_KW_MAIN       deslocar, e ir ao estado 7
-    TOK_KW_FUNC_DECL  deslocar, e ir ao estado 8
+    error             shift, and go to state 1
+    TOK_KW_DECL       shift, and go to state 2
+    TOK_KW_CONST      shift, and go to state 3
+    TOK_KW_ARRAY      shift, and go to state 4
+    TOK_KW_TYPEDEF    shift, and go to state 5
+    TOK_KW_ENUM       shift, and go to state 6
+    TOK_KW_MAIN       shift, and go to state 7
+    TOK_KW_FUNC_DECL  shift, and go to state 8
 
-    programa      ir ao estado 9
-    top_list      ir ao estado 10
-    top_item      ir ao estado 11
-    decl_stmt     ir ao estado 12
-    var_decl      ir ao estado 13
-    const_decl    ir ao estado 14
-    array_decl    ir ao estado 15
-    struct_decl   ir ao estado 16
-    enum_decl     ir ao estado 17
-    typedef_decl  ir ao estado 18
-    func_decl     ir ao estado 19
-    main_decl     ir ao estado 20
+    programa      go to state 9
+    top_list      go to state 10
+    top_item      go to state 11
+    decl_stmt     go to state 12
+    var_decl      go to state 13
+    const_decl    go to state 14
+    array_decl    go to state 15
+    struct_decl   go to state 16
+    enum_decl     go to state 17
+    typedef_decl  go to state 18
+    func_decl     go to state 19
+    main_decl     go to state 20
 
 
-Estado 1
+State 1
 
     7 top_item: error • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 21
+    TOK_STMT_END  shift, and go to state 21
 
 
-Estado 2
+State 2
 
    14 var_decl: TOK_KW_DECL • type TOK_ID var_init_opt
 
-    TOK_ID           deslocar, e ir ao estado 22
-    TOK_TYPE_INT     deslocar, e ir ao estado 23
-    TOK_TYPE_LONG    deslocar, e ir ao estado 24
-    TOK_TYPE_SHORT   deslocar, e ir ao estado 25
-    TOK_TYPE_FLOAT   deslocar, e ir ao estado 26
-    TOK_TYPE_DOUBLE  deslocar, e ir ao estado 27
-    TOK_TYPE_BOOL    deslocar, e ir ao estado 28
-    TOK_TYPE_STRING  deslocar, e ir ao estado 29
-    TOK_KW_STRUCT    deslocar, e ir ao estado 30
-    TOK_KW_ENUM      deslocar, e ir ao estado 31
+    TOK_ID           shift, and go to state 22
+    TOK_TYPE_INT     shift, and go to state 23
+    TOK_TYPE_LONG    shift, and go to state 24
+    TOK_TYPE_SHORT   shift, and go to state 25
+    TOK_TYPE_FLOAT   shift, and go to state 26
+    TOK_TYPE_DOUBLE  shift, and go to state 27
+    TOK_TYPE_BOOL    shift, and go to state 28
+    TOK_TYPE_STRING  shift, and go to state 29
+    TOK_KW_STRUCT    shift, and go to state 30
+    TOK_KW_ENUM      shift, and go to state 31
 
-    primitive_type  ir ao estado 32
-    type            ir ao estado 33
+    primitive_type  go to state 32
+    type            go to state 33
 
 
-Estado 3
+State 3
 
    17 const_decl: TOK_KW_CONST • type TOK_ID TOK_KW_ASSIGN expr
 
-    TOK_ID           deslocar, e ir ao estado 22
-    TOK_TYPE_INT     deslocar, e ir ao estado 23
-    TOK_TYPE_LONG    deslocar, e ir ao estado 24
-    TOK_TYPE_SHORT   deslocar, e ir ao estado 25
-    TOK_TYPE_FLOAT   deslocar, e ir ao estado 26
-    TOK_TYPE_DOUBLE  deslocar, e ir ao estado 27
-    TOK_TYPE_BOOL    deslocar, e ir ao estado 28
-    TOK_TYPE_STRING  deslocar, e ir ao estado 29
-    TOK_KW_STRUCT    deslocar, e ir ao estado 30
-    TOK_KW_ENUM      deslocar, e ir ao estado 31
+    TOK_ID           shift, and go to state 22
+    TOK_TYPE_INT     shift, and go to state 23
+    TOK_TYPE_LONG    shift, and go to state 24
+    TOK_TYPE_SHORT   shift, and go to state 25
+    TOK_TYPE_FLOAT   shift, and go to state 26
+    TOK_TYPE_DOUBLE  shift, and go to state 27
+    TOK_TYPE_BOOL    shift, and go to state 28
+    TOK_TYPE_STRING  shift, and go to state 29
+    TOK_KW_STRUCT    shift, and go to state 30
+    TOK_KW_ENUM      shift, and go to state 31
 
-    primitive_type  ir ao estado 32
-    type            ir ao estado 34
+    primitive_type  go to state 32
+    type            go to state 34
 
 
-Estado 4
+State 4
 
    18 array_decl: TOK_KW_ARRAY • type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
    20           | TOK_KW_ARRAY • type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE elem_list TOK_PIPE
 
-    TOK_ID           deslocar, e ir ao estado 22
-    TOK_TYPE_INT     deslocar, e ir ao estado 23
-    TOK_TYPE_LONG    deslocar, e ir ao estado 24
-    TOK_TYPE_SHORT   deslocar, e ir ao estado 25
-    TOK_TYPE_FLOAT   deslocar, e ir ao estado 26
-    TOK_TYPE_DOUBLE  deslocar, e ir ao estado 27
-    TOK_TYPE_BOOL    deslocar, e ir ao estado 28
-    TOK_TYPE_STRING  deslocar, e ir ao estado 29
-    TOK_KW_STRUCT    deslocar, e ir ao estado 30
-    TOK_KW_ENUM      deslocar, e ir ao estado 31
+    TOK_ID           shift, and go to state 22
+    TOK_TYPE_INT     shift, and go to state 23
+    TOK_TYPE_LONG    shift, and go to state 24
+    TOK_TYPE_SHORT   shift, and go to state 25
+    TOK_TYPE_FLOAT   shift, and go to state 26
+    TOK_TYPE_DOUBLE  shift, and go to state 27
+    TOK_TYPE_BOOL    shift, and go to state 28
+    TOK_TYPE_STRING  shift, and go to state 29
+    TOK_KW_STRUCT    shift, and go to state 30
+    TOK_KW_ENUM      shift, and go to state 31
 
-    primitive_type  ir ao estado 32
-    type            ir ao estado 35
+    primitive_type  go to state 32
+    type            go to state 35
 
 
-Estado 5
+State 5
 
    24 struct_decl: TOK_KW_TYPEDEF • TOK_KW_STRUCT TOK_BLOCK_OPEN $@2 struct_fields TOK_BLOCK_CLOSE TOK_ID
    34 typedef_decl: TOK_KW_TYPEDEF • primitive_type TOK_ID
    35             | TOK_KW_TYPEDEF • TOK_ID TOK_ID
 
-    TOK_ID           deslocar, e ir ao estado 36
-    TOK_TYPE_INT     deslocar, e ir ao estado 23
-    TOK_TYPE_LONG    deslocar, e ir ao estado 24
-    TOK_TYPE_SHORT   deslocar, e ir ao estado 25
-    TOK_TYPE_FLOAT   deslocar, e ir ao estado 26
-    TOK_TYPE_DOUBLE  deslocar, e ir ao estado 27
-    TOK_TYPE_BOOL    deslocar, e ir ao estado 28
-    TOK_TYPE_STRING  deslocar, e ir ao estado 29
-    TOK_KW_STRUCT    deslocar, e ir ao estado 37
+    TOK_ID           shift, and go to state 36
+    TOK_TYPE_INT     shift, and go to state 23
+    TOK_TYPE_LONG    shift, and go to state 24
+    TOK_TYPE_SHORT   shift, and go to state 25
+    TOK_TYPE_FLOAT   shift, and go to state 26
+    TOK_TYPE_DOUBLE  shift, and go to state 27
+    TOK_TYPE_BOOL    shift, and go to state 28
+    TOK_TYPE_STRING  shift, and go to state 29
+    TOK_KW_STRUCT    shift, and go to state 37
 
-    primitive_type  ir ao estado 38
+    primitive_type  go to state 38
 
 
-Estado 6
+State 6
 
    29 enum_decl: TOK_KW_ENUM • TOK_ID $@3 TOK_BLOCK_OPEN enum_fields TOK_BLOCK_CLOSE
 
-    TOK_ID  deslocar, e ir ao estado 39
+    TOK_ID  shift, and go to state 39
 
 
-Estado 7
+State 7
 
    65 main_decl: TOK_KW_MAIN • TOK_BLOCK_OPEN $@6 stmts TOK_BLOCK_CLOSE
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 40
+    TOK_BLOCK_OPEN  shift, and go to state 40
 
 
-Estado 8
+State 8
 
    48 func_decl: TOK_KW_FUNC_DECL • TOK_ID $@4 TOK_KW_PARAM params TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
 
-    TOK_ID  deslocar, e ir ao estado 41
+    TOK_ID  shift, and go to state 41
 
 
-Estado 9
+State 9
 
     0 $accept: programa • $end
 
-    $end  deslocar, e ir ao estado 42
+    $end  shift, and go to state 42
 
 
-Estado 10
+State 10
 
     1 programa: top_list • main_decl
     4 top_list: top_list • top_item
 
-    error             deslocar, e ir ao estado 1
-    TOK_KW_DECL       deslocar, e ir ao estado 2
-    TOK_KW_CONST      deslocar, e ir ao estado 3
-    TOK_KW_ARRAY      deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF    deslocar, e ir ao estado 5
-    TOK_KW_ENUM       deslocar, e ir ao estado 6
-    TOK_KW_MAIN       deslocar, e ir ao estado 7
-    TOK_KW_FUNC_DECL  deslocar, e ir ao estado 8
+    error             shift, and go to state 1
+    TOK_KW_DECL       shift, and go to state 2
+    TOK_KW_CONST      shift, and go to state 3
+    TOK_KW_ARRAY      shift, and go to state 4
+    TOK_KW_TYPEDEF    shift, and go to state 5
+    TOK_KW_ENUM       shift, and go to state 6
+    TOK_KW_MAIN       shift, and go to state 7
+    TOK_KW_FUNC_DECL  shift, and go to state 8
 
-    top_item      ir ao estado 43
-    decl_stmt     ir ao estado 12
-    var_decl      ir ao estado 13
-    const_decl    ir ao estado 14
-    array_decl    ir ao estado 15
-    struct_decl   ir ao estado 16
-    enum_decl     ir ao estado 17
-    typedef_decl  ir ao estado 18
-    func_decl     ir ao estado 19
-    main_decl     ir ao estado 44
+    top_item      go to state 43
+    decl_stmt     go to state 12
+    var_decl      go to state 13
+    const_decl    go to state 14
+    array_decl    go to state 15
+    struct_decl   go to state 16
+    enum_decl     go to state 17
+    typedef_decl  go to state 18
+    func_decl     go to state 19
+    main_decl     go to state 44
 
 
-Estado 11
+State 11
 
     3 top_list: top_item •
 
-    $padrão  reduzir usando a regra 3 (top_list)
+    $default  reduce using rule 3 (top_list)
 
 
-Estado 12
+State 12
 
     5 top_item: decl_stmt •
 
-    $padrão  reduzir usando a regra 5 (top_item)
+    $default  reduce using rule 5 (top_item)
 
 
-Estado 13
+State 13
 
     8 decl_stmt: var_decl • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 45
+    TOK_STMT_END  shift, and go to state 45
 
 
-Estado 14
+State 14
 
     9 decl_stmt: const_decl • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 46
+    TOK_STMT_END  shift, and go to state 46
 
 
-Estado 15
+State 15
 
    10 decl_stmt: array_decl • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 47
+    TOK_STMT_END  shift, and go to state 47
 
 
-Estado 16
+State 16
 
    11 decl_stmt: struct_decl • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 48
+    TOK_STMT_END  shift, and go to state 48
 
 
-Estado 17
+State 17
 
    12 decl_stmt: enum_decl • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 49
+    TOK_STMT_END  shift, and go to state 49
 
 
-Estado 18
+State 18
 
    13 decl_stmt: typedef_decl • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 50
+    TOK_STMT_END  shift, and go to state 50
 
 
-Estado 19
+State 19
 
     6 top_item: func_decl •
 
-    $padrão  reduzir usando a regra 6 (top_item)
+    $default  reduce using rule 6 (top_item)
 
 
-Estado 20
+State 20
 
     2 programa: main_decl •
 
-    $padrão  reduzir usando a regra 2 (programa)
+    $default  reduce using rule 2 (programa)
 
 
-Estado 21
+State 21
 
     7 top_item: error TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 7 (top_item)
+    $default  reduce using rule 7 (top_item)
 
 
-Estado 22
+State 22
 
    46 type: TOK_ID •
 
-    $padrão  reduzir usando a regra 46 (type)
+    $default  reduce using rule 46 (type)
 
 
-Estado 23
+State 23
 
    36 primitive_type: TOK_TYPE_INT •
 
-    $padrão  reduzir usando a regra 36 (primitive_type)
+    $default  reduce using rule 36 (primitive_type)
 
 
-Estado 24
+State 24
 
    37 primitive_type: TOK_TYPE_LONG •
 
-    $padrão  reduzir usando a regra 37 (primitive_type)
+    $default  reduce using rule 37 (primitive_type)
 
 
-Estado 25
+State 25
 
    38 primitive_type: TOK_TYPE_SHORT •
 
-    $padrão  reduzir usando a regra 38 (primitive_type)
+    $default  reduce using rule 38 (primitive_type)
 
 
-Estado 26
+State 26
 
    39 primitive_type: TOK_TYPE_FLOAT •
 
-    $padrão  reduzir usando a regra 39 (primitive_type)
+    $default  reduce using rule 39 (primitive_type)
 
 
-Estado 27
+State 27
 
    40 primitive_type: TOK_TYPE_DOUBLE •
 
-    $padrão  reduzir usando a regra 40 (primitive_type)
+    $default  reduce using rule 40 (primitive_type)
 
 
-Estado 28
+State 28
 
    41 primitive_type: TOK_TYPE_BOOL •
 
-    $padrão  reduzir usando a regra 41 (primitive_type)
+    $default  reduce using rule 41 (primitive_type)
 
 
-Estado 29
+State 29
 
    42 primitive_type: TOK_TYPE_STRING •
 
-    $padrão  reduzir usando a regra 42 (primitive_type)
+    $default  reduce using rule 42 (primitive_type)
 
 
-Estado 30
+State 30
 
    44 type: TOK_KW_STRUCT • TOK_ID
 
-    TOK_ID  deslocar, e ir ao estado 51
+    TOK_ID  shift, and go to state 51
 
 
-Estado 31
+State 31
 
    45 type: TOK_KW_ENUM • TOK_ID
 
-    TOK_ID  deslocar, e ir ao estado 52
+    TOK_ID  shift, and go to state 52
 
 
-Estado 32
+State 32
 
    43 type: primitive_type •
 
-    $padrão  reduzir usando a regra 43 (type)
+    $default  reduce using rule 43 (type)
 
 
-Estado 33
+State 33
 
    14 var_decl: TOK_KW_DECL type • TOK_ID var_init_opt
 
-    TOK_ID  deslocar, e ir ao estado 53
+    TOK_ID  shift, and go to state 53
 
 
-Estado 34
+State 34
 
    17 const_decl: TOK_KW_CONST type • TOK_ID TOK_KW_ASSIGN expr
 
-    TOK_ID  deslocar, e ir ao estado 54
+    TOK_ID  shift, and go to state 54
 
 
-Estado 35
+State 35
 
    18 array_decl: TOK_KW_ARRAY type • TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
    20           | TOK_KW_ARRAY type • TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE elem_list TOK_PIPE
 
-    TOK_ID  deslocar, e ir ao estado 55
+    TOK_ID  shift, and go to state 55
 
 
-Estado 36
+State 36
 
    35 typedef_decl: TOK_KW_TYPEDEF TOK_ID • TOK_ID
 
-    TOK_ID  deslocar, e ir ao estado 56
+    TOK_ID  shift, and go to state 56
 
 
-Estado 37
+State 37
 
    24 struct_decl: TOK_KW_TYPEDEF TOK_KW_STRUCT • TOK_BLOCK_OPEN $@2 struct_fields TOK_BLOCK_CLOSE TOK_ID
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 57
+    TOK_BLOCK_OPEN  shift, and go to state 57
 
 
-Estado 38
+State 38
 
    34 typedef_decl: TOK_KW_TYPEDEF primitive_type • TOK_ID
 
-    TOK_ID  deslocar, e ir ao estado 58
+    TOK_ID  shift, and go to state 58
 
 
-Estado 39
+State 39
 
    29 enum_decl: TOK_KW_ENUM TOK_ID • $@3 TOK_BLOCK_OPEN enum_fields TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 28 ($@3)
+    $default  reduce using rule 28 ($@3)
 
-    $@3  ir ao estado 59
+    $@3  go to state 59
 
 
-Estado 40
+State 40
 
    65 main_decl: TOK_KW_MAIN TOK_BLOCK_OPEN • $@6 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 64 ($@6)
+    $default  reduce using rule 64 ($@6)
 
-    $@6  ir ao estado 60
+    $@6  go to state 60
 
 
-Estado 41
+State 41
 
    48 func_decl: TOK_KW_FUNC_DECL TOK_ID • $@4 TOK_KW_PARAM params TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 47 ($@4)
+    $default  reduce using rule 47 ($@4)
 
-    $@4  ir ao estado 61
+    $@4  go to state 61
 
 
-Estado 42
+State 42
 
     0 $accept: programa $end •
 
-    $padrão  aceitar
+    $default  accept
 
 
-Estado 43
+State 43
 
     4 top_list: top_list top_item •
 
-    $padrão  reduzir usando a regra 4 (top_list)
+    $default  reduce using rule 4 (top_list)
 
 
-Estado 44
+State 44
 
     1 programa: top_list main_decl •
 
-    $padrão  reduzir usando a regra 1 (programa)
+    $default  reduce using rule 1 (programa)
 
 
-Estado 45
+State 45
 
     8 decl_stmt: var_decl TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 8 (decl_stmt)
+    $default  reduce using rule 8 (decl_stmt)
 
 
-Estado 46
+State 46
 
     9 decl_stmt: const_decl TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 9 (decl_stmt)
+    $default  reduce using rule 9 (decl_stmt)
 
 
-Estado 47
+State 47
 
    10 decl_stmt: array_decl TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 10 (decl_stmt)
+    $default  reduce using rule 10 (decl_stmt)
 
 
-Estado 48
+State 48
 
    11 decl_stmt: struct_decl TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 11 (decl_stmt)
+    $default  reduce using rule 11 (decl_stmt)
 
 
-Estado 49
+State 49
 
    12 decl_stmt: enum_decl TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 12 (decl_stmt)
+    $default  reduce using rule 12 (decl_stmt)
 
 
-Estado 50
+State 50
 
    13 decl_stmt: typedef_decl TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 13 (decl_stmt)
+    $default  reduce using rule 13 (decl_stmt)
 
 
-Estado 51
+State 51
 
    44 type: TOK_KW_STRUCT TOK_ID •
 
-    $padrão  reduzir usando a regra 44 (type)
+    $default  reduce using rule 44 (type)
 
 
-Estado 52
+State 52
 
    45 type: TOK_KW_ENUM TOK_ID •
 
-    $padrão  reduzir usando a regra 45 (type)
+    $default  reduce using rule 45 (type)
 
 
-Estado 53
+State 53
 
    14 var_decl: TOK_KW_DECL type TOK_ID • var_init_opt
 
-    TOK_KW_ASSIGN  deslocar, e ir ao estado 62
+    TOK_KW_ASSIGN  shift, and go to state 62
 
-    $padrão  reduzir usando a regra 15 (var_init_opt)
+    $default  reduce using rule 15 (var_init_opt)
 
-    var_init_opt  ir ao estado 63
+    var_init_opt  go to state 63
 
 
-Estado 54
+State 54
 
    17 const_decl: TOK_KW_CONST type TOK_ID • TOK_KW_ASSIGN expr
 
-    TOK_KW_ASSIGN  deslocar, e ir ao estado 64
+    TOK_KW_ASSIGN  shift, and go to state 64
 
 
-Estado 55
+State 55
 
    18 array_decl: TOK_KW_ARRAY type TOK_ID • TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE
    20           | TOK_KW_ARRAY type TOK_ID • TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE elem_list TOK_PIPE
 
-    TOK_BRACKET_OPEN  deslocar, e ir ao estado 65
+    TOK_BRACKET_OPEN  shift, and go to state 65
 
 
-Estado 56
+State 56
 
    35 typedef_decl: TOK_KW_TYPEDEF TOK_ID TOK_ID •
 
-    $padrão  reduzir usando a regra 35 (typedef_decl)
+    $default  reduce using rule 35 (typedef_decl)
 
 
-Estado 57
+State 57
 
    24 struct_decl: TOK_KW_TYPEDEF TOK_KW_STRUCT TOK_BLOCK_OPEN • $@2 struct_fields TOK_BLOCK_CLOSE TOK_ID
 
-    $padrão  reduzir usando a regra 23 ($@2)
+    $default  reduce using rule 23 ($@2)
 
-    $@2  ir ao estado 66
+    $@2  go to state 66
 
 
-Estado 58
+State 58
 
    34 typedef_decl: TOK_KW_TYPEDEF primitive_type TOK_ID •
 
-    $padrão  reduzir usando a regra 34 (typedef_decl)
+    $default  reduce using rule 34 (typedef_decl)
 
 
-Estado 59
+State 59
 
    29 enum_decl: TOK_KW_ENUM TOK_ID $@3 • TOK_BLOCK_OPEN enum_fields TOK_BLOCK_CLOSE
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 67
+    TOK_BLOCK_OPEN  shift, and go to state 67
 
 
-Estado 60
+State 60
 
    65 main_decl: TOK_KW_MAIN TOK_BLOCK_OPEN $@6 • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 68
+    stmts  go to state 68
 
 
-Estado 61
+State 61
 
    48 func_decl: TOK_KW_FUNC_DECL TOK_ID $@4 • TOK_KW_PARAM params TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
 
-    TOK_KW_PARAM  deslocar, e ir ao estado 69
+    TOK_KW_PARAM  shift, and go to state 69
 
 
-Estado 62
+State 62
 
    16 var_init_opt: TOK_KW_ASSIGN • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 83
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 83
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 63
+State 63
 
    14 var_decl: TOK_KW_DECL type TOK_ID var_init_opt •
 
-    $padrão  reduzir usando a regra 14 (var_decl)
+    $default  reduce using rule 14 (var_decl)
 
 
-Estado 64
+State 64
 
    17 const_decl: TOK_KW_CONST type TOK_ID TOK_KW_ASSIGN • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 86
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 86
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 65
+State 65
 
    18 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN • TOK_LIT_INT TOK_BRACKET_CLOSE
    20           | TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN • TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE elem_list TOK_PIPE
 
-    TOK_LIT_INT  deslocar, e ir ao estado 87
+    TOK_LIT_INT  shift, and go to state 87
 
 
-Estado 66
+State 66
 
    24 struct_decl: TOK_KW_TYPEDEF TOK_KW_STRUCT TOK_BLOCK_OPEN $@2 • struct_fields TOK_BLOCK_CLOSE TOK_ID
 
-    TOK_KW_DECL  deslocar, e ir ao estado 88
+    TOK_KW_DECL  shift, and go to state 88
 
-    struct_fields  ir ao estado 89
-    struct_field   ir ao estado 90
+    struct_fields  go to state 89
+    struct_field   go to state 90
 
 
-Estado 67
+State 67
 
    29 enum_decl: TOK_KW_ENUM TOK_ID $@3 TOK_BLOCK_OPEN • enum_fields TOK_BLOCK_CLOSE
 
-    TOK_ID  deslocar, e ir ao estado 91
+    TOK_ID  shift, and go to state 91
 
-    enum_fields  ir ao estado 92
-    enum_field   ir ao estado 93
+    enum_fields  go to state 92
+    enum_field   go to state 93
 
 
-Estado 68
+State 68
 
    65 main_decl: TOK_KW_MAIN TOK_BLOCK_OPEN $@6 stmts • TOK_BLOCK_CLOSE
    67 stmts: stmts • stmt
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 102
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 102
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 69
+State 69
 
    48 func_decl: TOK_KW_FUNC_DECL TOK_ID $@4 TOK_KW_PARAM • params TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
 
-    TOK_KW_DECL  deslocar, e ir ao estado 114
+    TOK_KW_DECL  shift, and go to state 114
 
-    $padrão  reduzir usando a regra 51 (params)
+    $default  reduce using rule 51 (params)
 
-    params      ir ao estado 115
-    param_list  ir ao estado 116
-    param       ir ao estado 117
+    params      go to state 115
+    param_list  go to state 116
+    param       go to state 117
 
 
-Estado 70
+State 70
 
   130 variable: TOK_ID •
   131         | TOK_ID • TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE
 
-    TOK_BRACKET_OPEN  deslocar, e ir ao estado 118
+    TOK_BRACKET_OPEN  shift, and go to state 118
 
-    $padrão  reduzir usando a regra 130 (variable)
+    $default  reduce using rule 130 (variable)
 
 
-Estado 71
+State 71
 
   133 literal: TOK_LIT_INT •
 
-    $padrão  reduzir usando a regra 133 (literal)
+    $default  reduce using rule 133 (literal)
 
 
-Estado 72
+State 72
 
   134 literal: TOK_LIT_FLOAT •
 
-    $padrão  reduzir usando a regra 134 (literal)
+    $default  reduce using rule 134 (literal)
 
 
-Estado 73
+State 73
 
   135 literal: TOK_LIT_STRING •
 
-    $padrão  reduzir usando a regra 135 (literal)
+    $default  reduce using rule 135 (literal)
 
 
-Estado 74
+State 74
 
   136 literal: TOK_LIT_TRUE •
 
-    $padrão  reduzir usando a regra 136 (literal)
+    $default  reduce using rule 136 (literal)
 
 
-Estado 75
+State 75
 
   137 literal: TOK_LIT_FALSE •
 
-    $padrão  reduzir usando a regra 137 (literal)
+    $default  reduce using rule 137 (literal)
 
 
-Estado 76
+State 76
 
   138 literal: TOK_LIT_NULL •
 
-    $padrão  reduzir usando a regra 138 (literal)
+    $default  reduce using rule 138 (literal)
 
 
-Estado 77
+State 77
 
    58 func_call_expr: TOK_KW_CALL • TOK_ID TOK_KW_PARAM TOK_PIPE $@5 args TOK_PIPE
 
-    TOK_ID  deslocar, e ir ao estado 119
+    TOK_ID  shift, and go to state 119
 
 
-Estado 78
+State 78
 
   123 expr: TOK_OP_ADD • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 120
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 120
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 79
+State 79
 
   122 expr: TOK_OP_SUB • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 121
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 121
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 80
+State 80
 
   109 expr: TOK_OP_NOT • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 122
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 122
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 81
+State 81
 
   126 expr: TOK_PAREN_OPEN • expr TOK_PAREN_CLOSE
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 123
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 123
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 82
+State 82
 
   129 expr: func_call_expr •
 
-    $padrão  reduzir usando a regra 129 (expr)
+    $default  reduce using rule 129 (expr)
 
 
-Estado 83
+State 83
 
    16 var_init_opt: TOK_KW_ASSIGN expr •
   106 expr: expr • TOK_OP_OR expr
@@ -1318,47 +1318,47 @@ Estado 83
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 16 (var_init_opt)
+    $default  reduce using rule 16 (var_init_opt)
 
 
-Estado 84
+State 84
 
   124 expr: variable • TOK_OP_INC
   125     | variable • TOK_OP_DEC
   128     | variable •
   132 variable: variable • TOK_DOT TOK_ID
 
-    TOK_OP_INC  deslocar, e ir ao estado 139
-    TOK_OP_DEC  deslocar, e ir ao estado 140
-    TOK_DOT     deslocar, e ir ao estado 141
+    TOK_OP_INC  shift, and go to state 139
+    TOK_OP_DEC  shift, and go to state 140
+    TOK_DOT     shift, and go to state 141
 
-    $padrão  reduzir usando a regra 128 (expr)
+    $default  reduce using rule 128 (expr)
 
 
-Estado 85
+State 85
 
   127 expr: literal •
 
-    $padrão  reduzir usando a regra 127 (expr)
+    $default  reduce using rule 127 (expr)
 
 
-Estado 86
+State 86
 
    17 const_decl: TOK_KW_CONST type TOK_ID TOK_KW_ASSIGN expr •
   106 expr: expr • TOK_OP_OR expr
@@ -1377,104 +1377,104 @@ Estado 86
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 17 (const_decl)
+    $default  reduce using rule 17 (const_decl)
 
 
-Estado 87
+State 87
 
    18 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT • TOK_BRACKET_CLOSE
    20           | TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT • TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE elem_list TOK_PIPE
 
-    TOK_BRACKET_CLOSE  deslocar, e ir ao estado 142
+    TOK_BRACKET_CLOSE  shift, and go to state 142
 
 
-Estado 88
+State 88
 
    27 struct_field: TOK_KW_DECL • type TOK_ID TOK_STMT_END
 
-    TOK_ID           deslocar, e ir ao estado 22
-    TOK_TYPE_INT     deslocar, e ir ao estado 23
-    TOK_TYPE_LONG    deslocar, e ir ao estado 24
-    TOK_TYPE_SHORT   deslocar, e ir ao estado 25
-    TOK_TYPE_FLOAT   deslocar, e ir ao estado 26
-    TOK_TYPE_DOUBLE  deslocar, e ir ao estado 27
-    TOK_TYPE_BOOL    deslocar, e ir ao estado 28
-    TOK_TYPE_STRING  deslocar, e ir ao estado 29
-    TOK_KW_STRUCT    deslocar, e ir ao estado 30
-    TOK_KW_ENUM      deslocar, e ir ao estado 31
+    TOK_ID           shift, and go to state 22
+    TOK_TYPE_INT     shift, and go to state 23
+    TOK_TYPE_LONG    shift, and go to state 24
+    TOK_TYPE_SHORT   shift, and go to state 25
+    TOK_TYPE_FLOAT   shift, and go to state 26
+    TOK_TYPE_DOUBLE  shift, and go to state 27
+    TOK_TYPE_BOOL    shift, and go to state 28
+    TOK_TYPE_STRING  shift, and go to state 29
+    TOK_KW_STRUCT    shift, and go to state 30
+    TOK_KW_ENUM      shift, and go to state 31
 
-    primitive_type  ir ao estado 32
-    type            ir ao estado 143
+    primitive_type  go to state 32
+    type            go to state 143
 
 
-Estado 89
+State 89
 
    24 struct_decl: TOK_KW_TYPEDEF TOK_KW_STRUCT TOK_BLOCK_OPEN $@2 struct_fields • TOK_BLOCK_CLOSE TOK_ID
    26 struct_fields: struct_fields • struct_field
 
-    TOK_KW_DECL      deslocar, e ir ao estado 88
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 144
+    TOK_KW_DECL      shift, and go to state 88
+    TOK_BLOCK_CLOSE  shift, and go to state 144
 
-    struct_field  ir ao estado 145
+    struct_field  go to state 145
 
 
-Estado 90
+State 90
 
    25 struct_fields: struct_field •
 
-    $padrão  reduzir usando a regra 25 (struct_fields)
+    $default  reduce using rule 25 (struct_fields)
 
 
-Estado 91
+State 91
 
    32 enum_field: TOK_ID •
    33           | TOK_ID • TOK_KW_ASSIGN TOK_LIT_INT
 
-    TOK_KW_ASSIGN  deslocar, e ir ao estado 146
+    TOK_KW_ASSIGN  shift, and go to state 146
 
-    $padrão  reduzir usando a regra 32 (enum_field)
+    $default  reduce using rule 32 (enum_field)
 
 
-Estado 92
+State 92
 
    29 enum_decl: TOK_KW_ENUM TOK_ID $@3 TOK_BLOCK_OPEN enum_fields • TOK_BLOCK_CLOSE
    31 enum_fields: enum_fields • TOK_SEP enum_field
 
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 147
-    TOK_SEP          deslocar, e ir ao estado 148
+    TOK_BLOCK_CLOSE  shift, and go to state 147
+    TOK_SEP          shift, and go to state 148
 
 
-Estado 93
+State 93
 
    30 enum_fields: enum_field •
 
-    $padrão  reduzir usando a regra 30 (enum_fields)
+    $default  reduce using rule 30 (enum_fields)
 
 
-Estado 94
+State 94
 
    79 stmt: error • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 149
+    TOK_STMT_END  shift, and go to state 149
 
 
-Estado 95
+State 95
 
    76 stmt: TOK_ID • TOK_OP_INC TOK_STMT_END
    77     | TOK_ID • TOK_OP_DEC TOK_STMT_END
@@ -1483,177 +1483,177 @@ Estado 95
   130 variable: TOK_ID •
   131         | TOK_ID • TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE
 
-    TOK_KW_ASSIGN     deslocar, e ir ao estado 150
-    TOK_OP_INC        deslocar, e ir ao estado 151
-    TOK_OP_DEC        deslocar, e ir ao estado 152
-    TOK_BRACKET_OPEN  deslocar, e ir ao estado 153
+    TOK_KW_ASSIGN     shift, and go to state 150
+    TOK_OP_INC        shift, and go to state 151
+    TOK_OP_DEC        shift, and go to state 152
+    TOK_BRACKET_OPEN  shift, and go to state 153
 
-    TOK_OP_INC  [reduzir usando a regra 130 (variable)]
-    TOK_OP_DEC  [reduzir usando a regra 130 (variable)]
-    $padrão     reduzir usando a regra 130 (variable)
+    TOK_OP_INC  [reduce using rule 130 (variable)]
+    TOK_OP_DEC  [reduce using rule 130 (variable)]
+    $default    reduce using rule 130 (variable)
 
 
-Estado 96
+State 96
 
    80 break_stmt: TOK_KW_BREAK • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 154
+    TOK_STMT_END  shift, and go to state 154
 
 
-Estado 97
+State 97
 
    49 return_opt: TOK_KW_RETURN • expr TOK_STMT_END
    50           | TOK_KW_RETURN • TOK_STMT_END
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_STMT_END    deslocar, e ir ao estado 155
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_STMT_END    shift, and go to state 155
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 156
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 156
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 98
+State 98
 
    83 if_head: TOK_KW_IF • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 157
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 157
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 99
+State 99
 
    99 while_stmt: TOK_KW_WHILE • $@10 expr $@11 TOK_BLOCK_OPEN $@12 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 96 ($@10)
+    $default  reduce using rule 96 ($@10)
 
-    $@10  ir ao estado 158
+    $@10  go to state 158
 
 
-Estado 100
+State 100
 
   101 for_stmt: TOK_KW_FOR • TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_ID  deslocar, e ir ao estado 159
+    TOK_ID  shift, and go to state 159
 
 
-Estado 101
+State 101
 
   105 foreach_stmt: TOK_KW_FOREACH • TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN $@14 stmts TOK_BLOCK_CLOSE
 
-    TOK_ID  deslocar, e ir ao estado 160
+    TOK_ID  shift, and go to state 160
 
 
-Estado 102
+State 102
 
    65 main_decl: TOK_KW_MAIN TOK_BLOCK_OPEN $@6 stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 65 (main_decl)
+    $default  reduce using rule 65 (main_decl)
 
 
-Estado 103
+State 103
 
    68 stmt: decl_stmt •
 
-    $padrão  reduzir usando a regra 68 (stmt)
+    $default  reduce using rule 68 (stmt)
 
 
-Estado 104
+State 104
 
    75 stmt: return_opt •
 
-    $padrão  reduzir usando a regra 75 (stmt)
+    $default  reduce using rule 75 (stmt)
 
 
-Estado 105
+State 105
 
    67 stmts: stmts stmt •
 
-    $padrão  reduzir usando a regra 67 (stmts)
+    $default  reduce using rule 67 (stmts)
 
 
-Estado 106
+State 106
 
    70 stmt: break_stmt •
 
-    $padrão  reduzir usando a regra 70 (stmt)
+    $default  reduce using rule 70 (stmt)
 
 
-Estado 107
+State 107
 
    69 stmt: assign_stmt •
 
-    $padrão  reduzir usando a regra 69 (stmt)
+    $default  reduce using rule 69 (stmt)
 
 
-Estado 108
+State 108
 
    84 if_stmt: if_head • if_body
    85        | if_head • if_body elif_list
    86        | if_head • if_body else_block
    87        | if_head • if_body elif_list else_block
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 161
+    TOK_BLOCK_OPEN  shift, and go to state 161
 
-    if_body  ir ao estado 162
+    if_body  go to state 162
 
 
-Estado 109
+State 109
 
    71 stmt: if_stmt •
 
-    $padrão  reduzir usando a regra 71 (stmt)
+    $default  reduce using rule 71 (stmt)
 
 
-Estado 110
+State 110
 
    72 stmt: while_stmt •
 
-    $padrão  reduzir usando a regra 72 (stmt)
+    $default  reduce using rule 72 (stmt)
 
 
-Estado 111
+State 111
 
    73 stmt: for_stmt •
 
-    $padrão  reduzir usando a regra 73 (stmt)
+    $default  reduce using rule 73 (stmt)
 
 
-Estado 112
+State 112
 
    74 stmt: foreach_stmt •
 
-    $padrão  reduzir usando a regra 74 (stmt)
+    $default  reduce using rule 74 (stmt)
 
 
-Estado 113
+State 113
 
    78 stmt: expr • TOK_STMT_END
   106 expr: expr • TOK_OP_OR expr
@@ -1672,99 +1672,99 @@ Estado 113
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD    deslocar, e ir ao estado 124
-    TOK_OP_SUB    deslocar, e ir ao estado 125
-    TOK_OP_MUL    deslocar, e ir ao estado 126
-    TOK_OP_DIV    deslocar, e ir ao estado 127
-    TOK_OP_POW    deslocar, e ir ao estado 128
-    TOK_OP_MOD    deslocar, e ir ao estado 129
-    TOK_OP_AND    deslocar, e ir ao estado 130
-    TOK_OP_OR     deslocar, e ir ao estado 131
-    TOK_OP_GT     deslocar, e ir ao estado 132
-    TOK_OP_LT     deslocar, e ir ao estado 133
-    TOK_OP_EQ     deslocar, e ir ao estado 134
-    TOK_OP_NEQ    deslocar, e ir ao estado 135
-    TOK_OP_GTE    deslocar, e ir ao estado 136
-    TOK_OP_LTE    deslocar, e ir ao estado 137
-    TOK_OP_IN     deslocar, e ir ao estado 138
-    TOK_STMT_END  deslocar, e ir ao estado 163
+    TOK_OP_ADD    shift, and go to state 124
+    TOK_OP_SUB    shift, and go to state 125
+    TOK_OP_MUL    shift, and go to state 126
+    TOK_OP_DIV    shift, and go to state 127
+    TOK_OP_POW    shift, and go to state 128
+    TOK_OP_MOD    shift, and go to state 129
+    TOK_OP_AND    shift, and go to state 130
+    TOK_OP_OR     shift, and go to state 131
+    TOK_OP_GT     shift, and go to state 132
+    TOK_OP_LT     shift, and go to state 133
+    TOK_OP_EQ     shift, and go to state 134
+    TOK_OP_NEQ    shift, and go to state 135
+    TOK_OP_GTE    shift, and go to state 136
+    TOK_OP_LTE    shift, and go to state 137
+    TOK_OP_IN     shift, and go to state 138
+    TOK_STMT_END  shift, and go to state 163
 
 
-Estado 114
+State 114
 
    55 param: TOK_KW_DECL • type TOK_ID
    56      | TOK_KW_DECL • type TOK_ID TOK_KW_ASSIGN expr
 
-    TOK_ID           deslocar, e ir ao estado 22
-    TOK_TYPE_INT     deslocar, e ir ao estado 23
-    TOK_TYPE_LONG    deslocar, e ir ao estado 24
-    TOK_TYPE_SHORT   deslocar, e ir ao estado 25
-    TOK_TYPE_FLOAT   deslocar, e ir ao estado 26
-    TOK_TYPE_DOUBLE  deslocar, e ir ao estado 27
-    TOK_TYPE_BOOL    deslocar, e ir ao estado 28
-    TOK_TYPE_STRING  deslocar, e ir ao estado 29
-    TOK_KW_STRUCT    deslocar, e ir ao estado 30
-    TOK_KW_ENUM      deslocar, e ir ao estado 31
+    TOK_ID           shift, and go to state 22
+    TOK_TYPE_INT     shift, and go to state 23
+    TOK_TYPE_LONG    shift, and go to state 24
+    TOK_TYPE_SHORT   shift, and go to state 25
+    TOK_TYPE_FLOAT   shift, and go to state 26
+    TOK_TYPE_DOUBLE  shift, and go to state 27
+    TOK_TYPE_BOOL    shift, and go to state 28
+    TOK_TYPE_STRING  shift, and go to state 29
+    TOK_KW_STRUCT    shift, and go to state 30
+    TOK_KW_ENUM      shift, and go to state 31
 
-    primitive_type  ir ao estado 32
-    type            ir ao estado 164
+    primitive_type  go to state 32
+    type            go to state 164
 
 
-Estado 115
+State 115
 
    48 func_decl: TOK_KW_FUNC_DECL TOK_ID $@4 TOK_KW_PARAM params • TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 165
+    TOK_BLOCK_OPEN  shift, and go to state 165
 
 
-Estado 116
+State 116
 
    52 params: param_list •
    54 param_list: param_list • TOK_SEP param
 
-    TOK_SEP  deslocar, e ir ao estado 166
+    TOK_SEP  shift, and go to state 166
 
-    $padrão  reduzir usando a regra 52 (params)
+    $default  reduce using rule 52 (params)
 
 
-Estado 117
+State 117
 
    53 param_list: param •
 
-    $padrão  reduzir usando a regra 53 (param_list)
+    $default  reduce using rule 53 (param_list)
 
 
-Estado 118
+State 118
 
   131 variable: TOK_ID TOK_BRACKET_OPEN • expr TOK_BRACKET_CLOSE
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 167
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 167
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 119
+State 119
 
    58 func_call_expr: TOK_KW_CALL TOK_ID • TOK_KW_PARAM TOK_PIPE $@5 args TOK_PIPE
 
-    TOK_KW_PARAM  deslocar, e ir ao estado 168
+    TOK_KW_PARAM  shift, and go to state 168
 
 
-Estado 120
+State 120
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -1783,10 +1783,10 @@ Estado 120
   121     | expr • TOK_OP_POW expr
   123     | TOK_OP_ADD expr •
 
-    $padrão  reduzir usando a regra 123 (expr)
+    $default  reduce using rule 123 (expr)
 
 
-Estado 121
+State 121
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -1805,10 +1805,10 @@ Estado 121
   121     | expr • TOK_OP_POW expr
   122     | TOK_OP_SUB expr •
 
-    $padrão  reduzir usando a regra 122 (expr)
+    $default  reduce using rule 122 (expr)
 
 
-Estado 122
+State 122
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -1827,23 +1827,23 @@ Estado 122
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
 
-    $padrão  reduzir usando a regra 109 (expr)
+    $default  reduce using rule 109 (expr)
 
 
-Estado 123
+State 123
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -1862,527 +1862,527 @@ Estado 123
   121     | expr • TOK_OP_POW expr
   126     | TOK_PAREN_OPEN expr • TOK_PAREN_CLOSE
 
-    TOK_OP_ADD       deslocar, e ir ao estado 124
-    TOK_OP_SUB       deslocar, e ir ao estado 125
-    TOK_OP_MUL       deslocar, e ir ao estado 126
-    TOK_OP_DIV       deslocar, e ir ao estado 127
-    TOK_OP_POW       deslocar, e ir ao estado 128
-    TOK_OP_MOD       deslocar, e ir ao estado 129
-    TOK_OP_AND       deslocar, e ir ao estado 130
-    TOK_OP_OR        deslocar, e ir ao estado 131
-    TOK_OP_GT        deslocar, e ir ao estado 132
-    TOK_OP_LT        deslocar, e ir ao estado 133
-    TOK_OP_EQ        deslocar, e ir ao estado 134
-    TOK_OP_NEQ       deslocar, e ir ao estado 135
-    TOK_OP_GTE       deslocar, e ir ao estado 136
-    TOK_OP_LTE       deslocar, e ir ao estado 137
-    TOK_OP_IN        deslocar, e ir ao estado 138
-    TOK_PAREN_CLOSE  deslocar, e ir ao estado 169
+    TOK_OP_ADD       shift, and go to state 124
+    TOK_OP_SUB       shift, and go to state 125
+    TOK_OP_MUL       shift, and go to state 126
+    TOK_OP_DIV       shift, and go to state 127
+    TOK_OP_POW       shift, and go to state 128
+    TOK_OP_MOD       shift, and go to state 129
+    TOK_OP_AND       shift, and go to state 130
+    TOK_OP_OR        shift, and go to state 131
+    TOK_OP_GT        shift, and go to state 132
+    TOK_OP_LT        shift, and go to state 133
+    TOK_OP_EQ        shift, and go to state 134
+    TOK_OP_NEQ       shift, and go to state 135
+    TOK_OP_GTE       shift, and go to state 136
+    TOK_OP_LTE       shift, and go to state 137
+    TOK_OP_IN        shift, and go to state 138
+    TOK_PAREN_CLOSE  shift, and go to state 169
 
 
-Estado 124
+State 124
 
   116 expr: expr TOK_OP_ADD • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 170
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 170
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 125
+State 125
 
   117 expr: expr TOK_OP_SUB • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 171
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 171
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 126
+State 126
 
   118 expr: expr TOK_OP_MUL • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 172
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 172
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 127
+State 127
 
   119 expr: expr TOK_OP_DIV • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 173
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 173
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 128
+State 128
 
   121 expr: expr TOK_OP_POW • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 174
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 174
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 129
+State 129
 
   120 expr: expr TOK_OP_MOD • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 175
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 175
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 130
+State 130
 
   107 expr: expr TOK_OP_AND • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 176
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 176
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 131
+State 131
 
   106 expr: expr TOK_OP_OR • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 177
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 177
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 132
+State 132
 
   112 expr: expr TOK_OP_GT • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 178
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 178
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 133
+State 133
 
   113 expr: expr TOK_OP_LT • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 179
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 179
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 134
+State 134
 
   110 expr: expr TOK_OP_EQ • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 180
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 180
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 135
+State 135
 
   111 expr: expr TOK_OP_NEQ • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 181
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 181
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 136
+State 136
 
   114 expr: expr TOK_OP_GTE • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 182
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 182
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 137
+State 137
 
   115 expr: expr TOK_OP_LTE • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 183
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 183
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 138
+State 138
 
   108 expr: expr TOK_OP_IN • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 184
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 184
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 139
+State 139
 
   124 expr: variable TOK_OP_INC •
 
-    $padrão  reduzir usando a regra 124 (expr)
+    $default  reduce using rule 124 (expr)
 
 
-Estado 140
+State 140
 
   125 expr: variable TOK_OP_DEC •
 
-    $padrão  reduzir usando a regra 125 (expr)
+    $default  reduce using rule 125 (expr)
 
 
-Estado 141
+State 141
 
   132 variable: variable TOK_DOT • TOK_ID
 
-    TOK_ID  deslocar, e ir ao estado 185
+    TOK_ID  shift, and go to state 185
 
 
-Estado 142
+State 142
 
    18 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE •
    20           | TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE • TOK_KW_ASSIGN $@1 TOK_PIPE elem_list TOK_PIPE
 
-    TOK_KW_ASSIGN  deslocar, e ir ao estado 186
+    TOK_KW_ASSIGN  shift, and go to state 186
 
-    $padrão  reduzir usando a regra 18 (array_decl)
+    $default  reduce using rule 18 (array_decl)
 
 
-Estado 143
+State 143
 
    27 struct_field: TOK_KW_DECL type • TOK_ID TOK_STMT_END
 
-    TOK_ID  deslocar, e ir ao estado 187
+    TOK_ID  shift, and go to state 187
 
 
-Estado 144
+State 144
 
    24 struct_decl: TOK_KW_TYPEDEF TOK_KW_STRUCT TOK_BLOCK_OPEN $@2 struct_fields TOK_BLOCK_CLOSE • TOK_ID
 
-    TOK_ID  deslocar, e ir ao estado 188
+    TOK_ID  shift, and go to state 188
 
 
-Estado 145
+State 145
 
    26 struct_fields: struct_fields struct_field •
 
-    $padrão  reduzir usando a regra 26 (struct_fields)
+    $default  reduce using rule 26 (struct_fields)
 
 
-Estado 146
+State 146
 
    33 enum_field: TOK_ID TOK_KW_ASSIGN • TOK_LIT_INT
 
-    TOK_LIT_INT  deslocar, e ir ao estado 189
+    TOK_LIT_INT  shift, and go to state 189
 
 
-Estado 147
+State 147
 
    29 enum_decl: TOK_KW_ENUM TOK_ID $@3 TOK_BLOCK_OPEN enum_fields TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 29 (enum_decl)
+    $default  reduce using rule 29 (enum_decl)
 
 
-Estado 148
+State 148
 
    31 enum_fields: enum_fields TOK_SEP • enum_field
 
-    TOK_ID  deslocar, e ir ao estado 91
+    TOK_ID  shift, and go to state 91
 
-    enum_field  ir ao estado 190
+    enum_field  go to state 190
 
 
-Estado 149
+State 149
 
    79 stmt: error TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 79 (stmt)
+    $default  reduce using rule 79 (stmt)
 
 
-Estado 150
+State 150
 
    81 assign_stmt: TOK_ID TOK_KW_ASSIGN • expr TOK_STMT_END
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 191
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 191
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 151
+State 151
 
    76 stmt: TOK_ID TOK_OP_INC • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 192
+    TOK_STMT_END  shift, and go to state 192
 
 
-Estado 152
+State 152
 
    77 stmt: TOK_ID TOK_OP_DEC • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 193
+    TOK_STMT_END  shift, and go to state 193
 
 
-Estado 153
+State 153
 
    82 assign_stmt: TOK_ID TOK_BRACKET_OPEN • expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr TOK_STMT_END
   131 variable: TOK_ID TOK_BRACKET_OPEN • expr TOK_BRACKET_CLOSE
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 194
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 194
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 154
+State 154
 
    80 break_stmt: TOK_KW_BREAK TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 80 (break_stmt)
+    $default  reduce using rule 80 (break_stmt)
 
 
-Estado 155
+State 155
 
    50 return_opt: TOK_KW_RETURN TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 50 (return_opt)
+    $default  reduce using rule 50 (return_opt)
 
 
-Estado 156
+State 156
 
    49 return_opt: TOK_KW_RETURN expr • TOK_STMT_END
   106 expr: expr • TOK_OP_OR expr
@@ -2401,25 +2401,25 @@ Estado 156
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD    deslocar, e ir ao estado 124
-    TOK_OP_SUB    deslocar, e ir ao estado 125
-    TOK_OP_MUL    deslocar, e ir ao estado 126
-    TOK_OP_DIV    deslocar, e ir ao estado 127
-    TOK_OP_POW    deslocar, e ir ao estado 128
-    TOK_OP_MOD    deslocar, e ir ao estado 129
-    TOK_OP_AND    deslocar, e ir ao estado 130
-    TOK_OP_OR     deslocar, e ir ao estado 131
-    TOK_OP_GT     deslocar, e ir ao estado 132
-    TOK_OP_LT     deslocar, e ir ao estado 133
-    TOK_OP_EQ     deslocar, e ir ao estado 134
-    TOK_OP_NEQ    deslocar, e ir ao estado 135
-    TOK_OP_GTE    deslocar, e ir ao estado 136
-    TOK_OP_LTE    deslocar, e ir ao estado 137
-    TOK_OP_IN     deslocar, e ir ao estado 138
-    TOK_STMT_END  deslocar, e ir ao estado 195
+    TOK_OP_ADD    shift, and go to state 124
+    TOK_OP_SUB    shift, and go to state 125
+    TOK_OP_MUL    shift, and go to state 126
+    TOK_OP_DIV    shift, and go to state 127
+    TOK_OP_POW    shift, and go to state 128
+    TOK_OP_MOD    shift, and go to state 129
+    TOK_OP_AND    shift, and go to state 130
+    TOK_OP_OR     shift, and go to state 131
+    TOK_OP_GT     shift, and go to state 132
+    TOK_OP_LT     shift, and go to state 133
+    TOK_OP_EQ     shift, and go to state 134
+    TOK_OP_NEQ    shift, and go to state 135
+    TOK_OP_GTE    shift, and go to state 136
+    TOK_OP_LTE    shift, and go to state 137
+    TOK_OP_IN     shift, and go to state 138
+    TOK_STMT_END  shift, and go to state 195
 
 
-Estado 157
+State 157
 
    83 if_head: TOK_KW_IF expr •
   106 expr: expr • TOK_OP_OR expr
@@ -2438,122 +2438,122 @@ Estado 157
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 83 (if_head)
+    $default  reduce using rule 83 (if_head)
 
 
-Estado 158
+State 158
 
    99 while_stmt: TOK_KW_WHILE $@10 • expr $@11 TOK_BLOCK_OPEN $@12 stmts TOK_BLOCK_CLOSE
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 196
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 196
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 159
+State 159
 
   101 for_stmt: TOK_KW_FOR TOK_ID • TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_OP_IN  deslocar, e ir ao estado 197
+    TOK_OP_IN  shift, and go to state 197
 
 
-Estado 160
+State 160
 
   105 foreach_stmt: TOK_KW_FOREACH TOK_ID • TOK_OP_IN TOK_ID TOK_BLOCK_OPEN $@14 stmts TOK_BLOCK_CLOSE
 
-    TOK_OP_IN  deslocar, e ir ao estado 198
+    TOK_OP_IN  shift, and go to state 198
 
 
-Estado 161
+State 161
 
    89 if_body: TOK_BLOCK_OPEN • $@7 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 88 ($@7)
+    $default  reduce using rule 88 ($@7)
 
-    $@7  ir ao estado 199
+    $@7  go to state 199
 
 
-Estado 162
+State 162
 
    84 if_stmt: if_head if_body •
    85        | if_head if_body • elif_list
    86        | if_head if_body • else_block
    87        | if_head if_body • elif_list else_block
 
-    TOK_KW_ELIF  deslocar, e ir ao estado 200
-    TOK_KW_ELSE  deslocar, e ir ao estado 201
+    TOK_KW_ELIF  shift, and go to state 200
+    TOK_KW_ELSE  shift, and go to state 201
 
-    $padrão  reduzir usando a regra 84 (if_stmt)
+    $default  reduce using rule 84 (if_stmt)
 
-    elif_list   ir ao estado 202
-    elif_block  ir ao estado 203
-    else_block  ir ao estado 204
+    elif_list   go to state 202
+    elif_block  go to state 203
+    else_block  go to state 204
 
 
-Estado 163
+State 163
 
    78 stmt: expr TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 78 (stmt)
+    $default  reduce using rule 78 (stmt)
 
 
-Estado 164
+State 164
 
    55 param: TOK_KW_DECL type • TOK_ID
    56      | TOK_KW_DECL type • TOK_ID TOK_KW_ASSIGN expr
 
-    TOK_ID  deslocar, e ir ao estado 205
+    TOK_ID  shift, and go to state 205
 
 
-Estado 165
+State 165
 
    48 func_decl: TOK_KW_FUNC_DECL TOK_ID $@4 TOK_KW_PARAM params TOK_BLOCK_OPEN • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 206
+    stmts  go to state 206
 
 
-Estado 166
+State 166
 
    54 param_list: param_list TOK_SEP • param
 
-    TOK_KW_DECL  deslocar, e ir ao estado 114
+    TOK_KW_DECL  shift, and go to state 114
 
-    param  ir ao estado 207
+    param  go to state 207
 
 
-Estado 167
+State 167
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2572,39 +2572,39 @@ Estado 167
   121     | expr • TOK_OP_POW expr
   131 variable: TOK_ID TOK_BRACKET_OPEN expr • TOK_BRACKET_CLOSE
 
-    TOK_OP_ADD         deslocar, e ir ao estado 124
-    TOK_OP_SUB         deslocar, e ir ao estado 125
-    TOK_OP_MUL         deslocar, e ir ao estado 126
-    TOK_OP_DIV         deslocar, e ir ao estado 127
-    TOK_OP_POW         deslocar, e ir ao estado 128
-    TOK_OP_MOD         deslocar, e ir ao estado 129
-    TOK_OP_AND         deslocar, e ir ao estado 130
-    TOK_OP_OR          deslocar, e ir ao estado 131
-    TOK_OP_GT          deslocar, e ir ao estado 132
-    TOK_OP_LT          deslocar, e ir ao estado 133
-    TOK_OP_EQ          deslocar, e ir ao estado 134
-    TOK_OP_NEQ         deslocar, e ir ao estado 135
-    TOK_OP_GTE         deslocar, e ir ao estado 136
-    TOK_OP_LTE         deslocar, e ir ao estado 137
-    TOK_OP_IN          deslocar, e ir ao estado 138
-    TOK_BRACKET_CLOSE  deslocar, e ir ao estado 208
+    TOK_OP_ADD         shift, and go to state 124
+    TOK_OP_SUB         shift, and go to state 125
+    TOK_OP_MUL         shift, and go to state 126
+    TOK_OP_DIV         shift, and go to state 127
+    TOK_OP_POW         shift, and go to state 128
+    TOK_OP_MOD         shift, and go to state 129
+    TOK_OP_AND         shift, and go to state 130
+    TOK_OP_OR          shift, and go to state 131
+    TOK_OP_GT          shift, and go to state 132
+    TOK_OP_LT          shift, and go to state 133
+    TOK_OP_EQ          shift, and go to state 134
+    TOK_OP_NEQ         shift, and go to state 135
+    TOK_OP_GTE         shift, and go to state 136
+    TOK_OP_LTE         shift, and go to state 137
+    TOK_OP_IN          shift, and go to state 138
+    TOK_BRACKET_CLOSE  shift, and go to state 208
 
 
-Estado 168
+State 168
 
    58 func_call_expr: TOK_KW_CALL TOK_ID TOK_KW_PARAM • TOK_PIPE $@5 args TOK_PIPE
 
-    TOK_PIPE  deslocar, e ir ao estado 209
+    TOK_PIPE  shift, and go to state 209
 
 
-Estado 169
+State 169
 
   126 expr: TOK_PAREN_OPEN expr TOK_PAREN_CLOSE •
 
-    $padrão  reduzir usando a regra 126 (expr)
+    $default  reduce using rule 126 (expr)
 
 
-Estado 170
+State 170
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2623,15 +2623,15 @@ Estado 170
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
 
-    $padrão  reduzir usando a regra 116 (expr)
+    $default  reduce using rule 116 (expr)
 
 
-Estado 171
+State 171
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2650,15 +2650,15 @@ Estado 171
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
 
-    $padrão  reduzir usando a regra 117 (expr)
+    $default  reduce using rule 117 (expr)
 
 
-Estado 172
+State 172
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2677,12 +2677,12 @@ Estado 172
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_POW  deslocar, e ir ao estado 128
+    TOK_OP_POW  shift, and go to state 128
 
-    $padrão  reduzir usando a regra 118 (expr)
+    $default  reduce using rule 118 (expr)
 
 
-Estado 173
+State 173
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2701,12 +2701,12 @@ Estado 173
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_POW  deslocar, e ir ao estado 128
+    TOK_OP_POW  shift, and go to state 128
 
-    $padrão  reduzir usando a regra 119 (expr)
+    $default  reduce using rule 119 (expr)
 
 
-Estado 174
+State 174
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2725,12 +2725,12 @@ Estado 174
   121     | expr • TOK_OP_POW expr
   121     | expr TOK_OP_POW expr •
 
-    TOK_OP_POW  deslocar, e ir ao estado 128
+    TOK_OP_POW  shift, and go to state 128
 
-    $padrão  reduzir usando a regra 121 (expr)
+    $default  reduce using rule 121 (expr)
 
 
-Estado 175
+State 175
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2749,12 +2749,12 @@ Estado 175
   120     | expr TOK_OP_MOD expr •
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_POW  deslocar, e ir ao estado 128
+    TOK_OP_POW  shift, and go to state 128
 
-    $padrão  reduzir usando a regra 120 (expr)
+    $default  reduce using rule 120 (expr)
 
 
-Estado 176
+State 176
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2773,24 +2773,24 @@ Estado 176
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 107 (expr)
+    $default  reduce using rule 107 (expr)
 
 
-Estado 177
+State 177
 
   106 expr: expr • TOK_OP_OR expr
   106     | expr TOK_OP_OR expr •
@@ -2809,25 +2809,25 @@ Estado 177
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 106 (expr)
+    $default  reduce using rule 106 (expr)
 
 
-Estado 178
+State 178
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2846,17 +2846,17 @@ Estado 178
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
 
-    $padrão  reduzir usando a regra 112 (expr)
+    $default  reduce using rule 112 (expr)
 
 
-Estado 179
+State 179
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2875,17 +2875,17 @@ Estado 179
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
 
-    $padrão  reduzir usando a regra 113 (expr)
+    $default  reduce using rule 113 (expr)
 
 
-Estado 180
+State 180
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2904,21 +2904,21 @@ Estado 180
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
 
-    $padrão  reduzir usando a regra 110 (expr)
+    $default  reduce using rule 110 (expr)
 
 
-Estado 181
+State 181
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2937,21 +2937,21 @@ Estado 181
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
 
-    $padrão  reduzir usando a regra 111 (expr)
+    $default  reduce using rule 111 (expr)
 
 
-Estado 182
+State 182
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2970,17 +2970,17 @@ Estado 182
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
 
-    $padrão  reduzir usando a regra 114 (expr)
+    $default  reduce using rule 114 (expr)
 
 
-Estado 183
+State 183
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -2999,17 +2999,17 @@ Estado 183
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
 
-    $padrão  reduzir usando a regra 115 (expr)
+    $default  reduce using rule 115 (expr)
 
 
-Estado 184
+State 184
 
   106 expr: expr • TOK_OP_OR expr
   107     | expr • TOK_OP_AND expr
@@ -3028,67 +3028,67 @@ Estado 184
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
 
-    $padrão  reduzir usando a regra 108 (expr)
+    $default  reduce using rule 108 (expr)
 
 
-Estado 185
+State 185
 
   132 variable: variable TOK_DOT TOK_ID •
 
-    $padrão  reduzir usando a regra 132 (variable)
+    $default  reduce using rule 132 (variable)
 
 
-Estado 186
+State 186
 
    20 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN • $@1 TOK_PIPE elem_list TOK_PIPE
 
-    $padrão  reduzir usando a regra 19 ($@1)
+    $default  reduce using rule 19 ($@1)
 
-    $@1  ir ao estado 210
+    $@1  go to state 210
 
 
-Estado 187
+State 187
 
    27 struct_field: TOK_KW_DECL type TOK_ID • TOK_STMT_END
 
-    TOK_STMT_END  deslocar, e ir ao estado 211
+    TOK_STMT_END  shift, and go to state 211
 
 
-Estado 188
+State 188
 
    24 struct_decl: TOK_KW_TYPEDEF TOK_KW_STRUCT TOK_BLOCK_OPEN $@2 struct_fields TOK_BLOCK_CLOSE TOK_ID •
 
-    $padrão  reduzir usando a regra 24 (struct_decl)
+    $default  reduce using rule 24 (struct_decl)
 
 
-Estado 189
+State 189
 
    33 enum_field: TOK_ID TOK_KW_ASSIGN TOK_LIT_INT •
 
-    $padrão  reduzir usando a regra 33 (enum_field)
+    $default  reduce using rule 33 (enum_field)
 
 
-Estado 190
+State 190
 
    31 enum_fields: enum_fields TOK_SEP enum_field •
 
-    $padrão  reduzir usando a regra 31 (enum_fields)
+    $default  reduce using rule 31 (enum_fields)
 
 
-Estado 191
+State 191
 
    81 assign_stmt: TOK_ID TOK_KW_ASSIGN expr • TOK_STMT_END
   106 expr: expr • TOK_OP_OR expr
@@ -3107,39 +3107,39 @@ Estado 191
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD    deslocar, e ir ao estado 124
-    TOK_OP_SUB    deslocar, e ir ao estado 125
-    TOK_OP_MUL    deslocar, e ir ao estado 126
-    TOK_OP_DIV    deslocar, e ir ao estado 127
-    TOK_OP_POW    deslocar, e ir ao estado 128
-    TOK_OP_MOD    deslocar, e ir ao estado 129
-    TOK_OP_AND    deslocar, e ir ao estado 130
-    TOK_OP_OR     deslocar, e ir ao estado 131
-    TOK_OP_GT     deslocar, e ir ao estado 132
-    TOK_OP_LT     deslocar, e ir ao estado 133
-    TOK_OP_EQ     deslocar, e ir ao estado 134
-    TOK_OP_NEQ    deslocar, e ir ao estado 135
-    TOK_OP_GTE    deslocar, e ir ao estado 136
-    TOK_OP_LTE    deslocar, e ir ao estado 137
-    TOK_OP_IN     deslocar, e ir ao estado 138
-    TOK_STMT_END  deslocar, e ir ao estado 212
+    TOK_OP_ADD    shift, and go to state 124
+    TOK_OP_SUB    shift, and go to state 125
+    TOK_OP_MUL    shift, and go to state 126
+    TOK_OP_DIV    shift, and go to state 127
+    TOK_OP_POW    shift, and go to state 128
+    TOK_OP_MOD    shift, and go to state 129
+    TOK_OP_AND    shift, and go to state 130
+    TOK_OP_OR     shift, and go to state 131
+    TOK_OP_GT     shift, and go to state 132
+    TOK_OP_LT     shift, and go to state 133
+    TOK_OP_EQ     shift, and go to state 134
+    TOK_OP_NEQ    shift, and go to state 135
+    TOK_OP_GTE    shift, and go to state 136
+    TOK_OP_LTE    shift, and go to state 137
+    TOK_OP_IN     shift, and go to state 138
+    TOK_STMT_END  shift, and go to state 212
 
 
-Estado 192
+State 192
 
    76 stmt: TOK_ID TOK_OP_INC TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 76 (stmt)
+    $default  reduce using rule 76 (stmt)
 
 
-Estado 193
+State 193
 
    77 stmt: TOK_ID TOK_OP_DEC TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 77 (stmt)
+    $default  reduce using rule 77 (stmt)
 
 
-Estado 194
+State 194
 
    82 assign_stmt: TOK_ID TOK_BRACKET_OPEN expr • TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr TOK_STMT_END
   106 expr: expr • TOK_OP_OR expr
@@ -3159,32 +3159,32 @@ Estado 194
   121     | expr • TOK_OP_POW expr
   131 variable: TOK_ID TOK_BRACKET_OPEN expr • TOK_BRACKET_CLOSE
 
-    TOK_OP_ADD         deslocar, e ir ao estado 124
-    TOK_OP_SUB         deslocar, e ir ao estado 125
-    TOK_OP_MUL         deslocar, e ir ao estado 126
-    TOK_OP_DIV         deslocar, e ir ao estado 127
-    TOK_OP_POW         deslocar, e ir ao estado 128
-    TOK_OP_MOD         deslocar, e ir ao estado 129
-    TOK_OP_AND         deslocar, e ir ao estado 130
-    TOK_OP_OR          deslocar, e ir ao estado 131
-    TOK_OP_GT          deslocar, e ir ao estado 132
-    TOK_OP_LT          deslocar, e ir ao estado 133
-    TOK_OP_EQ          deslocar, e ir ao estado 134
-    TOK_OP_NEQ         deslocar, e ir ao estado 135
-    TOK_OP_GTE         deslocar, e ir ao estado 136
-    TOK_OP_LTE         deslocar, e ir ao estado 137
-    TOK_OP_IN          deslocar, e ir ao estado 138
-    TOK_BRACKET_CLOSE  deslocar, e ir ao estado 213
+    TOK_OP_ADD         shift, and go to state 124
+    TOK_OP_SUB         shift, and go to state 125
+    TOK_OP_MUL         shift, and go to state 126
+    TOK_OP_DIV         shift, and go to state 127
+    TOK_OP_POW         shift, and go to state 128
+    TOK_OP_MOD         shift, and go to state 129
+    TOK_OP_AND         shift, and go to state 130
+    TOK_OP_OR          shift, and go to state 131
+    TOK_OP_GT          shift, and go to state 132
+    TOK_OP_LT          shift, and go to state 133
+    TOK_OP_EQ          shift, and go to state 134
+    TOK_OP_NEQ         shift, and go to state 135
+    TOK_OP_GTE         shift, and go to state 136
+    TOK_OP_LTE         shift, and go to state 137
+    TOK_OP_IN          shift, and go to state 138
+    TOK_BRACKET_CLOSE  shift, and go to state 213
 
 
-Estado 195
+State 195
 
    49 return_opt: TOK_KW_RETURN expr TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 49 (return_opt)
+    $default  reduce using rule 49 (return_opt)
 
 
-Estado 196
+State 196
 
    99 while_stmt: TOK_KW_WHILE $@10 expr • $@11 TOK_BLOCK_OPEN $@12 stmts TOK_BLOCK_CLOSE
   106 expr: expr • TOK_OP_OR expr
@@ -3203,304 +3203,304 @@ Estado 196
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 97 ($@11)
+    $default  reduce using rule 97 ($@11)
 
-    $@11  ir ao estado 214
+    $@11  go to state 214
 
 
-Estado 197
+State 197
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN • TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_LIT_INT  deslocar, e ir ao estado 215
+    TOK_LIT_INT  shift, and go to state 215
 
 
-Estado 198
+State 198
 
   105 foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN • TOK_ID TOK_BLOCK_OPEN $@14 stmts TOK_BLOCK_CLOSE
 
-    TOK_ID  deslocar, e ir ao estado 216
+    TOK_ID  shift, and go to state 216
 
 
-Estado 199
+State 199
 
    89 if_body: TOK_BLOCK_OPEN $@7 • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 217
+    stmts  go to state 217
 
 
-Estado 200
+State 200
 
    93 elif_block: TOK_KW_ELIF • expr TOK_BLOCK_OPEN $@8 stmts TOK_BLOCK_CLOSE
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 218
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 218
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 201
+State 201
 
    95 else_block: TOK_KW_ELSE • TOK_BLOCK_OPEN $@9 stmts TOK_BLOCK_CLOSE
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 219
+    TOK_BLOCK_OPEN  shift, and go to state 219
 
 
-Estado 202
+State 202
 
    85 if_stmt: if_head if_body elif_list •
    87        | if_head if_body elif_list • else_block
    91 elif_list: elif_list • elif_block
 
-    TOK_KW_ELIF  deslocar, e ir ao estado 200
-    TOK_KW_ELSE  deslocar, e ir ao estado 201
+    TOK_KW_ELIF  shift, and go to state 200
+    TOK_KW_ELSE  shift, and go to state 201
 
-    $padrão  reduzir usando a regra 85 (if_stmt)
+    $default  reduce using rule 85 (if_stmt)
 
-    elif_block  ir ao estado 220
-    else_block  ir ao estado 221
+    elif_block  go to state 220
+    else_block  go to state 221
 
 
-Estado 203
+State 203
 
    90 elif_list: elif_block •
 
-    $padrão  reduzir usando a regra 90 (elif_list)
+    $default  reduce using rule 90 (elif_list)
 
 
-Estado 204
+State 204
 
    86 if_stmt: if_head if_body else_block •
 
-    $padrão  reduzir usando a regra 86 (if_stmt)
+    $default  reduce using rule 86 (if_stmt)
 
 
-Estado 205
+State 205
 
    55 param: TOK_KW_DECL type TOK_ID •
    56      | TOK_KW_DECL type TOK_ID • TOK_KW_ASSIGN expr
 
-    TOK_KW_ASSIGN  deslocar, e ir ao estado 222
+    TOK_KW_ASSIGN  shift, and go to state 222
 
-    $padrão  reduzir usando a regra 55 (param)
+    $default  reduce using rule 55 (param)
 
 
-Estado 206
+State 206
 
    48 func_decl: TOK_KW_FUNC_DECL TOK_ID $@4 TOK_KW_PARAM params TOK_BLOCK_OPEN stmts • TOK_BLOCK_CLOSE
    67 stmts: stmts • stmt
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 223
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 223
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 207
+State 207
 
    54 param_list: param_list TOK_SEP param •
 
-    $padrão  reduzir usando a regra 54 (param_list)
+    $default  reduce using rule 54 (param_list)
 
 
-Estado 208
+State 208
 
   131 variable: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE •
 
-    $padrão  reduzir usando a regra 131 (variable)
+    $default  reduce using rule 131 (variable)
 
 
-Estado 209
+State 209
 
    58 func_call_expr: TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE • $@5 args TOK_PIPE
 
-    $padrão  reduzir usando a regra 57 ($@5)
+    $default  reduce using rule 57 ($@5)
 
-    $@5  ir ao estado 224
+    $@5  go to state 224
 
 
-Estado 210
+State 210
 
    20 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 • TOK_PIPE elem_list TOK_PIPE
 
-    TOK_PIPE  deslocar, e ir ao estado 225
+    TOK_PIPE  shift, and go to state 225
 
 
-Estado 211
+State 211
 
    27 struct_field: TOK_KW_DECL type TOK_ID TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 27 (struct_field)
+    $default  reduce using rule 27 (struct_field)
 
 
-Estado 212
+State 212
 
    81 assign_stmt: TOK_ID TOK_KW_ASSIGN expr TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 81 (assign_stmt)
+    $default  reduce using rule 81 (assign_stmt)
 
 
-Estado 213
+State 213
 
    82 assign_stmt: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE • TOK_KW_ASSIGN expr TOK_STMT_END
   131 variable: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE •
 
-    TOK_KW_ASSIGN  deslocar, e ir ao estado 226
+    TOK_KW_ASSIGN  shift, and go to state 226
 
-    $padrão  reduzir usando a regra 131 (variable)
+    $default  reduce using rule 131 (variable)
 
 
-Estado 214
+State 214
 
    99 while_stmt: TOK_KW_WHILE $@10 expr $@11 • TOK_BLOCK_OPEN $@12 stmts TOK_BLOCK_CLOSE
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 227
+    TOK_BLOCK_OPEN  shift, and go to state 227
 
 
-Estado 215
+State 215
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT • range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_OP_SUB  deslocar, e ir ao estado 228
-    TOK_SEP     deslocar, e ir ao estado 229
+    TOK_OP_SUB  shift, and go to state 228
+    TOK_SEP     shift, and go to state 229
 
-    range_sep  ir ao estado 230
+    range_sep  go to state 230
 
 
-Estado 216
+State 216
 
   105 foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID • TOK_BLOCK_OPEN $@14 stmts TOK_BLOCK_CLOSE
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 231
+    TOK_BLOCK_OPEN  shift, and go to state 231
 
 
-Estado 217
+State 217
 
    67 stmts: stmts • stmt
    89 if_body: TOK_BLOCK_OPEN $@7 stmts • TOK_BLOCK_CLOSE
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 232
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 232
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 218
+State 218
 
    93 elif_block: TOK_KW_ELIF expr • TOK_BLOCK_OPEN $@8 stmts TOK_BLOCK_CLOSE
   106 expr: expr • TOK_OP_OR expr
@@ -3519,217 +3519,217 @@ Estado 218
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD      deslocar, e ir ao estado 124
-    TOK_OP_SUB      deslocar, e ir ao estado 125
-    TOK_OP_MUL      deslocar, e ir ao estado 126
-    TOK_OP_DIV      deslocar, e ir ao estado 127
-    TOK_OP_POW      deslocar, e ir ao estado 128
-    TOK_OP_MOD      deslocar, e ir ao estado 129
-    TOK_OP_AND      deslocar, e ir ao estado 130
-    TOK_OP_OR       deslocar, e ir ao estado 131
-    TOK_OP_GT       deslocar, e ir ao estado 132
-    TOK_OP_LT       deslocar, e ir ao estado 133
-    TOK_OP_EQ       deslocar, e ir ao estado 134
-    TOK_OP_NEQ      deslocar, e ir ao estado 135
-    TOK_OP_GTE      deslocar, e ir ao estado 136
-    TOK_OP_LTE      deslocar, e ir ao estado 137
-    TOK_OP_IN       deslocar, e ir ao estado 138
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 233
+    TOK_OP_ADD      shift, and go to state 124
+    TOK_OP_SUB      shift, and go to state 125
+    TOK_OP_MUL      shift, and go to state 126
+    TOK_OP_DIV      shift, and go to state 127
+    TOK_OP_POW      shift, and go to state 128
+    TOK_OP_MOD      shift, and go to state 129
+    TOK_OP_AND      shift, and go to state 130
+    TOK_OP_OR       shift, and go to state 131
+    TOK_OP_GT       shift, and go to state 132
+    TOK_OP_LT       shift, and go to state 133
+    TOK_OP_EQ       shift, and go to state 134
+    TOK_OP_NEQ      shift, and go to state 135
+    TOK_OP_GTE      shift, and go to state 136
+    TOK_OP_LTE      shift, and go to state 137
+    TOK_OP_IN       shift, and go to state 138
+    TOK_BLOCK_OPEN  shift, and go to state 233
 
 
-Estado 219
+State 219
 
    95 else_block: TOK_KW_ELSE TOK_BLOCK_OPEN • $@9 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 94 ($@9)
+    $default  reduce using rule 94 ($@9)
 
-    $@9  ir ao estado 234
+    $@9  go to state 234
 
 
-Estado 220
+State 220
 
    91 elif_list: elif_list elif_block •
 
-    $padrão  reduzir usando a regra 91 (elif_list)
+    $default  reduce using rule 91 (elif_list)
 
 
-Estado 221
+State 221
 
    87 if_stmt: if_head if_body elif_list else_block •
 
-    $padrão  reduzir usando a regra 87 (if_stmt)
+    $default  reduce using rule 87 (if_stmt)
 
 
-Estado 222
+State 222
 
    56 param: TOK_KW_DECL type TOK_ID TOK_KW_ASSIGN • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 235
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 235
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 223
+State 223
 
    48 func_decl: TOK_KW_FUNC_DECL TOK_ID $@4 TOK_KW_PARAM params TOK_BLOCK_OPEN stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 48 (func_decl)
+    $default  reduce using rule 48 (func_decl)
 
 
-Estado 224
+State 224
 
    58 func_call_expr: TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE $@5 • args TOK_PIPE
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    $padrão  reduzir usando a regra 59 (args)
+    $default  reduce using rule 59 (args)
 
-    func_call_expr  ir ao estado 82
-    args            ir ao estado 236
-    arg_list        ir ao estado 237
-    arg             ir ao estado 238
-    expr            ir ao estado 239
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    args            go to state 236
+    arg_list        go to state 237
+    arg             go to state 238
+    expr            go to state 239
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 225
+State 225
 
    20 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE • elem_list TOK_PIPE
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    elem_list       ir ao estado 240
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 241
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    elem_list       go to state 240
+    func_call_expr  go to state 82
+    expr            go to state 241
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 226
+State 226
 
    82 assign_stmt: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN • expr TOK_STMT_END
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 242
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 242
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 227
+State 227
 
    99 while_stmt: TOK_KW_WHILE $@10 expr $@11 TOK_BLOCK_OPEN • $@12 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 98 ($@12)
+    $default  reduce using rule 98 ($@12)
 
-    $@12  ir ao estado 243
+    $@12  go to state 243
 
 
-Estado 228
+State 228
 
   103 range_sep: TOK_OP_SUB •
 
-    $padrão  reduzir usando a regra 103 (range_sep)
+    $default  reduce using rule 103 (range_sep)
 
 
-Estado 229
+State 229
 
   102 range_sep: TOK_SEP •
 
-    $padrão  reduzir usando a regra 102 (range_sep)
+    $default  reduce using rule 102 (range_sep)
 
 
-Estado 230
+State 230
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep • TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_LIT_INT  deslocar, e ir ao estado 244
+    TOK_LIT_INT  shift, and go to state 244
 
 
-Estado 231
+State 231
 
   105 foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN • $@14 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 104 ($@14)
+    $default  reduce using rule 104 ($@14)
 
-    $@14  ir ao estado 245
+    $@14  go to state 245
 
 
-Estado 232
+State 232
 
    89 if_body: TOK_BLOCK_OPEN $@7 stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 89 (if_body)
+    $default  reduce using rule 89 (if_body)
 
 
-Estado 233
+State 233
 
    93 elif_block: TOK_KW_ELIF expr TOK_BLOCK_OPEN • $@8 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 92 ($@8)
+    $default  reduce using rule 92 ($@8)
 
-    $@8  ir ao estado 246
+    $@8  go to state 246
 
 
-Estado 234
+State 234
 
    95 else_block: TOK_KW_ELSE TOK_BLOCK_OPEN $@9 • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 247
+    stmts  go to state 247
 
 
-Estado 235
+State 235
 
    56 param: TOK_KW_DECL type TOK_ID TOK_KW_ASSIGN expr •
   106 expr: expr • TOK_OP_OR expr
@@ -3748,50 +3748,50 @@ Estado 235
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 56 (param)
+    $default  reduce using rule 56 (param)
 
 
-Estado 236
+State 236
 
    58 func_call_expr: TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE $@5 args • TOK_PIPE
 
-    TOK_PIPE  deslocar, e ir ao estado 248
+    TOK_PIPE  shift, and go to state 248
 
 
-Estado 237
+State 237
 
    60 args: arg_list •
    62 arg_list: arg_list • TOK_SEP arg
 
-    TOK_SEP  deslocar, e ir ao estado 249
+    TOK_SEP  shift, and go to state 249
 
-    $padrão  reduzir usando a regra 60 (args)
+    $default  reduce using rule 60 (args)
 
 
-Estado 238
+State 238
 
    61 arg_list: arg •
 
-    $padrão  reduzir usando a regra 61 (arg_list)
+    $default  reduce using rule 61 (arg_list)
 
 
-Estado 239
+State 239
 
    63 arg: expr •
   106 expr: expr • TOK_OP_OR expr
@@ -3810,35 +3810,35 @@ Estado 239
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 63 (arg)
+    $default  reduce using rule 63 (arg)
 
 
-Estado 240
+State 240
 
    20 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE elem_list • TOK_PIPE
    22 elem_list: elem_list • TOK_SEP expr
 
-    TOK_SEP   deslocar, e ir ao estado 250
-    TOK_PIPE  deslocar, e ir ao estado 251
+    TOK_SEP   shift, and go to state 250
+    TOK_PIPE  shift, and go to state 251
 
 
-Estado 241
+State 241
 
    21 elem_list: expr •
   106 expr: expr • TOK_OP_OR expr
@@ -3857,26 +3857,26 @@ Estado 241
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 21 (elem_list)
+    $default  reduce using rule 21 (elem_list)
 
 
-Estado 242
+State 242
 
    82 assign_stmt: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr • TOK_STMT_END
   106 expr: expr • TOK_OP_OR expr
@@ -3895,363 +3895,363 @@ Estado 242
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD    deslocar, e ir ao estado 124
-    TOK_OP_SUB    deslocar, e ir ao estado 125
-    TOK_OP_MUL    deslocar, e ir ao estado 126
-    TOK_OP_DIV    deslocar, e ir ao estado 127
-    TOK_OP_POW    deslocar, e ir ao estado 128
-    TOK_OP_MOD    deslocar, e ir ao estado 129
-    TOK_OP_AND    deslocar, e ir ao estado 130
-    TOK_OP_OR     deslocar, e ir ao estado 131
-    TOK_OP_GT     deslocar, e ir ao estado 132
-    TOK_OP_LT     deslocar, e ir ao estado 133
-    TOK_OP_EQ     deslocar, e ir ao estado 134
-    TOK_OP_NEQ    deslocar, e ir ao estado 135
-    TOK_OP_GTE    deslocar, e ir ao estado 136
-    TOK_OP_LTE    deslocar, e ir ao estado 137
-    TOK_OP_IN     deslocar, e ir ao estado 138
-    TOK_STMT_END  deslocar, e ir ao estado 252
+    TOK_OP_ADD    shift, and go to state 124
+    TOK_OP_SUB    shift, and go to state 125
+    TOK_OP_MUL    shift, and go to state 126
+    TOK_OP_DIV    shift, and go to state 127
+    TOK_OP_POW    shift, and go to state 128
+    TOK_OP_MOD    shift, and go to state 129
+    TOK_OP_AND    shift, and go to state 130
+    TOK_OP_OR     shift, and go to state 131
+    TOK_OP_GT     shift, and go to state 132
+    TOK_OP_LT     shift, and go to state 133
+    TOK_OP_EQ     shift, and go to state 134
+    TOK_OP_NEQ    shift, and go to state 135
+    TOK_OP_GTE    shift, and go to state 136
+    TOK_OP_LTE    shift, and go to state 137
+    TOK_OP_IN     shift, and go to state 138
+    TOK_STMT_END  shift, and go to state 252
 
 
-Estado 243
+State 243
 
    99 while_stmt: TOK_KW_WHILE $@10 expr $@11 TOK_BLOCK_OPEN $@12 • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 253
+    stmts  go to state 253
 
 
-Estado 244
+State 244
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT • range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_OP_SUB  deslocar, e ir ao estado 228
-    TOK_SEP     deslocar, e ir ao estado 229
+    TOK_OP_SUB  shift, and go to state 228
+    TOK_SEP     shift, and go to state 229
 
-    range_sep  ir ao estado 254
+    range_sep  go to state 254
 
 
-Estado 245
+State 245
 
   105 foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN $@14 • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 255
+    stmts  go to state 255
 
 
-Estado 246
+State 246
 
    93 elif_block: TOK_KW_ELIF expr TOK_BLOCK_OPEN $@8 • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 256
+    stmts  go to state 256
 
 
-Estado 247
+State 247
 
    67 stmts: stmts • stmt
    95 else_block: TOK_KW_ELSE TOK_BLOCK_OPEN $@9 stmts • TOK_BLOCK_CLOSE
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 257
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 257
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 248
+State 248
 
    58 func_call_expr: TOK_KW_CALL TOK_ID TOK_KW_PARAM TOK_PIPE $@5 args TOK_PIPE •
 
-    $padrão  reduzir usando a regra 58 (func_call_expr)
+    $default  reduce using rule 58 (func_call_expr)
 
 
-Estado 249
+State 249
 
    62 arg_list: arg_list TOK_SEP • arg
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    arg             ir ao estado 258
-    expr            ir ao estado 239
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    arg             go to state 258
+    expr            go to state 239
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 250
+State 250
 
    22 elem_list: elem_list TOK_SEP • expr
 
-    TOK_ID          deslocar, e ir ao estado 70
-    TOK_LIT_INT     deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT   deslocar, e ir ao estado 72
-    TOK_LIT_STRING  deslocar, e ir ao estado 73
-    TOK_LIT_TRUE    deslocar, e ir ao estado 74
-    TOK_LIT_FALSE   deslocar, e ir ao estado 75
-    TOK_LIT_NULL    deslocar, e ir ao estado 76
-    TOK_KW_CALL     deslocar, e ir ao estado 77
-    TOK_OP_ADD      deslocar, e ir ao estado 78
-    TOK_OP_SUB      deslocar, e ir ao estado 79
-    TOK_OP_NOT      deslocar, e ir ao estado 80
-    TOK_PAREN_OPEN  deslocar, e ir ao estado 81
+    TOK_ID          shift, and go to state 70
+    TOK_LIT_INT     shift, and go to state 71
+    TOK_LIT_FLOAT   shift, and go to state 72
+    TOK_LIT_STRING  shift, and go to state 73
+    TOK_LIT_TRUE    shift, and go to state 74
+    TOK_LIT_FALSE   shift, and go to state 75
+    TOK_LIT_NULL    shift, and go to state 76
+    TOK_KW_CALL     shift, and go to state 77
+    TOK_OP_ADD      shift, and go to state 78
+    TOK_OP_SUB      shift, and go to state 79
+    TOK_OP_NOT      shift, and go to state 80
+    TOK_PAREN_OPEN  shift, and go to state 81
 
-    func_call_expr  ir ao estado 82
-    expr            ir ao estado 259
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    func_call_expr  go to state 82
+    expr            go to state 259
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 251
+State 251
 
    20 array_decl: TOK_KW_ARRAY type TOK_ID TOK_BRACKET_OPEN TOK_LIT_INT TOK_BRACKET_CLOSE TOK_KW_ASSIGN $@1 TOK_PIPE elem_list TOK_PIPE •
 
-    $padrão  reduzir usando a regra 20 (array_decl)
+    $default  reduce using rule 20 (array_decl)
 
 
-Estado 252
+State 252
 
    82 assign_stmt: TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr TOK_STMT_END •
 
-    $padrão  reduzir usando a regra 82 (assign_stmt)
+    $default  reduce using rule 82 (assign_stmt)
 
 
-Estado 253
+State 253
 
    67 stmts: stmts • stmt
    99 while_stmt: TOK_KW_WHILE $@10 expr $@11 TOK_BLOCK_OPEN $@12 stmts • TOK_BLOCK_CLOSE
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 260
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 260
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 254
+State 254
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep • TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_LIT_INT  deslocar, e ir ao estado 261
+    TOK_LIT_INT  shift, and go to state 261
 
 
-Estado 255
+State 255
 
    67 stmts: stmts • stmt
   105 foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN $@14 stmts • TOK_BLOCK_CLOSE
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 262
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 262
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 256
+State 256
 
    67 stmts: stmts • stmt
    93 elif_block: TOK_KW_ELIF expr TOK_BLOCK_OPEN $@8 stmts • TOK_BLOCK_CLOSE
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 263
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 263
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 257
+State 257
 
    95 else_block: TOK_KW_ELSE TOK_BLOCK_OPEN $@9 stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 95 (else_block)
+    $default  reduce using rule 95 (else_block)
 
 
-Estado 258
+State 258
 
    62 arg_list: arg_list TOK_SEP arg •
 
-    $padrão  reduzir usando a regra 62 (arg_list)
+    $default  reduce using rule 62 (arg_list)
 
 
-Estado 259
+State 259
 
    22 elem_list: elem_list TOK_SEP expr •
   106 expr: expr • TOK_OP_OR expr
@@ -4270,126 +4270,126 @@ Estado 259
   120     | expr • TOK_OP_MOD expr
   121     | expr • TOK_OP_POW expr
 
-    TOK_OP_ADD  deslocar, e ir ao estado 124
-    TOK_OP_SUB  deslocar, e ir ao estado 125
-    TOK_OP_MUL  deslocar, e ir ao estado 126
-    TOK_OP_DIV  deslocar, e ir ao estado 127
-    TOK_OP_POW  deslocar, e ir ao estado 128
-    TOK_OP_MOD  deslocar, e ir ao estado 129
-    TOK_OP_AND  deslocar, e ir ao estado 130
-    TOK_OP_OR   deslocar, e ir ao estado 131
-    TOK_OP_GT   deslocar, e ir ao estado 132
-    TOK_OP_LT   deslocar, e ir ao estado 133
-    TOK_OP_EQ   deslocar, e ir ao estado 134
-    TOK_OP_NEQ  deslocar, e ir ao estado 135
-    TOK_OP_GTE  deslocar, e ir ao estado 136
-    TOK_OP_LTE  deslocar, e ir ao estado 137
-    TOK_OP_IN   deslocar, e ir ao estado 138
+    TOK_OP_ADD  shift, and go to state 124
+    TOK_OP_SUB  shift, and go to state 125
+    TOK_OP_MUL  shift, and go to state 126
+    TOK_OP_DIV  shift, and go to state 127
+    TOK_OP_POW  shift, and go to state 128
+    TOK_OP_MOD  shift, and go to state 129
+    TOK_OP_AND  shift, and go to state 130
+    TOK_OP_OR   shift, and go to state 131
+    TOK_OP_GT   shift, and go to state 132
+    TOK_OP_LT   shift, and go to state 133
+    TOK_OP_EQ   shift, and go to state 134
+    TOK_OP_NEQ  shift, and go to state 135
+    TOK_OP_GTE  shift, and go to state 136
+    TOK_OP_LTE  shift, and go to state 137
+    TOK_OP_IN   shift, and go to state 138
 
-    $padrão  reduzir usando a regra 22 (elem_list)
+    $default  reduce using rule 22 (elem_list)
 
 
-Estado 260
+State 260
 
    99 while_stmt: TOK_KW_WHILE $@10 expr $@11 TOK_BLOCK_OPEN $@12 stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 99 (while_stmt)
+    $default  reduce using rule 99 (while_stmt)
 
 
-Estado 261
+State 261
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT • TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE
 
-    TOK_BLOCK_OPEN  deslocar, e ir ao estado 264
+    TOK_BLOCK_OPEN  shift, and go to state 264
 
 
-Estado 262
+State 262
 
   105 foreach_stmt: TOK_KW_FOREACH TOK_ID TOK_OP_IN TOK_ID TOK_BLOCK_OPEN $@14 stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 105 (foreach_stmt)
+    $default  reduce using rule 105 (foreach_stmt)
 
 
-Estado 263
+State 263
 
    93 elif_block: TOK_KW_ELIF expr TOK_BLOCK_OPEN $@8 stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 93 (elif_block)
+    $default  reduce using rule 93 (elif_block)
 
 
-Estado 264
+State 264
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN • $@13 stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 100 ($@13)
+    $default  reduce using rule 100 ($@13)
 
-    $@13  ir ao estado 265
+    $@13  go to state 265
 
 
-Estado 265
+State 265
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 • stmts TOK_BLOCK_CLOSE
 
-    $padrão  reduzir usando a regra 66 (stmts)
+    $default  reduce using rule 66 (stmts)
 
-    stmts  ir ao estado 266
+    stmts  go to state 266
 
 
-Estado 266
+State 266
 
    67 stmts: stmts • stmt
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts • TOK_BLOCK_CLOSE
 
-    error            deslocar, e ir ao estado 94
-    TOK_ID           deslocar, e ir ao estado 95
-    TOK_LIT_INT      deslocar, e ir ao estado 71
-    TOK_LIT_FLOAT    deslocar, e ir ao estado 72
-    TOK_LIT_STRING   deslocar, e ir ao estado 73
-    TOK_LIT_TRUE     deslocar, e ir ao estado 74
-    TOK_LIT_FALSE    deslocar, e ir ao estado 75
-    TOK_LIT_NULL     deslocar, e ir ao estado 76
-    TOK_KW_DECL      deslocar, e ir ao estado 2
-    TOK_KW_CONST     deslocar, e ir ao estado 3
-    TOK_KW_ARRAY     deslocar, e ir ao estado 4
-    TOK_KW_TYPEDEF   deslocar, e ir ao estado 5
-    TOK_KW_ENUM      deslocar, e ir ao estado 6
-    TOK_KW_BREAK     deslocar, e ir ao estado 96
-    TOK_KW_RETURN    deslocar, e ir ao estado 97
-    TOK_KW_CALL      deslocar, e ir ao estado 77
-    TOK_KW_IF        deslocar, e ir ao estado 98
-    TOK_KW_WHILE     deslocar, e ir ao estado 99
-    TOK_KW_FOR       deslocar, e ir ao estado 100
-    TOK_KW_FOREACH   deslocar, e ir ao estado 101
-    TOK_OP_ADD       deslocar, e ir ao estado 78
-    TOK_OP_SUB       deslocar, e ir ao estado 79
-    TOK_OP_NOT       deslocar, e ir ao estado 80
-    TOK_BLOCK_CLOSE  deslocar, e ir ao estado 267
-    TOK_PAREN_OPEN   deslocar, e ir ao estado 81
+    error            shift, and go to state 94
+    TOK_ID           shift, and go to state 95
+    TOK_LIT_INT      shift, and go to state 71
+    TOK_LIT_FLOAT    shift, and go to state 72
+    TOK_LIT_STRING   shift, and go to state 73
+    TOK_LIT_TRUE     shift, and go to state 74
+    TOK_LIT_FALSE    shift, and go to state 75
+    TOK_LIT_NULL     shift, and go to state 76
+    TOK_KW_DECL      shift, and go to state 2
+    TOK_KW_CONST     shift, and go to state 3
+    TOK_KW_ARRAY     shift, and go to state 4
+    TOK_KW_TYPEDEF   shift, and go to state 5
+    TOK_KW_ENUM      shift, and go to state 6
+    TOK_KW_BREAK     shift, and go to state 96
+    TOK_KW_RETURN    shift, and go to state 97
+    TOK_KW_CALL      shift, and go to state 77
+    TOK_KW_IF        shift, and go to state 98
+    TOK_KW_WHILE     shift, and go to state 99
+    TOK_KW_FOR       shift, and go to state 100
+    TOK_KW_FOREACH   shift, and go to state 101
+    TOK_OP_ADD       shift, and go to state 78
+    TOK_OP_SUB       shift, and go to state 79
+    TOK_OP_NOT       shift, and go to state 80
+    TOK_BLOCK_CLOSE  shift, and go to state 267
+    TOK_PAREN_OPEN   shift, and go to state 81
 
-    decl_stmt       ir ao estado 103
-    var_decl        ir ao estado 13
-    const_decl      ir ao estado 14
-    array_decl      ir ao estado 15
-    struct_decl     ir ao estado 16
-    enum_decl       ir ao estado 17
-    typedef_decl    ir ao estado 18
-    return_opt      ir ao estado 104
-    func_call_expr  ir ao estado 82
-    stmt            ir ao estado 105
-    break_stmt      ir ao estado 106
-    assign_stmt     ir ao estado 107
-    if_head         ir ao estado 108
-    if_stmt         ir ao estado 109
-    while_stmt      ir ao estado 110
-    for_stmt        ir ao estado 111
-    foreach_stmt    ir ao estado 112
-    expr            ir ao estado 113
-    variable        ir ao estado 84
-    literal         ir ao estado 85
+    decl_stmt       go to state 103
+    var_decl        go to state 13
+    const_decl      go to state 14
+    array_decl      go to state 15
+    struct_decl     go to state 16
+    enum_decl       go to state 17
+    typedef_decl    go to state 18
+    return_opt      go to state 104
+    func_call_expr  go to state 82
+    stmt            go to state 105
+    break_stmt      go to state 106
+    assign_stmt     go to state 107
+    if_head         go to state 108
+    if_stmt         go to state 109
+    while_stmt      go to state 110
+    for_stmt        go to state 111
+    foreach_stmt    go to state 112
+    expr            go to state 113
+    variable        go to state 84
+    literal         go to state 85
 
 
-Estado 267
+State 267
 
   101 for_stmt: TOK_KW_FOR TOK_ID TOK_OP_IN TOK_LIT_INT range_sep TOK_LIT_INT range_sep TOK_LIT_INT TOK_BLOCK_OPEN $@13 stmts TOK_BLOCK_CLOSE •
 
-    $padrão  reduzir usando a regra 101 (for_stmt)
+    $default  reduce using rule 101 (for_stmt)

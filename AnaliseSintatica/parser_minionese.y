@@ -1300,6 +1300,7 @@ stmt
             } else {
                 aplicar_inc_dec($1, +1, yylineno);
                 emitir(IC_BINOP, $1, $1, "+", "1");
+                fprintf(stderr, "\033[0;35m Incremento: %s\033[0m\n", $1);
             }
         }
     | TOK_ID TOK_OP_DEC TOK_STMT_END
@@ -1313,6 +1314,7 @@ stmt
             } else {
                 aplicar_inc_dec($1, -1, yylineno);
                 emitir(IC_BINOP, $1, $1, "-", "1");
+                fprintf(stderr, "\033[0;35m Decremento: %s\033[0m\n", $1);
             }
         }
     | expr TOK_STMT_END
@@ -1333,6 +1335,7 @@ break_stmt
                 } else {
                     emitir(IC_GOTO, fim_loop, "", "", "");
                 }
+                fprintf(stderr, "\033[0;33m break (stopa)\033[0m\n");
             }
         }
     ;
@@ -1357,6 +1360,7 @@ assign_stmt
                 v->inicializado = 1;
                 v->usado        = 1;
                 if ($3.tipo == TIPO_INVALIDO) v->nulo = 1;
+                fprintf(stderr, "\033[0;35m Atribuição: %s\033[0m\n", $1);
             }
         }
     | TOK_ID TOK_BRACKET_OPEN expr TOK_BRACKET_CLOSE TOK_KW_ASSIGN expr TOK_STMT_END
@@ -1417,18 +1421,22 @@ if_stmt
     : if_head if_body
         {
             emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if simples processado\033[0m\n");
         }
     | if_head if_body elif_list
         {
             emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if com elif(s) processado\033[0m\n");
         }
     | if_head if_body else_block
         {
             emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if com else processado\033[0m\n");
         }
     | if_head if_body elif_list else_block
         {
             emitir(IC_LABEL, label_fim_if_atual, "", "", "");
+            fprintf(stderr, "\033[0;36m if com elif(s) e else processado\033[0m\n");
         }
     ;
 
@@ -1522,6 +1530,7 @@ while_stmt
             loop_depth--;
             emitir(IC_GOTO, label_while_inicio, "", "", "");
             emitir(IC_LABEL, label_while_fim, "", "", "");
+            fprintf(stderr, "\033[1;30m while processado\033[0m\n");
         }
     ;
 
@@ -1573,6 +1582,8 @@ for_stmt
             emitir(IC_BINOP, $2, $2, "+", $8);
             emitir(IC_GOTO, label_for_inicio, "", "", "");
             emitir(IC_LABEL, label_for_fim, "", "", "");
+            fprintf(stderr, "\033[1;30m for: %s em %s..%s (step %s)\033[0m\n",
+                    $2, $4, $6, $8);
             pop_loop_fim();
             fechar_escopo();
             loop_depth--;
@@ -2031,9 +2042,9 @@ expr
                     enum_para_tipo($1.tipo));
             }
             char *t = novo_temp();
-            emitir(IC_ASSIGN, t, ($1.eh_lvalue && $1.lvalue[0] ? $1.lvalue : $1.lugar), "", "");
-            emitir(IC_UNOP, $1.lugar, ($1.eh_lvalue && $1.lvalue[0] ? $1.lvalue : $1.lugar), "++", "");
-            $$.tipo = $1.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.eh_lvalue = 0; $$.v.ival = 0;
+            emitir(IC_ASSIGN, t, $1.lugar, "", "");
+            emitir(IC_BINOP, $1.lugar, $1.lugar, "++", "1");
+            $$.tipo = $1.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0;
             snprintf($$.lugar, LUGAR_MAX, "%s", t);
         }
     | variable TOK_OP_DEC
@@ -2045,9 +2056,9 @@ expr
                     enum_para_tipo($1.tipo));
             }
             char *t = novo_temp();
-            emitir(IC_ASSIGN, t, ($1.eh_lvalue && $1.lvalue[0] ? $1.lvalue : $1.lugar), "", "");
-            emitir(IC_UNOP, $1.lugar, ($1.eh_lvalue && $1.lvalue[0] ? $1.lvalue : $1.lugar), "--", "");
-            $$.tipo = $1.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.eh_lvalue = 0; $$.v.ival = 0;
+            emitir(IC_ASSIGN, t, $1.lugar, "", "");
+            emitir(IC_BINOP, $1.lugar, $1.lugar, "--", "1");
+            $$.tipo = $1.tipo; $$.tem_valor = 0; $$.tem_assign = 0; $$.v.ival = 0;
             snprintf($$.lugar, LUGAR_MAX, "%s", t);
         }
 
@@ -2082,9 +2093,7 @@ variable
              * x foi declarado e inicializado com um literal concreto.          */
             $$.tem_valor  = 0;
             $$.tem_assign = 0;
-            $$.eh_lvalue  = 1;
             $$.v.ival     = 0;
-            snprintf($$.lvalue, LUGAR_MAX, "%s", $1);
             if (loop_depth == 0 && v && v->inicializado && v->dados.valor) {
                 switch (v->categoria) {
                     case TIPO_STUART:
@@ -2154,7 +2163,6 @@ variable
             }
             $$.tem_valor  = 0;
             $$.tem_assign = 0;
-            $$.eh_lvalue  = 1;
             $$.v.ival     = 0;
         }
     | variable TOK_DOT TOK_ID

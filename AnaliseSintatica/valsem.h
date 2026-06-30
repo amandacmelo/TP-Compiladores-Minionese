@@ -42,8 +42,6 @@ struct ValSem_s {
     int tem_valor;   // valor literal disponível para gravar na tabela
     int tem_assign;  // houve cláusula "muack" (mesmo sem literal)
     char lugar[LUGAR_MAX];
-    char lvalue[LUGAR_MAX];
-    int eh_lvalue;
     union { long long ival; double dval; char *sval; } v;
 };
 

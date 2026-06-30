@@ -56,9 +56,6 @@
 #define END_PARAM_BUF   0x70   /* buffer de parâmetros em voo            */
 #define END_RETVAL      0x0E   /* endereço de retorno de função           */
 #define END_TEMP_LABEL  0x0F   /* scratch de 1 byte para labels longos   */
-#define END_TEMP_A      0x0A   /* scratch para spill seguro do A         */
-#define END_TEMP_X      0x0B   /* scratch para spill seguro do X         */
-#define END_TEMP_Y      0x0C   /* scratch para spill seguro do Y         */
 
 /* ── Tipos de operando ───────────────────────────────────────────────── */
 typedef enum {
@@ -84,26 +81,6 @@ typedef struct {
     int  eh_temp;    /* 1 se for temporário (tN), 0 se for variável nomeada */
 } EntradaVar;
 
-/* ── Estado de um registrador do ISA 6502 ─────────────────────────── */
-typedef enum {
-    REGISTRO_LIVRE = 0,
-    REGISTRO_OCUPADO = 1
-} EstadoRegistro;
-
-typedef enum {
-    REG_A = 0,
-    REG_X = 1,
-    REG_Y = 2
-} RegId;
-
-typedef struct {
-    EstadoRegistro estado;
-    int ligado_loop;        /* 1 se o registrador está preso a um contador de loop ativo */
-    char dono[NOME_MAX];    /* nome/valor associado ao conteúdo do registrador */
-    int literal;            /* 1 se o conteúdo atual for um literal imediato */
-    int dirty;              /* 1 se o valor precisa ser salvo antes de reutilizar */
-} EstadoRegistrador;
-
 /* ── Contexto global do tradutor ─────────────────────────────────────── */
 typedef struct {
     EntradaVar vars      [MAX_VARS];
@@ -119,27 +96,12 @@ typedef struct {
     char acumulador  [NOME_MAX]; /* nome da variável/temporário atualmente em A ou "" = desconhecido                      */
     int  acum_literal;           /* >= 0: A == #imm (valor); -1: não é literal     */
     int usa_mult;
-    int usa_div;
-
-    /* Gerenciador estrutural de registradores A/X/Y */
-    EstadoRegistrador regs[3];
 } ContextoASM;
 
 /* ── API pública ─────────────────────────────────────────────────────── */
 
 /* Inicializa o contexto (zera tabela, reseta ponteiros) */
 void asm_init(ContextoASM *ctx);
-
-/* Gerenciamento estrutural de registradores A/X/Y */
-void asm_reg_init(ContextoASM *ctx);
-void asm_reg_reset_statement(ContextoASM *ctx);
-void asm_reg_set(ContextoASM *ctx, RegId reg, const char *dono, int ligado_loop, int literal);
-void asm_reg_clear(ContextoASM *ctx, RegId reg);
-int  asm_reg_esta_ocupado(const ContextoASM *ctx, RegId reg);
-int  asm_reg_esta_ligado_loop(const ContextoASM *ctx, RegId reg);
-void asm_reg_spill(FILE *saida, ContextoASM *ctx, RegId reg);
-void asm_reg_restore(FILE *saida, ContextoASM *ctx, RegId reg);
-int  asm_reg_requerir(FILE *saida, ContextoASM *ctx, RegId reg, const char *dono, int ligado_loop, int literal);
 
 /* Lê arquivo .ic e preenche array de InstrIC; retorna número de instruções lidas */
 int asm_ler_ic(const char *caminho, InstrIC *instrs, int capacidade);
