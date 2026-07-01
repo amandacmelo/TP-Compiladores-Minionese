@@ -4076,7 +4076,7 @@ int main(int argc, char **argv) {
         codegen_otimizar_constantes();
         codegen_otimizar_subexpressoes();
         codegen_remover_copias_inuteis();
-        //codegen_eliminar_codigo_morto();
+        codegen_eliminar_codigo_morto();
     }
 
     /* ── Código intermediário (sempre impresso quando sem erros) ─────── */
