@@ -26,6 +26,16 @@ static int eh_numero(const char *s) {
     return 1;
 }
 
+/* Converte um valor inteiro (possivelmente negativo) para a representacao
+ * unsigned de 8 bits em complemento de dois (0-255), pois o simulador 6502
+ * nao aceita sinal '-' em operandos imediatos #imm.
+ * Ex: -1 -> 255, -2 -> 254, 10 -> 10 */
+static int byte_imediato(int valor) {
+    int b = valor % 256;
+    if (b < 0) b += 256;
+    return b;
+}
+
 /* Retorna 1 se valor é potência de 2 (positiva) */
 static int eh_potencia_de_dois(int valor) {
     return valor > 0 && (valor & (valor - 1)) == 0;
@@ -84,7 +94,8 @@ void asm_init(ContextoASM *ctx) {
 
     /* Rastreio do acumulador: começa desconhecido */
     ctx->acumulador[0] = '\0';
-    ctx->acum_literal  = -1;
+    ctx->acum_literal  = 0;
+    ctx->acum_literal_valido = 0;
     ctx->usa_mult = 0;
 }
 
@@ -93,32 +104,33 @@ void asm_init(ContextoASM *ctx) {
 /* Invalida o rastreio — usado quando o conteúdo de A vira desconhecido */
 static void acum_invalidar(ContextoASM *ctx) {
     ctx->acumulador[0] = '\0';
-    ctx->acum_literal  = -1;
+    ctx->acum_literal_valido = 0;
 }
 
 /* Registra que A agora contém o valor de uma variável/temporário */
 static void acum_set_var(ContextoASM *ctx, const char *nome) {
     strncpy(ctx->acumulador, nome, NOME_MAX - 1); // Copia o valor, nome dda variável/temporário
     ctx->acumulador[NOME_MAX - 1] = '\0'; // Garante terminação nula
-    ctx->acum_literal = -1; // Indica que não é um literal
+    ctx->acum_literal_valido = 0; // Indica que não é um literal
 }
 
 /* Registra que A agora contém um literal imediato */
 static void acum_set_lit(ContextoASM *ctx, int valor) {
     ctx->acumulador[0] = '\0'; // Indica que não é uma variável/temporário
     ctx->acum_literal  = valor;
+    ctx->acum_literal_valido = 1; // Literal válido, mesmo que valor seja negativo ou zero
 }
 
 /* Retorna 1 se A já contém a variável pedida */
 static int acum_tem_var(const ContextoASM *ctx, const char *nome) {
-    return ctx->acum_literal == -1 && // A não é um literal
+    return !ctx->acum_literal_valido && // A não é um literal
            ctx->acumulador[0] != '\0' && // A contém algo
            strcmp(ctx->acumulador, nome) == 0; // A contém a variável/temporário pedida
 }   
 
 /* Retorna 1 se A já contém o literal pedido */
 static int acum_tem_lit(const ContextoASM *ctx, int valor) {
-    return ctx->acum_literal == valor;  
+    return ctx->acum_literal_valido && ctx->acum_literal == valor;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -391,10 +403,10 @@ static void emit_lda(ContextoASM *ctx, const char *operando, FILE *out) {
     if (eh_numero(operando)) {
         int val = atoi(operando); // Converte o operando para um inteiro
         if (acum_tem_lit(ctx, val)) { // Se A já contém o literal, não emite LDA
-            fprintf(out, ";  LDA #%d omitido — A já contém %d\n", val, val);
+            fprintf(out, ";  LDA #%d omitido — A já contém %d\n", byte_imediato(val), byte_imediato(val));
             return;
         }
-        fprintf(out, "LDA #%d\n", val);
+        fprintf(out, "LDA #%d\n", byte_imediato(val));
         acum_set_lit(ctx, val);
     } else if (eh_param_slot(operando, &idx_param)) { 
         int end = END_PARAM_BUF + idx_param;
@@ -425,7 +437,7 @@ static void emit_sta(ContextoASM *ctx, const char *dest, FILE *out) {
      * (STA não muda A), mas também registramos dest para
      * capturar "LDA dest" subsequente.
      */
-    if (ctx->acum_literal >= 0) {
+    if (ctx->acum_literal_valido) {
         /* A tem um literal conhecido: manter rastreio do literal E */
         strncpy(ctx->acumulador, dest, NOME_MAX - 1);  // Atualiza o nome da variável/temporário em A
         ctx->acumulador[NOME_MAX - 1] = '\0'; // Garante terminação nula
@@ -455,7 +467,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     if (strcmp(op, "+") == 0) {
         emit_lda(ctx, a1, out);
         fprintf(out, "CLC\n");
-        if (eh_numero(a2)) fprintf(out, "ADC #%d\n", atoi(a2));
+        if (eh_numero(a2)) fprintf(out, "ADC #%d\n", byte_imediato(atoi(a2)));
         else fprintf(out, "ADC $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
         acum_invalidar(ctx);   /* ADC modifica A com resultado desconhecido pois o operando é uma variável */
         emit_sta(ctx, res, out);
@@ -466,7 +478,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     if (strcmp(op, "-") == 0) {
         emit_lda(ctx, a1, out);
         fprintf(out, "SEC\n");
-        if (eh_numero(a2)) fprintf(out, "SBC #%d\n", atoi(a2));
+        if (eh_numero(a2)) fprintf(out, "SBC #%d\n", byte_imediato(atoi(a2)));
         else fprintf(out, "SBC $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
         acum_invalidar(ctx);   /* SBC modifica A mas não sabemos o valor exato */
         emit_sta(ctx, res, out);
@@ -578,7 +590,7 @@ static void traduzir_binop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
     snprintf(ldone, 32, "_cmp_d_%d", id);
 
     emit_lda(ctx, a1, out);
-    if (eh_numero(a2)) fprintf(out, "CMP #%d\n", atoi(a2));
+    if (eh_numero(a2)) fprintf(out, "CMP #%d\n", byte_imediato(atoi(a2)));
     else fprintf(out, "CMP $%02X\t\t; %s\n", asm_resolver_var(ctx, a2), a2);
 
     if (strcmp(op, "<") == 0) {
@@ -620,7 +632,7 @@ static void traduzir_unop(ContextoASM *ctx, const InstrIC *ins, FILE *out) {
         /* negação: res = 0 - a1 */
         fprintf(out, "LDA #0\nSEC\n");
         acum_set_lit(ctx, 0);
-        if (eh_numero(a1)) fprintf(out, "SBC #%d\n", atoi(a1));
+        if (eh_numero(a1)) fprintf(out, "SBC #%d\n", byte_imediato(atoi(a1)));
         else fprintf(out, "SBC $%02X\t\t; %s\n", asm_resolver_var(ctx, a1), a1);
         acum_invalidar(ctx);   /* SBC modifica A */
         emit_sta(ctx, res, out);
@@ -914,7 +926,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
             case IC_INDEX_R: {
                 int base_end = asm_resolver_var(ctx, ins->arg1);
                 if (eh_numero(ins->arg2)) {
-                    fprintf(out, "LDX #%d\n", atoi(ins->arg2));
+                    fprintf(out, "LDX #%d\n", byte_imediato(atoi(ins->arg2)));
                 } else {
                     fprintf(out, "LDX $%02X\t\t; idx = %s\n",
                             asm_resolver_var(ctx, ins->arg2), ins->arg2);
@@ -935,7 +947,7 @@ void asm_traduzir(ContextoASM *ctx, const InstrIC *instrs, int n, FILE *out) {
             case IC_INDEX_W: {
                 int base_end = asm_resolver_var(ctx, ins->result);
                 if (eh_numero(ins->arg1)) {
-                    fprintf(out, "LDX #%d\n", atoi(ins->arg1));
+                    fprintf(out, "LDX #%d\n", byte_imediato(atoi(ins->arg1)));
                 } else {
                     fprintf(out, "LDX $%02X\t\t; idx = %s\n",
                             asm_resolver_var(ctx, ins->arg1), ins->arg1);

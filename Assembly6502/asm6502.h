@@ -105,7 +105,8 @@ typedef struct {
      * Rastreio do acumulador para eliminar LDA/STA redundantes
      */
     char acumulador  [NOME_MAX]; /* nome da variável/temporário atualmente em A ou "" = desconhecido                      */
-    int  acum_literal;           /* >= 0: A == #imm (valor); -1: não é literal     */
+    int  acum_literal;           /* valor do literal em A (so valido se acum_literal_valido==1); pode ser negativo */
+    int  acum_literal_valido;    /* 1: A == #imm (acum_literal valido, inclusive negativos); 0: A nao e literal conhecido */
     int usa_mult;
 } ContextoASM;
 
