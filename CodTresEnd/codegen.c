@@ -482,6 +482,9 @@ void codegen_otimizar_subexpressoes(void){
 
             if (foi_modificada(instrucoes[i].arg2, j, i))
                 continue;
+          
+            if (strcmp(instrucoes[i].result, instrucoes[j].result) == 0)
+                continue;
 
             /* Substitui pela expressão já calculada */
 
@@ -496,6 +499,26 @@ void codegen_otimizar_subexpressoes(void){
             break;
         }
     }
+}
+
+void codegen_remover_copias_inuteis(void) {
+    for (int i = 0; i < contador_instr; i++) {
+        if (instrucoes[i].op == IC_ASSIGN &&
+            strcmp(instrucoes[i].result, instrucoes[i].arg1) == 0) {
+            instrucoes[i].op = IC_DESCONHECIDO;
+        }
+    }
+    /* Compacta o array */
+    int novo_contador = 0;
+    for (int i = 0; i < contador_instr; i++) {
+        if (instrucoes[i].op != IC_DESCONHECIDO) {
+            if (novo_contador != i)
+                instrucoes[novo_contador] = instrucoes[i];
+            novo_contador++;
+        }
+    }
+    contador_instr = novo_contador;
+    renumerar_instrucoes();
 }
 
 /* Verifica se uma variável está no conjunto de vivas */

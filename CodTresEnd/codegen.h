@@ -160,6 +160,7 @@ void emitir(OpcodeIC    op,
 void codegen_otimizar_constantes(void);
 void codegen_otimizar_subexpressoes(void);
 void inserir_goto_inicial_para_main(void); 
+void codegen_remover_copias_inuteis(void);
 
 /*
  * Imprime todas as instruções emitidas em formato legível para stdout

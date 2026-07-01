@@ -2355,6 +2355,7 @@ int main(int argc, char **argv) {
         inserir_goto_inicial_para_main(); 
         codegen_otimizar_constantes();
         codegen_otimizar_subexpressoes();
+        codegen_remover_copias_inuteis();
         //codegen_eliminar_codigo_morto();
     }
 
